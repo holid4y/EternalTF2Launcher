@@ -14,6 +14,17 @@ public sealed class GameBananaTests : IDisposable
     private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "GameBanana", name));
 
     [Fact]
+    public void Mods_marked_18_plus_stay_hidden_until_the_player_allows_them()
+    {
+        static Submission Mod(long id, bool adult) =>
+            new(id, Section.Mods, $"Mod {id}", "Author", null, "Skins", DateTimeOffset.UnixEpoch, 0, 0, false, false, adult);
+        Submission[] page = [Mod(1, false), Mod(2, true), Mod(3, false)];
+
+        Assert.Equal([1L, 3L], page.Visible(showAdult: false).Select(s => s.Id));
+        Assert.Equal([1L, 2L, 3L], page.Visible(showAdult: true).Select(s => s.Id));
+    }
+
+    [Fact]
     public void Categories_come_with_their_counts()
     {
         var categories = GameBananaClient.ParseCategories(Fixture("mod-categories.json"));

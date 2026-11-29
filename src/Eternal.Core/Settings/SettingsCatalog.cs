@@ -535,6 +535,12 @@ public static class SettingsCatalog
             },
             new ToggleSetting
             {
+                Id = "RubikonPhysics", Title = "Rubikon physics", Cvar = "-rubikon", Tags = Launch | Adv,
+                Summary = "Runs physics on Valve's newer Rubikon engine instead of the classic one. Still experimental.",
+                Keywords = ["vphysics", "ragdoll"],
+            },
+            new ToggleSetting
+            {
                 Id = "HighPriority", Title = "High process priority", Cvar = "-high", Tags = Launch | SettingTags.WindowsOnly,
                 Summary = "Asks Windows to favour the game over background apps.",
             }),

@@ -78,7 +78,7 @@ public static class GameCatalog
         WindowsProcesses = ["tf2classified_win64"],
         LinuxProcesses = ["tf2classified_linux64", "tf2classified_win64.exe"],
         ShortName = "TF2 Classified",
-        MissingSettings = new HashSet<string> { "HideFloatingHealth", "ScoreboardPingAsText", "ColorblindAssist" },
+        MissingSettings = new HashSet<string> { "HideFloatingHealth", "ScoreboardPingAsText", "ColorblindAssist", "RubikonPhysics" },
         HeaderArt = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3545060/cede55b7156e2fc893d6eef6ecbe9c6cdfe52e9b/header.jpg",
         SteamIcon = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/3545060/e8ad16bf68e1338627ffe9219496cade521e66be.jpg",
     };
@@ -88,7 +88,7 @@ public static class GameCatalog
         GameFeatures.Launch | GameFeatures.News | GameFeatures.Settings | GameFeatures.Servers | GameFeatures.Screenshots | GameFeatures.Mods | GameFeatures.GameBanana)
     {
         ShortName = "Gold Rush",
-        MissingSettings = new HashSet<string> { "HudPlayerClassModel", "HideFloatingHealth", "ScoreboardPingAsText", "RomeVisionSkipPrompt" },
+        MissingSettings = new HashSet<string> { "HudPlayerClassModel", "HideFloatingHealth", "ScoreboardPingAsText", "RomeVisionSkipPrompt", "RubikonPhysics" },
         HeaderArt = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3826520/d612f93c895760e955dca73d45e569ad6621c974/header.jpg",
         SteamIcon = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/3826520/8e09492f0503b54ce9f718c0d950dd92f56dfac2.jpg",
         WindowsProcesses = ["tf_goldrush_win64"],

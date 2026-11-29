@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Eternal.App.Services;
@@ -28,12 +29,23 @@ public sealed partial class HomeViewModel : PageViewModel
 {
     private readonly AppServices _services;
     private readonly MainViewModel _main;
+    private IReadOnlyList<Submission> _latestMods = [];
+    private bool _showAdult;
 
     public HomeViewModel(AppServices services, MainViewModel main)
     {
         _services = services;
         _main = main;
+        _showAdult = services.Launcher.Settings.GameBanana.ShowAdult;
         Account = SteamLocator.ActiveAccount()?.PersonaName ?? "";
+        services.Launcher.Changed += () => Dispatcher.UIThread.Post(() =>
+        {
+            var showAdult = _services.Launcher.Settings.GameBanana.ShowAdult;
+            if (showAdult == _showAdult)
+                return;
+            _showAdult = showAdult;
+            ShowFreshMods();
+        });
     }
 
     public ObservableCollection<NewsRow> News { get; } = [];
@@ -101,10 +113,8 @@ public sealed partial class HomeViewModel : PageViewModel
         try
         {
             var page = await GameBananaClient.For(Game).BrowseAsync(new BrowseQuery(Section.Mods, Sort: BrowseSort.RecentlyUpdated));
-            var installed = _main.Mods.InstalledSources();
-            FreshMods.Clear();
-            foreach (var submission in page.Items.Take(8))
-                FreshMods.Add(new SubmissionCard(submission, GameBananaViewModel.Installed(installed, submission)));
+            _latestMods = page.Items;
+            ShowFreshMods();
         }
         catch (GameBananaException ex)
         {
@@ -115,6 +125,14 @@ public sealed partial class HomeViewModel : PageViewModel
         {
             LoadingMods = false;
         }
+    }
+
+    private void ShowFreshMods()
+    {
+        var installed = _main.Mods.InstalledSources();
+        FreshMods.Clear();
+        foreach (var submission in _latestMods.Visible(_showAdult).Take(8))
+            FreshMods.Add(new SubmissionCard(submission, GameBananaViewModel.Installed(installed, submission)));
     }
 
     [RelayCommand]

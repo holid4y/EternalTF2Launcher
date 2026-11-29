@@ -293,7 +293,7 @@ public sealed partial class GameBananaViewModel : ObservableObject
                 return;
             var installed = _mods.InstalledSources();
             Items.Clear();
-            foreach (var submission in page.Items.Where(s => ShowAdult || !s.Adult))
+            foreach (var submission in page.Items.Visible(ShowAdult))
                 Items.Add(new SubmissionCard(submission, Installed(installed, submission)));
             Total = page.Total;
             PageCount = page.PageCount;

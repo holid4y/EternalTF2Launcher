@@ -32,6 +32,12 @@ public sealed record Submission(
     public string SourcePrefix => Section == Section.Sounds ? $"gamebanana-sound:{Id}:" : $"gamebanana:{Id}:";
 }
 
+public static class SubmissionFilter
+{
+    public static IEnumerable<Submission> Visible(this IEnumerable<Submission> items, bool showAdult) =>
+        showAdult ? items : items.Where(s => !s.Adult);
+}
+
 public sealed record SubmissionDetails(
     Submission Summary,
     string Text,

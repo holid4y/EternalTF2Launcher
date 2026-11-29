@@ -14,7 +14,7 @@ public static class LaunchOptions
 
     private static readonly HashSet<string> ManagedFlags = new(StringComparer.OrdinalIgnoreCase)
     {
-        "-novid", "-nojoy", "-high", "-softparticlesdefaultoff", "-no_texture_stream", "-noreplay",
+        "-novid", "-nojoy", "-high", "-softparticlesdefaultoff", "-no_texture_stream", "-noreplay", "-rubikon",
         "-windowed", "-sw", "-noborder", "-fullscreen", "-full",
     };
 
@@ -147,6 +147,7 @@ public static class LaunchOptions
                 case "-softparticlesdefaultoff": values["SoftParticlesOff"] = true; break;
                 case "-no_texture_stream": values["NoTextureStream"] = true; break;
                 case "-noreplay": values["DisableReplay"] = true; break;
+                case "-rubikon": values["RubikonPhysics"] = true; break;
                 case "-windowed" or "-sw": windowed = true; break;
                 case "-noborder": noBorder = true; break;
                 case "-fullscreen" or "-full": values["DisplayMode"] = "fullscreen"; break;

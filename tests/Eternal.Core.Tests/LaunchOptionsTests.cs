@@ -88,4 +88,48 @@ public class LaunchOptionsTests
     {
         Assert.Equal(["-novid", "-w"], LaunchOptions.ManagedFlagsIn("-novid -w 1920 -console"));
     }
+
+    [Fact]
+    public void Rubikon_physics_is_opt_in()
+    {
+        var settings = new GameSettings(new GameConfig());
+        var rubikon = SettingsCatalog.Get<ToggleSetting>("RubikonPhysics");
+
+        Assert.DoesNotContain("-rubikon", LaunchOptions.Build(settings, preloadInstalled: false));
+        settings.Set(rubikon, true);
+        Assert.Equal(["-rubikon"], LaunchOptions.Build(settings, preloadInstalled: false));
+    }
+
+    [Fact]
+    public void Rubikon_physics_is_only_passed_to_tf2()
+    {
+        var rubikon = SettingsCatalog.Get<ToggleSetting>("RubikonPhysics");
+        foreach (var game in new[] { Games.GameCatalog.Classified, Games.GameCatalog.GoldRush })
+        {
+            var settings = new GameSettings(new GameConfig(), game: game);
+            settings.Set(rubikon, true);
+
+            Assert.DoesNotContain("-rubikon", LaunchOptions.Build(settings, preloadInstalled: false));
+        }
+    }
+
+    [Fact]
+    public void A_launch_toggle_typed_by_the_player_is_not_passed_twice()
+    {
+        var flags = SettingsCatalog.All.OfType<ToggleSetting>()
+            .Where(s => s.IsLaunchOption && s.Cvar is not null)
+            .Select(s => s.Cvar!)
+            .ToList();
+
+        Assert.Equal(flags, LaunchOptions.ManagedFlagsIn(string.Join(' ', flags)));
+    }
+
+    [Fact]
+    public void Rubikon_from_a_legacy_launch_string_is_kept()
+    {
+        var (values, extra) = LaunchOptions.FromLegacy("-rubikon -console");
+
+        Assert.True(values["RubikonPhysics"]!.GetValue<bool>());
+        Assert.Equal("-console", extra);
+    }
 }
