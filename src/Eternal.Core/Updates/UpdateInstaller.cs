@@ -20,7 +20,7 @@ public static class UpdateInstaller
 
     public static InstallKind Detect(bool isPortable) => Detect(
         AppContext.BaseDirectory,
-        Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg
+        Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg && Path.IsPathRooted(xdg)
             ? xdg
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"),
         OperatingSystem.IsWindows(),
@@ -35,21 +35,21 @@ public static class UpdateInstaller
                 return InstallKind.WindowsPortable;
             if (File.Exists(Path.Combine(here, "unins000.exe")))
                 return InstallKind.WindowsInstall;
-            return LooksLikeRelease(here, "EternalLauncher.exe") ? InstallKind.WindowsLoose : InstallKind.Unmanaged;
+            return LooksLikeRelease(here, "EternalLauncher.exe", "eternal-engine.exe") ? InstallKind.WindowsLoose : InstallKind.Unmanaged;
         }
         if (OperatingSystem.IsMacOS() || dataHome.Length == 0)
             return InstallKind.Unmanaged;
         var installed = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(dataHome, "eternal-launcher", "app")));
         if (string.Equals(here, installed, StringComparison.Ordinal))
             return InstallKind.LinuxInstall;
-        return LooksLikeRelease(here, "EternalLauncher") ? InstallKind.LinuxLoose : InstallKind.Unmanaged;
+        return LooksLikeRelease(here, "EternalLauncher", "eternal-engine") ? InstallKind.LinuxLoose : InstallKind.Unmanaged;
     }
 
     /// <summary>A release archive unpacked into its own folder: the launcher executable plus the bundled engine.</summary>
-    private static bool LooksLikeRelease(string dir, string executable) =>
+    private static bool LooksLikeRelease(string dir, string executable, string frozenEngine) =>
         File.Exists(Path.Combine(dir, executable))
         && Directory.Exists(Path.Combine(dir, "engine"))
-        && (File.Exists(Path.Combine(dir, "engine", "run.py")) || File.Exists(Path.Combine(dir, "engine", "eternal-engine")));
+        && (File.Exists(Path.Combine(dir, "engine", "run.py")) || File.Exists(Path.Combine(dir, "engine", frozenEngine)));
 
     /// <summary>Unpacks <paramref name="download"/> and finds what installs it.</summary>
     public static PreparedUpdate Prepare(InstallKind kind, Version version, string download)
@@ -98,10 +98,10 @@ public static class UpdateInstaller
     {
         if (!Directory.Exists(updatesDir))
             return null;
-        foreach (var work in Directory.EnumerateDirectories(updatesDir).OrderByDescending(d => d, StringComparer.Ordinal))
+        foreach (var (work, version) in VersionFolders(updatesDir))
         {
             var pending = Path.Combine(work, PendingFile);
-            if (!File.Exists(pending) || !Version.TryParse(Path.GetFileName(work), out var version) || version <= current)
+            if (!File.Exists(pending) || version <= current)
                 continue;
             try
             {
@@ -195,16 +195,22 @@ public static class UpdateInstaller
     {
         if (!Directory.Exists(updatesDir))
             return null;
-        foreach (var work in Directory.EnumerateDirectories(updatesDir))
+        foreach (var (work, version) in VersionFolders(updatesDir))
         {
             var file = Path.Combine(work, ResultFile);
-            if (!File.Exists(file) || !Version.TryParse(Path.GetFileName(work), out var version))
+            if (!File.Exists(file))
                 continue;
             var text = File.ReadAllText(file).Trim();
             return (version, text == "ok" ? null : Problem(text));
         }
         return null;
     }
+
+    private static IEnumerable<(string Folder, Version Version)> VersionFolders(string updatesDir) =>
+        Directory.EnumerateDirectories(updatesDir)
+            .Select(dir => Version.TryParse(Path.GetFileName(dir), out var version) ? (Folder: dir, Version: version) : default)
+            .Where(entry => entry.Version is not null)
+            .OrderByDescending(entry => entry.Version);
 
     private static string Problem(string result) => result switch
     {

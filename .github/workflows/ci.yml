@@ -58,6 +58,9 @@ jobs:
           check Directory.Build.props "$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
           check installer/installer.iss "$(sed -n 's/^#define AppVersion *"\(.*\)".*/\1/p' installer/installer.iss)"
           check engine/eternal_engine/__init__.py "$(sed -n 's/^ADAPTER_VERSION = "\(.*\)".*/\1/p' engine/eternal_engine/__init__.py)"
+          check docs/index.html "$(sed -n 's/.*<p class="facts">Version \([0-9.]*\).*/\1/p' docs/index.html)"
+          grep -q "EternalLauncher-${tag}-win-x64-setup.exe" docs/index.html || { echo "::error::docs/index.html does not reference EternalLauncher-${tag}-win-x64-setup.exe"; exit 1; }
+          grep -q "EternalLauncher-${tag}-linux-x64.tar.gz" docs/index.html || { echo "::error::docs/index.html does not reference EternalLauncher-${tag}-linux-x64.tar.gz"; exit 1; }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json

@@ -258,6 +258,12 @@ public sealed class UpdateTests : IDisposable
         File.WriteAllText(Path.Combine(loose, "engine", "run.py"), "");
         Assert.Equal(InstallKind.LinuxLoose, UpdateInstaller.Detect(loose, data, isWindows: false, isPortable: false));
 
+        var frozen = Directory.CreateDirectory(Path.Combine(_dir, "frozen-linux")).FullName;
+        File.WriteAllText(Path.Combine(frozen, "EternalLauncher"), "");
+        Directory.CreateDirectory(Path.Combine(frozen, "engine"));
+        File.WriteAllText(Path.Combine(frozen, "engine", "eternal-engine"), "");
+        Assert.Equal(InstallKind.LinuxLoose, UpdateInstaller.Detect(frozen, data, isWindows: false, isPortable: false));
+
         var build = Directory.CreateDirectory(Path.Combine(_dir, "build")).FullName;
         File.WriteAllText(Path.Combine(build, "EternalLauncher"), "");
         Assert.Equal(InstallKind.Unmanaged, UpdateInstaller.Detect(build, data, isWindows: false, isPortable: false));
@@ -279,6 +285,12 @@ public sealed class UpdateTests : IDisposable
         Directory.CreateDirectory(Path.Combine(unpacked, "engine"));
         File.WriteAllText(Path.Combine(unpacked, "engine", "run.py"), "");
         Assert.Equal(InstallKind.WindowsLoose, UpdateInstaller.Detect(unpacked, "", isWindows: true, isPortable: false));
+
+        var frozen = Directory.CreateDirectory(Path.Combine(_dir, "frozen-win")).FullName;
+        File.WriteAllText(Path.Combine(frozen, "EternalLauncher.exe"), "");
+        Directory.CreateDirectory(Path.Combine(frozen, "engine"));
+        File.WriteAllText(Path.Combine(frozen, "engine", "eternal-engine.exe"), "");
+        Assert.Equal(InstallKind.WindowsLoose, UpdateInstaller.Detect(frozen, "", isWindows: true, isPortable: false));
     }
 
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> answer, List<string> requested) : HttpMessageHandler
@@ -486,6 +498,28 @@ public sealed class UpdateInstallTests : IDisposable
         UpdateInstaller.Remember(UpdateInstaller.Prepare(InstallKind.LinuxInstall, new Version(2, 2, 0), tarball), tarball);
 
         Assert.Null(UpdateInstaller.Resume(updates, InstallKind.LinuxInstall, new Version(2, 2, 0)));
+    }
+
+    [Fact]
+    public void Resume_and_TakeResult_pick_the_highest_version_numerically()
+    {
+        if (OperatingSystem.IsWindows())
+            return;
+        var updates = Path.Combine(_dir, "updates");
+        var older = Directory.CreateDirectory(Path.Combine(updates, "2.9.0")).FullName;
+        var newer = Directory.CreateDirectory(Path.Combine(updates, "2.10.0")).FullName;
+        var olderTar = PackageIn(older);
+        var newerTar = PackageIn(newer);
+        UpdateInstaller.Remember(UpdateInstaller.Prepare(InstallKind.LinuxInstall, new Version(2, 9, 0), olderTar), olderTar);
+        UpdateInstaller.Remember(UpdateInstaller.Prepare(InstallKind.LinuxInstall, new Version(2, 10, 0), newerTar), newerTar);
+
+        var resumed = UpdateInstaller.Resume(updates, InstallKind.LinuxInstall, new Version(2, 4, 0));
+        Assert.NotNull(resumed);
+        Assert.Equal(new Version(2, 10, 0), resumed.Version);
+
+        File.WriteAllText(Path.Combine(older, "result.txt"), "failed:1");
+        File.WriteAllText(Path.Combine(newer, "result.txt"), "ok");
+        Assert.Equal((new Version(2, 10, 0), (string?)null), UpdateInstaller.TakeResult(updates));
     }
 
     private string PackageIn(string work)

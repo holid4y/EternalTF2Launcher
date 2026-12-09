@@ -163,7 +163,9 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
         }
         finally
         {
-            File.Delete(partial);
+            try { if (File.Exists(partial)) File.Delete(partial); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 

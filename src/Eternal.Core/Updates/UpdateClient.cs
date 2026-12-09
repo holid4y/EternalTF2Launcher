@@ -129,8 +129,9 @@ public sealed partial class UpdateClient(HttpClient http)
         }
         finally
         {
-            if (File.Exists(partial))
-                File.Delete(partial);
+            try { if (File.Exists(partial)) File.Delete(partial); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 
