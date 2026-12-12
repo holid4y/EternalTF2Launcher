@@ -18,10 +18,14 @@ public static class Cleanup
                 [Path.Combine(modDir, "download")]);
             Add(targets, "soundcache", "Sound caches", "The game rebuilds them on its next start, which takes a little longer.",
                 [Path.Combine(modDir, "sound", "sound.cache"), Path.Combine(modDir, "modelsounds.cache"),
-                 .. Files(modDir, "*.sound.cache")]);
+                .. Files(modDir, "*.sound.cache")]);
         }
+
+        var currentLogPath = string.IsNullOrEmpty(currentLog) ? null : Path.GetFullPath(currentLog);
+        var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         Add(targets, "logs", "Old launcher logs", "Logs from earlier sessions. The current one stays.",
-            [.. Files(logsDir, "*.log*").Where(f => !f.Equals(currentLog, StringComparison.Ordinal))]);
+            [.. Files(logsDir, "*.log*").Where(f => currentLogPath is null || !Path.GetFullPath(f).Equals(currentLogPath, pathComparison))]);
+
         Add(targets, "images", "Image and preview cache", "Thumbnails and sound previews from GameBanana.",
             [.. cacheDirs.SelectMany(d => Files(d, "*"))]);
         return targets;
@@ -57,7 +61,7 @@ public static class Cleanup
     }
 
     private static IEnumerable<string> Files(string dir, string pattern) =>
-        Directory.Exists(dir) ? Directory.EnumerateFiles(dir, pattern) : [];
+    Directory.Exists(dir) ? Directory.EnumerateFiles(dir, pattern) : [];
 
     private static long SizeOf(string path)
     {
@@ -66,8 +70,8 @@ public static class Cleanup
             if (File.Exists(path))
                 return new FileInfo(path).Length;
             return Directory.Exists(path)
-                ? new DirectoryInfo(path).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }).Sum(f => f.Length)
-                : 0;
+            ? new DirectoryInfo(path).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }).Sum(f => f.Length)
+            : 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
