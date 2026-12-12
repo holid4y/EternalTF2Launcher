@@ -23,14 +23,11 @@ public sealed class EngineResult
         new() { Command = command, Errors = [error], ExitCode = exitCode };
 }
 
-/// <summary>
-/// Whether a command may be stopped. Queries are killed when they hang;
-/// mutations write into game files and are never interrupted once started,
-/// because a half-finished write is worse than a slow one.
-/// </summary>
+// Whether a command may be stopped. Queries are killed when they hang. Mutations write into game files and are
+// never interrupted once started, because a half-finished write is worse than a slow one.
 public enum EngineCommandKind { Query, Mutation }
 
-/// <summary>Runs the engine CLI and reads its NDJSON output, one command at a time.</summary>
+// Runs the engine CLI and reads its NDJSON output, one command at a time.
 public sealed class EngineClient
 {
     private static readonly TimeSpan QueryTimeout = TimeSpan.FromMinutes(2);
@@ -41,9 +38,7 @@ public sealed class EngineClient
 
     public EngineClient(EngineRuntime runtime) => _runtime = runtime;
 
-    /// <param name="cancellation">
-    /// Cancels waiting for the engine. For mutations it is ignored once the process has started.
-    /// </param>
+    // Canceling only stops the wait. A mutation keeps running once its process has started.
     public async Task<EngineResult> RunAsync(
         IReadOnlyList<string> args,
         EngineCommandKind kind,
@@ -119,7 +114,7 @@ public sealed class EngineClient
 
             return new EngineResult
             {
-                // Partial imports report success with a non-zero exit; the per-item results tell the rest.
+                // Partial imports report success with a non-zero exit. The per-item results tell the rest.
                 Success = result.Success,
                 Command = result.Command,
                 Warnings = result.Warnings,
@@ -133,7 +128,7 @@ public sealed class EngineClient
         {
             Kill(process);
             return EngineResult.Fail(command, cancellation.IsCancellationRequested
-                ? "Cancelled."
+                ? "Canceled."
                 : $"The preloader did not answer within {QueryTimeout.TotalMinutes:0} minutes.");
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)

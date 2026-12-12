@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -718,6 +719,54 @@ class StudioMdlTest(unittest.TestCase):
 
         self.assertFalse(ok)
         self.assertTrue(any("studiomdl.exe" in w for w in precache.warnings()))
+
+    def test_the_same_model_list_reuses_the_last_build(self):
+        from core.quickprecache.quick_precache import QuickPrecache
+
+        precache.install()
+
+        def build(game: Path, models: set[str], compiles: list[str]):
+            def make_model(qc: Path) -> bool:
+                name = re.search(r'\$modelname "([^"]+)"', qc.read_text()).group(1)
+                (game / "tf" / "models" / name).write_bytes(name.encode())
+                compiles.append(name)
+                return True
+
+            precache.reset()
+            runner = QuickPrecache(game)
+            runner.studio_mdl = mock.Mock(make_model=make_model)
+            runner.flush_files()
+            try:
+                runner.make_precache_sub_list(models)
+                return runner.make_precache_list_file()
+            finally:
+                runner.cleanup()
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(precache, "cache_dir", return_value=Path(tmp) / "cache"):
+            game = Path(tmp) / "game"
+            (game / "tf" / "models").mkdir(parents=True)
+            first, second, other = [], [], []
+
+            self.assertTrue(build(game, {"props/a.mdl", "bots/b.mdl"}, first))
+            self.assertTrue(build(game, {"bots/b.mdl", "props/a.mdl"}, second))
+            self.assertTrue(build(game, {"props/a.mdl"}, other))
+
+            self.assertEqual(first, ["precache_0.mdl", "precache.mdl"])
+            self.assertEqual(second, [])
+            self.assertEqual(other, ["precache_0.mdl", "precache.mdl"])
+            self.assertEqual(len([d for d in (Path(tmp) / "cache").iterdir()]), 2)
+
+    def test_a_failed_build_is_not_kept(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(precache, "cache_dir", return_value=Path(tmp) / "cache"):
+            models = Path(tmp) / "models"
+            models.mkdir()
+            (models / "precache_0.mdl").write_bytes(b"IDST")
+
+            self.assertIsNone(precache.restore(precache.cache_key({"a.mdl"}), models))
+            precache.store("k", models)
+            self.assertIsNone(precache.restore("k", Path(tmp) / "elsewhere"))
 
     def test_the_bundled_studiomdl_ships_with_its_dlls_and_license(self):
         studio = ENGINE_DIR / "vendor" / "casual-pre-loader" / "core" / "quickprecache" / "studio"

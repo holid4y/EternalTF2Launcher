@@ -113,10 +113,8 @@ public static class AutoexecFile
 {
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    /// <summary>
-    /// Older editors saved config files in the Windows code page. Read as UTF-8, their accented
-    /// letters become replacement characters, and a rewrite would save them that way.
-    /// </summary>
+    // Older editors saved config files in the Windows code page. Read as UTF-8, their accented letters become
+    // replacement characters, and a rewrite would save them that way.
     public static string Decode(byte[] bytes)
     {
         try

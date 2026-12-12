@@ -54,7 +54,7 @@
 
       <DockPanel Grid.Column="1">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
-          <TextBox Watermark="Search GameBanana by name" Text="{Binding Search}" MaxLength="80" VerticalAlignment="Center"
+          <TextBox PlaceholderText="Search GameBanana by name" Text="{Binding Search}" MaxLength="80" VerticalAlignment="Center"
                    AutomationProperties.Name="Search GameBanana">
             <TextBox.InnerLeftContent>
               <PathIcon Data="{StaticResource IconSearch}" Margin="10,0,0,0" Width="14" Height="14" Foreground="{DynamicResource FaintBrush}" />
@@ -62,14 +62,15 @@
           </TextBox>
           <ComboBox Grid.Column="1" ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" MinWidth="170" VerticalAlignment="Center"
                     AutomationProperties.Name="Sort by" />
-          <views:ViewSwitch Grid.Column="2" DataContext="{Binding View}" VerticalAlignment="Center" Margin="6,0,0,0" />
+          <views:ViewSwitch Grid.Column="2" DataContext="{Binding View}" VerticalAlignment="Center" Margin="6,0,0,0"
+                            IsVisible="{Binding $parent[UserControl].((vm:GameBananaViewModel)DataContext).ShowingMods}" />
         </Grid>
 
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,10" MinHeight="32">
           <TextBlock Classes="meta" Text="{Binding ResultText}" VerticalAlignment="Center" />
           <views:PreviewVolume Grid.Column="1" Margin="0,0,20,0" IsVisible="{Binding !ShowingMods}" />
           <ToggleSwitch Grid.Column="2" IsChecked="{Binding ShowAdult}" OnContent="18+ NSFW" OffContent="18+ NSFW"
-                        ToolTip.Tip="Also show submissions GameBanana marks as adult (18+)" AutomationProperties.Name="Show adult content"
+                        ToolTip.Tip="Show 18+ submissions" AutomationProperties.Name="Show adult content"
                         VerticalAlignment="Center" Margin="0,0,12,0" />
           <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasResults}">
             <Button Classes="page" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Previous page"
@@ -100,7 +101,13 @@
         <Panel>
           <ScrollViewer IsVisible="{Binding HasResults}" Opacity="{Binding Loading, Converter={x:Static views:Converters.Dimmed}}">
             <Panel>
-            <ItemsRepeater ItemsSource="{Binding Items}" Margin="0,0,12,12" IsVisible="{Binding View.IsList}">
+            <ItemsRepeater ItemsSource="{Binding Items}" Margin="0,0,12,12">
+              <ItemsRepeater.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="View.IsList" />
+                  <Binding Path="ShowingMods" />
+                </MultiBinding>
+              </ItemsRepeater.IsVisible>
               <ItemsRepeater.Layout>
                 <StackLayout Spacing="4" />
               </ItemsRepeater.Layout>
@@ -118,7 +125,7 @@
                       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                           <Border Classes="badge installed" IsVisible="{Binding Installed}"><TextBlock Text="Installed" /></Border>
-                          <Border Classes="badge" IsVisible="{Binding CasualReady}" ToolTip.Tip="Its author says it works in Casual">
+                          <Border Classes="badge" IsVisible="{Binding CasualReady}" ToolTip.Tip="Casual-compatible">
                             <TextBlock Text="Casual" />
                           </Border>
                           <Border Classes="badge" IsVisible="{Binding Obsolete}"><TextBlock Text="Obsolete" /></Border>
@@ -150,8 +157,13 @@
                 </DataTemplate>
               </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-            <ItemsRepeater ItemsSource="{Binding Items}" Margin="0,0,12,12" IsVisible="{Binding View.IsGrid}"
-                           views:CardSizing.Options="{Binding View}">
+            <ItemsRepeater ItemsSource="{Binding Items}" Margin="0,0,12,12" views:CardSizing.Options="{Binding View}">
+              <ItemsRepeater.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="View.IsGrid" />
+                  <Binding Path="ShowingMods" />
+                </MultiBinding>
+              </ItemsRepeater.IsVisible>
               <ItemsRepeater.Layout>
                 <UniformGridLayout MinItemWidth="216" MinItemHeight="254" MinRowSpacing="12" MinColumnSpacing="12" ItemsStretch="Fill" />
               </ItemsRepeater.Layout>
@@ -167,7 +179,7 @@
                                   IsVisible="{Binding !HasThumbnail}" />
                         <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" VerticalAlignment="Top" HorizontalAlignment="Left">
                           <Border Classes="badge installed" IsVisible="{Binding Installed}"><TextBlock Text="Installed" /></Border>
-                          <Border Classes="badge" IsVisible="{Binding CasualReady}" ToolTip.Tip="Its author says it works in Casual">
+                          <Border Classes="badge" IsVisible="{Binding CasualReady}" ToolTip.Tip="Casual-compatible">
                             <TextBlock Text="Casual" />
                           </Border>
                           <Border Classes="badge" IsVisible="{Binding Obsolete}"><TextBlock Text="Obsolete" /></Border>
@@ -200,6 +212,46 @@
                           <TextBlock Grid.Column="2" Classes="meta" Text="{Binding Updated}" HorizontalAlignment="Right" ToolTip.Tip="Last updated" />
                         </Grid>
                       </Grid>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <ItemsRepeater ItemsSource="{Binding Items}" Margin="0,0,12,12" IsVisible="{Binding !ShowingMods}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="4" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate DataType="vm:SubmissionCard">
+                  <Button Classes="card" Height="64" AutomationProperties.Name="{Binding Name}"
+                          Command="{Binding $parent[UserControl].((vm:GameBananaViewModel)DataContext).OpenCardCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16" Margin="12,0,0,0">
+                      <Button Classes="primary" Width="36" Height="36" CornerRadius="18" Padding="0" VerticalAlignment="Center"
+                              IsEnabled="{Binding HasAudio}" ToolTip.Tip="Play the preview" AutomationProperties.Name="Play preview"
+                              Command="{Binding $parent[UserControl].((vm:GameBananaViewModel)DataContext).PlaySoundCommand}" CommandParameter="{Binding}">
+                        <Panel>
+                          <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Margin="2,0,0,0" IsVisible="{Binding !Playing}" />
+                          <PathIcon Data="{StaticResource IconStop}" Width="11" Height="11" IsVisible="{Binding Playing}" />
+                        </Panel>
+                      </Button>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                          <Border Classes="badge installed" IsVisible="{Binding Installed}"><TextBlock Text="Installed" /></Border>
+                          <Border Classes="badge" IsVisible="{Binding Adult}" ToolTip.Tip="Marked 18+ on GameBanana"><TextBlock Text="18+" /></Border>
+                        </StackPanel>
+                        <TextBlock Classes="meta" Text="{Binding Author}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Likes" MinWidth="52">
+                        <PathIcon Data="{StaticResource IconHeart}" Width="11" Height="11" Foreground="{DynamicResource FaintBrush}" />
+                        <TextBlock Classes="meta figure" Text="{Binding Likes}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Views" MinWidth="60">
+                        <PathIcon Data="{StaticResource IconEye}" Width="12" Height="12" Foreground="{DynamicResource FaintBrush}" />
+                        <TextBlock Classes="meta figure" Text="{Binding Views}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="4" Classes="meta" Text="{Binding Updated}" VerticalAlignment="Center" MinWidth="76"
+                                 TextAlignment="Right" Margin="0,0,16,0" ToolTip.Tip="Last updated" />
                     </Grid>
                   </Button>
                 </DataTemplate>

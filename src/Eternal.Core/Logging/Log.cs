@@ -6,7 +6,7 @@ namespace Eternal.Core.Logging;
 
 public enum LogLevel { Debug, Info, Warning, Error }
 
-/// <summary>File logger with size-based rotation. Never throws, so a broken log folder can't crash the launcher.</summary>
+// File logger with size-based rotation. Never throws, so a broken log folder can't crash the launcher.
 public static partial class Log
 {
     private const long MaxBytes = 2 * 1024 * 1024;

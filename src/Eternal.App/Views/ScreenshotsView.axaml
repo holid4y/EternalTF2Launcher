@@ -8,7 +8,7 @@
   <UserControl.Styles>
     <Style Selector="Border.shot">
       <Setter Property="Background" Value="{DynamicResource GroundBrush}" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
       <Setter Property="ClipToBounds" Value="True" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -176,7 +176,7 @@
                   </Button>
                   <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                           Command="{Binding $parent[UserControl].((vm:ScreenshotsViewModel)DataContext).CopyLinkCommand}"
-                          IsVisible="{Binding Uploaded}" ToolTip.Tip="Copies the public steamcommunity.com link">
+                          IsVisible="{Binding Uploaded}" ToolTip.Tip="Copy public link">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" />
                       <TextBlock Text="Copy link" />
@@ -187,7 +187,7 @@
                   <Button Grid.Row="1" Grid.Column="1" Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Open on Steam"
                           IsVisible="{Binding Uploaded}" Command="{Binding $parent[UserControl].((vm:ScreenshotsViewModel)DataContext).OpenLinkCommand}" />
                   <Button Grid.Row="2" Grid.ColumnSpan="2" Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                          ToolTip.Tip="Use this screenshot as the launcher background"
+                          ToolTip.Tip="Set as background"
                           Command="{Binding $parent[UserControl].((vm:ScreenshotsViewModel)DataContext).SetBackgroundCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <PathIcon Data="{StaticResource IconImage}" Width="13" Height="13" />
@@ -229,7 +229,7 @@
             </StackPanel>
           </Grid>
           <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding Saving}" IsVisible="{Binding Saving}" Margin="0,0,0,8" />
-          <Border Background="{DynamicResource GroundBrush}" CornerRadius="3" ClipToBounds="True">
+          <Border Background="{DynamicResource GroundBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
             <Panel Name="Stage" Background="Transparent" Focusable="True">
               <Image Name="Picture" Source="{Binding Preview}" Stretch="Uniform" />
               <Canvas Name="Overlay" IsHitTestVisible="False" />
@@ -243,7 +243,7 @@
               <StackPanel Spacing="4">
                 <TextBlock Classes="meta" Text="Tools" Margin="0,0,0,4" />
                 <Button Classes="tool" Classes.on="{Binding Selecting}" Command="{Binding UseToolCommand}" CommandParameter="{x:Static vm:EditTool.None}"
-                        ToolTip.Tip="Select, move, resize and turn what you placed">
+                        ToolTip.Tip="Select and move">
                   <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{StaticResource IconExpand}" Width="14" Height="14" /><TextBlock Text="Select and move" /></StackPanel>
                 </Button>
                 <Button Classes="tool" Classes.on="{Binding Cropping}" Command="{Binding UseToolCommand}" CommandParameter="{x:Static vm:EditTool.Crop}">

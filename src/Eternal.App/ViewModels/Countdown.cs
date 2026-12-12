@@ -1,12 +1,12 @@
 namespace Eternal.App.ViewModels;
 
-/// <summary>Something on screen that stays while the player is looking at it or using it.</summary>
+// Something on screen that stays while the player is looking at it or using it.
 public interface IHoldable
 {
     bool Held { set; }
 }
 
-/// <summary>Runs out after <c>length</c> unless held, then calls <c>done</c> once, on the thread that created it.</summary>
+// Runs out after length unless held, then calls done once, on the thread that created it.
 public sealed class Countdown
 {
     private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(250);
@@ -36,7 +36,7 @@ public sealed class Countdown
         done();
     }
 
-    /// <summary>Long enough to read the message: errors stay a little longer than news.</summary>
+    // Long enough to read the message: errors stay a little longer than news.
     public static TimeSpan ToRead(string message, bool isError) =>
         TimeSpan.FromSeconds(Math.Clamp(4 + message.Length / 18.0, 5, 12) + (isError ? 4 : 0));
 }

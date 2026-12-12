@@ -1,16 +1,16 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
 using Avalonia.Media.Imaging;
 using Eternal.Core;
 using Eternal.Core.Logging;
+using Eternal.Core.Persistence;
 
 namespace Eternal.App.Services;
 
 public sealed class ImageCache(string directory)
 {
     public const long DiskBudget = 64L * 1024 * 1024;
+    private readonly DiskCache _disk = new(directory, ".img", DiskBudget);
     private const long MemoryBudget = 128L * 1024 * 1024;
     private const int MaxImageBytes = 16 * 1024 * 1024;
     private static readonly ConditionalWeakTable<Bitmap, NativePixels> Pixels = new();
@@ -80,26 +80,13 @@ public sealed class ImageCache(string directory)
     {
         if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Only https pictures are loaded.", nameof(url));
-        var file = Path.Combine(directory, Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(url)))[..24] + ".img");
-        if (File.Exists(file))
-            return file;
+        if (_disk.Find(url) is { } cached)
+            return cached;
 
         await _downloads.WaitAsync(cancellation).ConfigureAwait(false);
         try
         {
-            var bytes = await DownloadAsync(url, cancellation).ConfigureAwait(false);
-            Directory.CreateDirectory(directory);
-            var partial = $"{file}.{Guid.NewGuid():N}.part";
-            try
-            {
-                await File.WriteAllBytesAsync(partial, bytes, cancellation).ConfigureAwait(false);
-                File.Move(partial, file, overwrite: true);
-            }
-            finally
-            {
-                File.Delete(partial);
-            }
-            return file;
+            return await _disk.StoreAsync(url, await DownloadAsync(url, cancellation).ConfigureAwait(false), cancellation).ConfigureAwait(false);
         }
         finally
         {
@@ -107,36 +94,12 @@ public sealed class ImageCache(string directory)
         }
     }
 
-    /// <summary>Deletes the pictures downloaded longest ago until the folder fits <see cref="DiskBudget"/>.</summary>
-    public void Trim()
-    {
-        if (!Directory.Exists(directory))
-            return;
-        var kept = 0L;
-        foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*.img").OrderByDescending(f => f.LastWriteTimeUtc))
-        {
-            kept += file.Length;
-            if (kept <= DiskBudget)
-                continue;
-            // Windows refuses to delete a picture another load still has open; it goes on a later trim.
-            try
-            {
-                file.Delete();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.Debug($"Cached picture {file.Name} kept: {ex.Message}");
-            }
-        }
-    }
+    public void Trim() => _disk.Trim();
 
     private static long PixelBytes(Bitmap bitmap) => 4L * bitmap.PixelSize.Width * bitmap.PixelSize.Height;
 
-    /// <summary>
-    /// A decoded picture's pixels sit in native memory the GC doesn't see, so a bitmap the cache drops is only
-    /// freed when a collection happens to run, and browsing allocates too little managed memory for one to run.
-    /// Reporting the pixels as pressure makes the GC collect them.
-    /// </summary>
+    // Decoded pixels live in native memory the GC can't see. Reporting them as pressure gets dropped bitmaps
+    // freed.
     private sealed class NativePixels
     {
         private readonly long _bytes;

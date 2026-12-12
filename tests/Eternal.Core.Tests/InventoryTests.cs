@@ -166,7 +166,7 @@ public class ItemNameTests
     }
 
     [Fact]
-    public void Decal_items_are_recognised_from_their_description()
+    public void Decal_items_are_recognized_from_their_description()
     {
         var item = Parse("""
             {"name":"The Conscientious Objector","market_hash_name":"The Conscientious Objector",

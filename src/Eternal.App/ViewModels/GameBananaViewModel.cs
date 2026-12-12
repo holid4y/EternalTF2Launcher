@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using Eternal.App.Services;
 using Eternal.Core.GameBanana;
 using Eternal.Core.Logging;
-using Eternal.Core.Platform;
 
 namespace Eternal.App.ViewModels;
 
@@ -69,28 +68,27 @@ public sealed partial class GameBananaViewModel : ObservableObject
         _sort = Sorts[0];
         _showAdult = services.Launcher.Settings.GameBanana.ShowAdult;
         _previewVolume = Math.Round(services.Launcher.Settings.PreviewVolume * 100);
-        PreviewPlayer.Volume = services.Launcher.Settings.PreviewVolume;
+        _services.Previews.Volume = services.Launcher.Settings.PreviewVolume;
         View = new ViewOptions(services.Launcher, s => s.GameBanana, textHeight: 114, thumbRatio: 140.0 / 216);
         services.Mods.Changed += () => Dispatcher.UIThread.Post(RefreshInstalled);
-        PreviewPlayer.Changed += OnPreviewChanged;
+        _services.Previews.Changed += OnPreviewChanged;
     }
 
     private void OnPreviewChanged() => Dispatcher.UIThread.Post(RefreshPlaying);
 
-    public void Close() => PreviewPlayer.Changed -= OnPreviewChanged;
+    public void Close() => _services.Previews.Changed -= OnPreviewChanged;
 
     private void RefreshPlaying()
     {
         foreach (var card in Items)
-            card.Playing = PreviewPlayer.PlayingUrl is not null && card.Submission.AudioUrl == PreviewPlayer.PlayingUrl;
-        Open?.RefreshPlaying();
+            card.Playing = _services.Previews.PlayingUrl is not null && card.Submission.AudioUrl == _services.Previews.PlayingUrl;
     }
 
     [RelayCommand]
     private void PlaySound(SubmissionCard? card)
     {
         if (card?.Submission.AudioUrl is { } url && GameBananaClient.IsGameBananaUrl(url))
-            PreviewPlayer.Toggle(url);
+            _services.Previews.Toggle(url);
     }
 
     public ViewOptions View { get; }
@@ -197,7 +195,7 @@ public sealed partial class GameBananaViewModel : ObservableObject
 
     partial void OnPreviewVolumeChanged(double value)
     {
-        PreviewPlayer.Volume = value / 100;
+        _services.Previews.Volume = value / 100;
         _services.Launcher.Update(s => s.PreviewVolume = value / 100);
         OnPropertyChanged(nameof(PreviewVolumeText));
     }
@@ -264,8 +262,8 @@ public sealed partial class GameBananaViewModel : ObservableObject
         if (oldValue is null)
             return;
         oldValue.Close();
-        if (oldValue.PreviewPlaying)
-            PreviewPlayer.Stop();
+        if (oldValue.AudioPreview is { } url && _services.Previews.PlayingUrl == url)
+            _services.Previews.Stop();
     }
 
     private void Reload(bool firstPage)
@@ -346,7 +344,8 @@ public sealed partial class GameBananaViewModel : ObservableObject
 
     private async Task LoadCategoriesAsync()
     {
-        // A click lands here in the middle of the list's selection change; the rows can't be rebuilt until it ends.
+        // A click lands here in the middle of the list's selection change. The rows can't be rebuilt until it
+        // ends.
         await Task.Yield();
         var section = Section;
         var selected = SelectedCategory;

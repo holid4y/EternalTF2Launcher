@@ -261,7 +261,7 @@ def run(args, progress) -> tuple[bool, dict, list[str], list[str], int]:
     if command == "import":
         if not args.paths and not args.extracted:
             return False, {}, [], ["Nothing to import."], EXIT_USAGE
-        build.journal()  # make sure the data dir is initialised before staging writes
+        build.journal()  # make sure the data dir is initialized before staging writes
         chosen = set(args.parts) if args.parts else None
         results = library.import_items(args.paths, args.extracted, progress, chosen, args.tf_path, args.name)
         errors = [f"{r['source']}: {r['message']}" for r in results if not r["ok"]]
@@ -340,8 +340,8 @@ def main(argv: list[str] | None = None) -> int:
         args.data_dir = args.data_dir.expanduser().resolve()
         bootstrap.configure(args.data_dir, args.cache_dir or args.data_dir / "temp", args.verbose)
     except Exception as exc:
-        log.exception("engine environment failed to initialise")
-        config_error = f"Engine environment failed to initialise: {exc}"
+        log.exception("engine environment failed to initialize")
+        config_error = f"Engine environment failed to initialize: {exc}"
 
     try:
         if args.command == "doctor":

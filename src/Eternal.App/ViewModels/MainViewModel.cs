@@ -4,9 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Eternal.App.Services;
 using Eternal.App.Theming;
-using Eternal.Core;
 using Eternal.Core.Engine;
-using Eternal.Core.GameFiles;
 using Eternal.Core.Games;
 using Eternal.Core.Logging;
 using Eternal.Core.Mods;
@@ -16,55 +14,6 @@ using Eternal.Core.Steam;
 using Eternal.Core.Updates;
 
 namespace Eternal.App.ViewModels;
-
-public sealed partial class TabViewModel(string id, string title, PageViewModel page) : ObservableObject
-{
-    public string Id { get; } = id;
-    public string Title { get; } = title;
-    public PageViewModel Page { get; } = page;
-
-    [ObservableProperty] private bool _hasAlert;
-}
-
-public sealed partial class NoticeViewModel : ObservableObject, IHoldable
-{
-    private readonly Action<NoticeViewModel> _dismiss;
-    private readonly Countdown _countdown;
-
-    public NoticeViewModel(string message, bool isError, Action<NoticeViewModel> dismiss)
-    {
-        Message = message;
-        IsError = isError;
-        _dismiss = dismiss;
-        _countdown = new Countdown(Countdown.ToRead(message, isError), Dismiss);
-    }
-
-    public string Message { get; }
-    public bool IsError { get; }
-
-    public bool Held { set => _countdown.Held = value; }
-
-    [RelayCommand]
-    private void Dismiss()
-    {
-        _countdown.Stop();
-        _dismiss(this);
-    }
-}
-
-public enum PlayState { Ready, Preparing, Starting, Running, Unavailable }
-
-/// <summary>One entry of the game menu in the dock.</summary>
-public sealed partial class GameChoiceViewModel(GameDefinition game, bool installed, bool isCurrent) : ObservableObject
-{
-    public GameDefinition Game { get; } = game;
-    public bool Installed { get; } = installed;
-    public bool IsCurrent { get; } = isCurrent;
-    public string Name => Game.Name;
-    public string AccessibleName => IsCurrent ? $"{Game.Name}, selected" : Installed ? Game.Name : $"{Game.Name}, not installed. Opens its Steam page";
-
-    [ObservableProperty] private Avalonia.Media.Imaging.Bitmap? _logo;
-}
 
 public sealed partial class MainViewModel : ObservableObject, IDialogs
 {
@@ -154,7 +103,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
         GamesOpen = !GamesOpen;
     }
 
-    /// <summary>Looked up each time the menu opens, so a game installed meanwhile shows as installed.</summary>
+    // Looked up each time the menu opens, so a game installed meanwhile shows as installed.
     private void RefreshGames()
     {
         Games.Clear();
@@ -189,7 +138,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
             GameSwitchRequested?.Invoke(choice.Game);
     }
 
-    /// <summary>One game at a time: nothing that writes into a game folder is left running behind a switch.</summary>
+    // One game at a time: nothing that writes into a game folder is left running behind a switch.
     private string? WhyGameCannotChange()
     {
         if (_launch is not null)
@@ -199,7 +148,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
         return Mods.Importing ? "A mod is being imported. Switch games once that's done." : null;
     }
 
-    /// <summary>Stops what this game's pages keep running, before the launcher moves to another game.</summary>
+    // Stops what this game's pages keep running, before the launcher moves to another game.
     public void Close()
     {
         _gameWatch.Stop();
@@ -220,7 +169,12 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
 
     public bool CanPlay => PlayState is PlayState.Ready or PlayState.Preparing && _launch is null;
 
-    partial void OnSelectedTabChanged(TabViewModel? value) => value?.Page.Activate();
+    partial void OnSelectedTabChanged(TabViewModel? oldValue, TabViewModel? newValue)
+    {
+        if (oldValue is not null)
+            _services.Previews.Stop();
+        newValue?.Page.Activate();
+    }
 
     partial void OnPlayStateChanged(PlayState value) => OnPropertyChanged(nameof(CanPlay));
 
@@ -283,120 +237,6 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
             await ApplyGameFolderChoicesAsync(review);
         await Updates.StartAsync();
     }
-
-    /// <summary>Asks once on a fresh install, before the launcher writes to the game folder; the Launcher tab can ask again.</summary>
-    private async Task<GameFolderChoices?> AskAboutGameFolderAsync(bool always = false)
-    {
-        if ((!always && !_services.GameFolderReviewPending) || _services.TfPath is not { } tf)
-            return null;
-        IReadOnlyList<FoundItem> found;
-        try
-        {
-            found = await Task.Run(() => GameFolderScan.Run(tf));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Warn($"Couldn't look through the game folder: {ex.Message}");
-            Notify($"The {Short} folder couldn't be read, so nothing in it was changed. The launcher asks again next time it starts.", isError: true);
-            return null;
-        }
-        if (found.Count == 0)
-        {
-            _services.Launcher.Update(s => s.Game.ReviewedGameFolder = true);
-            if (always)
-                Notify($"There's nothing of yours in the {Short} folder to go through.");
-            return null;
-        }
-
-        var review = new GameFolderReviewViewModel(tf, found, _services.Launcher.Settings.Game.ManageAutoexec, _services.GameInfo);
-        FolderReview = review;
-        var choices = await review.Result;
-        FolderReview = null;
-        _services.Launcher.Update(s =>
-        {
-            s.Game.ReviewedGameFolder = true;
-            s.Game.ManageAutoexec = choices.ManageAutoexec;
-        });
-        return choices;
-    }
-
-    [RelayCommand]
-    private async Task ReviewGameFolderAsync()
-    {
-        if (await AskAboutGameFolderAsync(always: true) is { } choices)
-            await ApplyGameFolderChoicesAsync(choices);
-    }
-
-    public Task ReviewGameFolderIfPendingAsync() => _services.GameFolderReviewPending ? ReviewGameFolderCommand.ExecuteAsync(null) : Task.CompletedTask;
-
-    private async Task ApplyGameFolderChoicesAsync(GameFolderChoices choices)
-    {
-        if (_services.TfPath is not { } tf)
-            return;
-        if (choices.ReadAutoexec && _services.ReadAutoexecIntoConfig() is > 0 and var read)
-            Notify($"Read {read} settings from your autoexec.cfg into the Config tab.");
-        if (choices.Rows.Any(r => r.Choice.Action != FoundAction.Keep) && _services.GameRunning)
-        {
-            await AlertAsync($"Close {Short} first", $"{Short} is using these files, so nothing was moved. Close it and go through your folder again from the Launcher tab.");
-            return;
-        }
-        var aside = Path.Combine(_services.Paths.DataDir, "set-aside", DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture));
-        var problems = new List<string>();
-        var moved = 0;
-        var imported = 0;
-
-        foreach (var row in choices.Rows.Where(r => r.Choice.Action == FoundAction.Import))
-        {
-            var result = await Mods.ImportFoundAsync(row.Item.ImportPath);
-            if (result is { Imported.Count: > 0 })
-            {
-                imported++;
-                await SetAsideAsync(row);
-            }
-            else if (result is { WasCancelled: false })
-            {
-                problems.Add($"{row.Name}: {result.Problems.FirstOrDefault() ?? "nothing in it could be imported"}");
-            }
-        }
-        foreach (var row in choices.Rows.Where(r => r.Choice.Action == FoundAction.SetAside))
-        {
-            if (await SetAsideAsync(row))
-                moved++;
-        }
-
-        if (imported + moved > 0)
-            Notify($"{(imported > 0 ? $"{imported} moved into your mod list. " : "")}{(moved > 0 ? $"{moved} put aside in the launcher's data folder, under set-aside." : "")}".Trim());
-        if (problems.Count > 0)
-            await AlertAsync("Some items were left where they are", string.Join("\n", problems.Select(p => "• " + p)));
-
-        async Task<bool> SetAsideAsync(FoundRowViewModel row)
-        {
-            try
-            {
-                await Task.Run(() => GameFolderScan.SetAside(row.Item, tf, aside));
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-            {
-                Log.Warn($"Couldn't put {row.Name} aside: {ex.Message}");
-                problems.Add($"{row.Name}: {ex.Message}");
-                return false;
-            }
-        }
-    }
-
-    public event Action? QuitRequested;
-
-    public void RequestQuit() => QuitRequested?.Invoke();
-
-    [RelayCommand]
-    private static void OpenDiscord() => Shell.OpenUrl(DiscordInvite);
-
-    [RelayCommand]
-    private static void OpenWebsite() => Shell.OpenUrl(Website);
-
-    [RelayCommand]
-    private static void OpenGitHub() => Shell.OpenUrl(GitHubPage);
 
     public void Notify(string message, bool isError = false)
     {
@@ -474,210 +314,12 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
     [RelayCommand]
     private Task PlayAsync() => LaunchAsync([]);
 
-    public async Task<bool> JoinServerAsync(Eternal.Core.Servers.ServerAddress address, string name, string? password)
-    {
-        if (password is not null && !Eternal.Core.Servers.ServerJoin.IsSafePassword(password))
-        {
-            await AlertAsync("Can't use that password", Eternal.Core.Servers.ServerJoin.PasswordRules);
-            return false;
-        }
-        if (_services.GameRunning)
-        {
-            if (!Eternal.Core.Servers.ServerJoin.ConnectRunningGame(address, password))
-            {
-                Notify("Steam didn't take the connect request. Is Steam running?", isError: true);
-                return false;
-            }
-        }
-        else
-        {
-            if (PlayState == PlayState.Unavailable)
-            {
-                Navigate("launcher");
-                return false;
-            }
-            if (!await LaunchAsync(Eternal.Core.Servers.ServerJoin.LaunchArguments(address, password)))
-                return false;
-        }
-        _services.Servers.Played(address, name);
-        return true;
-    }
-
-    private async Task<bool> LaunchAsync(IReadOnlyList<string> extra)
-    {
-        if (PlayState == PlayState.Unavailable)
-        {
-            Navigate("launcher");
-            return false;
-        }
-        if (_launch is not null || PlayState == PlayState.Running)
-            return false;
-
-        _launch = new CancellationTokenSource();
-        OnPropertyChanged(nameof(CanPlay));
-        try
-        {
-            PlayState = PlayState.Preparing;
-            PlayLabel = "PREPARING";
-
-            var saved = await _services.Game.FlushAsync();
-            if (!saved.Autoexec.Applied && saved.Autoexec.Status != AutoexecStatus.NoGameFolder)
-                Notify($"Your settings couldn't be written to autoexec.cfg: {saved.Autoexec.Error}", isError: true);
-
-            var admission = await _services.Preload.AdmitLaunchAsync(allowStale: false, _launch.Token);
-            if (!admission.Allowed)
-            {
-                if (admission.AlreadyStarting)
-                    return false;
-                var anyway = await ConfirmAsync("Mods aren't ready",
-                    $"{admission.Problem}\n\nLaunch anyway? {Short} will start without your latest mod changes.",
-                    "Launch anyway", "Cancel");
-                if (!anyway)
-                    return false;
-                admission = await _services.Preload.AdmitLaunchAsync(allowStale: true, _launch.Token);
-                if (!admission.Allowed)
-                    return false;
-            }
-
-            try
-            {
-                PlayState = PlayState.Starting;
-                PlayLabel = "STARTING";
-                var arguments = LaunchOptions.Build(_services.Game.Settings, admission.PreloadInstalled).Concat(extra).ToList();
-                GameLauncher.Launch(SteamLocator.FindRoot(), _services.GameInfo, arguments);
-                if (_services.Launcher.Settings.MinimizeOnLaunch)
-                    MinimizeRequested?.Invoke();
-
-                var deadline = DateTime.UtcNow.AddMinutes(2);
-                while (!_services.GameRunning && DateTime.UtcNow < deadline)
-                    await Task.Delay(1000, _launch.Token);
-                if (_services.GameRunning)
-                    _launchedAt = DateTimeOffset.Now;
-                else
-                    Notify($"Steam hasn't started {Short} after two minutes. Check the Steam window for a prompt or an update.", isError: true);
-                return true;
-            }
-            finally
-            {
-                _services.Preload.CompleteLaunch();
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            return false;
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Launch failed", ex);
-            await AlertAsync($"Couldn't start {Short}", ex.Message);
-            return false;
-        }
-        finally
-        {
-            _launch.Dispose();
-            _launch = null;
-            RefreshDock();
-        }
-    }
-
-    [RelayCommand]
-    private void CancelLaunch() => _launch?.Cancel();
-
-    public event Action? MinimizeRequested;
-
-    private void WatchGame()
-    {
-        var running = _services.GameRunning;
-        if (_launch is null && (running != (PlayState == PlayState.Running)))
-            RefreshDock();
-
-        if (!running && _launchedAt is { } started && DateTimeOffset.Now - started < TimeSpan.FromSeconds(40) && PlayState != PlayState.Starting && _launch is null)
-        {
-            _launchedAt = null;
-            var record = _services.Preload.Record;
-            if (record.Installed)
-                Notify(EarlyExitNotice(DateTimeOffset.Now - started, record), isError: true);
-        }
-        else if (running && _launchedAt is not null && DateTimeOffset.Now - _launchedAt > TimeSpan.FromSeconds(40))
-        {
-            _launchedAt = null;
-        }
-    }
-
-    private string EarlyExitNotice(TimeSpan after, PreloadRecord record)
-    {
-        var mods = record.Addons.Concat(record.Particles).ToList();
-        var names = string.Join(", ", mods.Take(3)) + (mods.Count > 3 ? $" and {mods.Count - 3} more" : "");
-        var warnings = record.Warnings.Count switch
-        {
-            0 => "",
-            1 => " Its last build reported a warning, shown on the Mods tab.",
-            var n => $" Its last build reported {n} warnings, shown on the Mods tab.",
-        };
-        return $"{Short} closed {Math.Round(after.TotalSeconds)} s after starting, with {mods.Count} mod{(mods.Count == 1 ? "" : "s")} applied ({names})."
-            + warnings + $" To find out whether the mods are the cause, use Restore vanilla and start {Short} again.";
-    }
-
     public async Task PrepareForExitAsync()
     {
         if (_services.Preload.Status.Phase == PreloadPhase.Building)
         {
             Dialog = new DialogViewModel { Title = "Finishing up", Message = "Waiting for the mod build to finish so the game files stay intact…", ConfirmText = "" };
             await _services.Preload.ShutdownAsync();
-        }
-    }
-
-    public async Task<bool> ConfirmAsync(string title, string message, string confirm = "OK", string cancel = "Cancel", bool danger = false)
-    {
-        var dialog = new DialogViewModel { Title = title, Message = message, ConfirmText = confirm, CancelText = cancel, Danger = danger };
-        Dialog = dialog;
-        try
-        {
-            return await dialog.Result;
-        }
-        finally
-        {
-            if (Dialog == dialog)
-                Dialog = null;
-        }
-    }
-
-    public async Task AlertAsync(string title, string message)
-    {
-        var dialog = new DialogViewModel { Title = title, Message = message };
-        Dialog = dialog;
-        await dialog.Result;
-        if (Dialog == dialog)
-            Dialog = null;
-    }
-
-    public async Task<IReadOnlyList<string>?> ChoosePartsAsync(ImportPlan plan)
-    {
-        var choice = new ImportChoiceViewModel(plan);
-        ImportChoice = choice;
-        try
-        {
-            return await choice.Result;
-        }
-        finally
-        {
-            if (ImportChoice == choice)
-                ImportChoice = null;
-        }
-    }
-
-    public async Task<string?> PromptAsync(string title, string message, string initial = "", string confirm = "Save", bool secret = false)
-    {
-        var dialog = new DialogViewModel { Title = title, Message = message, ConfirmText = confirm, CancelText = "Cancel", HasInput = true, Input = initial, Secret = secret };
-        Dialog = dialog;
-        try
-        {
-            return await dialog.Result ? (secret ? dialog.Input : dialog.Input.Trim()) : null;
-        }
-        finally
-        {
-            if (Dialog == dialog)
-                Dialog = null;
         }
     }
 
@@ -689,26 +331,4 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
             : span.TotalDays < 1 ? $"{(int)span.TotalHours} h ago"
             : when.LocalDateTime.ToString(when.Year == DateTimeOffset.Now.Year ? "d MMM" : "d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
     }
-}
-
-public abstract class PageViewModel : ObservableObject
-{
-    private bool _activated;
-
-    public void Activate()
-    {
-        if (_activated)
-        {
-            OnReturn();
-            return;
-        }
-        _activated = true;
-        OnFirstActivation();
-    }
-
-    protected virtual void OnFirstActivation() { }
-    protected virtual void OnReturn() { }
-
-    /// <summary>Stops timers, watchers and subscriptions that would outlive the page.</summary>
-    public virtual void Close() { }
 }

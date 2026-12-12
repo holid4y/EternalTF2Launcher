@@ -4,11 +4,8 @@ using Eternal.App.Services;
 
 namespace Eternal.App.Views;
 
-/// <summary>
-/// Image.Source from an https URL, loaded off the UI thread through the
-/// shared cache. Works with recycled list items: a late result for an old
-/// URL is dropped.
-/// </summary>
+// Image.Source from an https URL, loaded off the UI thread through the shared cache. Works with recycled list
+// items: a late result for an old URL is dropped.
 public static class RemoteImage
 {
     public static ImageCache? Cache { get; set; }

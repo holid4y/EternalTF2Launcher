@@ -17,7 +17,7 @@ public sealed record PreloadStatus(PreloadPhase Phase, string Message)
 
 public sealed record LaunchAdmission(bool Allowed, bool PreloadInstalled, string? Problem = null)
 {
-    /// <summary>Another launch already holds the game folder, so this one has nothing to report.</summary>
+    // Another launch already holds the game folder, so this one has nothing to report.
     public bool AlreadyStarting { get; init; }
 
     public static LaunchAdmission Refused(string problem) => new(false, false, problem);
@@ -25,10 +25,8 @@ public sealed record LaunchAdmission(bool Allowed, bool PreloadInstalled, string
 
 public interface IPreloadBuilder
 {
-    /// <summary>Builds the preload, or removes it when nothing is enabled.</summary>
     Task<EngineResult> BuildAsync(string tfPath, DesiredPreload desired, IProgress<EngineProgress> progress);
 
-    /// <summary>Restores vanilla files after a build that was cut off.</summary>
     Task<EngineResult> RecoverAsync(IProgress<EngineProgress> progress);
 }
 
@@ -42,12 +40,8 @@ public sealed class EnginePreloadBuilder(PreloaderEngine engine) : IPreloadBuild
     public Task<EngineResult> RecoverAsync(IProgress<EngineProgress> progress) => engine.RecoverAsync(progress);
 }
 
-/// <summary>
-/// Owns every write into the game folder. Changes are coalesced into one
-/// build; builds never run while TF2 is open or a launch is starting; and
-/// Play only proceeds once a build covering the latest change has finished.
-/// What was applied is persisted, so unsynced work survives a restart.
-/// </summary>
+// Only writer of the game folder. Changes coalesce into one build, never while the game runs or launches, and Play
+// waits for it. Applied state is saved so pending work survives a restart.
 public sealed class PreloadCoordinator : IAsyncDisposable
 {
     private readonly IPreloadBuilder _builder;
@@ -102,10 +96,8 @@ public sealed class PreloadCoordinator : IAsyncDisposable
 
     public event Action<EngineResult>? Recovered;
 
-    /// <summary>
-    /// A build was cut off (crash, power loss). The game files are restored on the
-    /// next pass, under the same rules as a build: never while TF2 is running.
-    /// </summary>
+    // A build was cut off (crash, power loss). The game files are restored on the next pass, under the same rules
+    // as a build: never while TF2 is running.
     public void RecoverInterrupted()
     {
         lock (_gate)
@@ -121,7 +113,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         _wake.Release();
     }
 
-    /// <summary>Schedules a build after the debounce window; repeated calls coalesce.</summary>
+    // Schedules a build after the debounce window. Repeated calls coalesce.
     public void RequestBuild()
     {
         Interlocked.Increment(ref _requests);
@@ -140,7 +132,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         RequestBuild();
     }
 
-    /// <summary>The game files no longer match <see cref="Record"/> (e.g. after crash recovery).</summary>
+    // The game files no longer match Record (e.g. after crash recovery).
     public void Invalidate()
     {
         Record = new PreloadRecord();
@@ -148,7 +140,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         RequestBuild();
     }
 
-    /// <summary>The game files don't match what the player asked for yet, or a cut-off build hasn't been cleaned up.</summary>
+    // The game files don't match what the player asked for yet, or a cut-off build hasn't been cleaned up.
     public bool IsDirty()
     {
         lock (_gate)
@@ -161,18 +153,12 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         return desired is not null && !string.IsNullOrWhiteSpace(tf) && NeedsBuild(desired, tf);
     }
 
-    /// <summary>
-    /// Nothing enabled and nothing of ours installed means there is nothing to
-    /// do: a player without mods never gets their game files rewritten, and a
-    /// preload made by another tool is left alone.
-    /// </summary>
+    // Nothing enabled and nothing of ours installed means there is nothing to do: a player without mods never gets
+    // their game files rewritten, and a preload made by another tool is left alone.
     private bool NeedsBuild(DesiredPreload desired, string tf) =>
         desired.IsEmpty ? Record.Installed : desired.Fingerprint(tf) != Record.AppliedFingerprint;
 
-    /// <summary>
-    /// Waits for pending or running work, then reserves the game folder until
-    /// <see cref="CompleteLaunch"/>.
-    /// </summary>
+    // Waits for pending or running work, then reserves the game folder until CompleteLaunch.
     public async Task<LaunchAdmission> AdmitLaunchAsync(bool allowStale, CancellationToken cancellation = default)
     {
         await _launchGate.WaitAsync(cancellation).ConfigureAwait(false);
@@ -242,7 +228,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         _wake.Release();
     }
 
-    /// <summary>Runs <paramref name="work"/> with no build reading the library: waits out a running build and holds back new ones.</summary>
+    // Runs work with no build reading the library: waits out a running build and holds back new ones.
     public async Task WithLibraryHeldAsync(Func<Task> work)
     {
         lock (_gate)
@@ -270,7 +256,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         }
     }
 
-    /// <summary>Lets an in-flight build finish before the app exits.</summary>
+    // Lets an in-flight build finish before the app exits.
     public async Task ShutdownAsync()
     {
         Task pass;
@@ -311,7 +297,7 @@ public sealed class PreloadCoordinator : IAsyncDisposable
 
     private async Task PassAsync(CancellationToken token)
     {
-        // Wait until changes stop arriving for the debounce window; BuildNow cuts the wait short.
+        // Wait until changes stop arriving for the debounce window. BuildNow cuts the wait short.
         while (true)
         {
             Task skip;
@@ -454,9 +440,8 @@ public sealed class PreloadCoordinator : IAsyncDisposable
         }
 
         // The engine says what it left behind: "unchanged" keeps the previous
-        // preload, "vanilla" means it rolled back. Anything else (including no
-        // answer at all) may have left our files in the game, so the record
-        // stays dirty until a later build or removal succeeds.
+        // "unchanged" keeps the old preload and "vanilla" means it rolled back. Anything else may have left files
+        // behind, so the record stays dirty.
         _lastError = result.ErrorSummary;
         var gameFiles = result.Data.ValueKind == System.Text.Json.JsonValueKind.Object
             && result.Data.TryGetProperty("game_files", out var state) ? state.GetString() : null;

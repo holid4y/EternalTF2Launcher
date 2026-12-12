@@ -19,11 +19,8 @@ public sealed record EngineStatus(EngineState State, string Message)
     public bool IsReady => State == EngineState.Ready;
 }
 
-/// <summary>
-/// Locates the preloader engine and the Python that runs it. Release builds
-/// ship a frozen engine and need nothing else; source installs get a private
-/// virtual environment under the data folder, created on request.
-/// </summary>
+// Locates the preloader engine and the Python that runs it. Release builds ship a frozen engine and need nothing
+// else. Source installs get a private virtual environment under the data folder, created on request.
 public sealed class EngineRuntime
 {
     private const string MinPython = "3.12";
@@ -33,7 +30,7 @@ public sealed class EngineRuntime
 
     private readonly string _game;
 
-    /// <param name="game">The casual-pre-loader name of the game builds are made for.</param>
+    // game is the casual-pre-loader name of the game builds are made for.
     public EngineRuntime(AppPaths paths, Func<string?> pythonOverride, string? searchFrom = null, string game = "TF2")
     {
         _paths = paths;
@@ -77,7 +74,7 @@ public sealed class EngineRuntime
         return (null, null);
     }
 
-    /// <summary>Command line for one engine call, or null when no engine can run.</summary>
+    // Command line for one engine call, or null when no engine can run.
     public ProcessStartInfo? CreateStartInfo(IEnumerable<string> engineArgs)
     {
         ProcessStartInfo psi;
@@ -105,9 +102,7 @@ public sealed class EngineRuntime
         psi.StandardErrorEncoding = System.Text.Encoding.UTF8;
         psi.WorkingDirectory = _paths.EngineDataDir;
 
-        // QuickPrecache compiles models with studiomdl.exe through Wine on Linux.
-        // A private prefix keeps the player's own Wine setup out of it and the
-        // overrides skip the Mono/Gecko install prompts.
+        // studiomdl.exe runs under Wine for QuickPrecache. Own prefix, and no Mono/Gecko prompts.
         psi.Environment["WINEPREFIX"] = Path.Combine(_paths.EngineDataDir, "wine");
         psi.Environment["WINEDLLOVERRIDES"] = "mscoree=;mshtml=";
         psi.Environment["WINEDEBUG"] = "-all";
@@ -122,7 +117,7 @@ public sealed class EngineRuntime
         return psi;
     }
 
-    /// <summary>Finds an interpreter and asks the engine to check itself. Never throws.</summary>
+    // Finds an interpreter and asks the engine to check itself. Never throws.
     public async Task<EngineStatus> CheckAsync(EngineClient client, string? tfPath, CancellationToken cancellation = default)
     {
         Status = new EngineStatus(EngineState.Checking, "Checking the mod engine…");
@@ -210,7 +205,6 @@ public sealed class EngineRuntime
         return $"{have} The mod engine needs Python {MinPython}+. {get}";
     }
 
-    /// <summary>Creates the private virtual environment and installs the engine's packages.</summary>
     public async Task<bool> SetupAsync(IProgress<string> output, CancellationToken cancellation = default)
     {
         if (SourceDir is null)
@@ -297,7 +291,7 @@ public sealed class EngineRuntime
         }
     }
 
-    /// <summary>Turns "py -3" into the concrete interpreter path so the venv records it.</summary>
+    // Turns "py -3" into the concrete interpreter path so the venv records it.
     private static string ResolveLauncher(string file, string[] prefix)
     {
         try

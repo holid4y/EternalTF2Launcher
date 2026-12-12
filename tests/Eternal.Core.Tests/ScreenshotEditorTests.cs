@@ -96,7 +96,7 @@ public class ScreenshotEditorTests
     }
 
     [Fact]
-    public void The_rotate_handle_turns_around_the_centre()
+    public void The_rotate_handle_turns_around_the_center()
     {
         var box = Box(0.4f, 0.4f, 0.6f, 0.6f);
         var center = new SKPoint(0.5f, 0.5f);

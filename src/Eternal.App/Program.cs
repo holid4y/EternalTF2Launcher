@@ -29,7 +29,7 @@ internal static class Program
         using var instance = SingleInstance.TryClaim();
         if (instance is null)
         {
-            Log.Info("Another instance is running; asked it to come to the front.");
+            Log.Info("Another instance is running, so it was asked to come to the front.");
             return 0;
         }
 
@@ -38,8 +38,8 @@ internal static class Program
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
-            // Avalonia's DBus connection closes after the UI thread has stopped and
-            // reports that as a cancelled call; by then everything has been saved.
+            // Avalonia's DBus connection closes after the UI thread has stopped and reports that as a canceled
+            // call. By then everything has been saved.
             if (App.Quitting && e.ExceptionObject is OperationCanceledException { StackTrace: { } stack }
                 && stack.Contains("Tmds.DBus", StringComparison.Ordinal))
             {

@@ -215,7 +215,7 @@
         </Panel>
 
         <Border Name="DropOverlay" Background="{DynamicResource ScrimBrush}" IsVisible="False">
-          <Border Background="{DynamicResource SurfaceBrush}" Padding="40,32" CornerRadius="3"
+          <Border Background="{DynamicResource SurfaceBrush}" Padding="40,32" CornerRadius="{DynamicResource ControlCornerRadius}"
                   HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Spacing="6" HorizontalAlignment="Center">
               <TextBlock Classes="display" Text="DROP TO IMPORT" HorizontalAlignment="Center" />
@@ -244,7 +244,7 @@
                 <ItemsControl Margin="0,0,12,12" ItemsSource="{Binding Parts}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:PartChoice">
-                      <Border Background="{DynamicResource RaisedBrush}" CornerRadius="3" Padding="12,9" Margin="0,0,0,4">
+                      <Border Background="{DynamicResource RaisedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="12,9" Margin="0,0,0,4">
                         <CheckBox IsChecked="{Binding Picked}" AutomationProperties.Name="{Binding Name}">
                           <StackPanel Spacing="2" Margin="4,0,0,0">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />

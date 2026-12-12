@@ -20,8 +20,8 @@ public static class ThumbnailMaker
             : SKRectI.Create(0, (int)((source.Height - source.Width / targetRatio) / 2), source.Width, (int)(source.Width / targetRatio));
 
         using var surface = SKSurface.Create(new SKImageInfo(Width, Height));
-        using var paint = new SKPaint { FilterQuality = SKFilterQuality.High };
-        surface.Canvas.DrawBitmap(source, crop, new SKRect(0, 0, Width, Height), paint);
+        using var whole = SKImage.FromBitmap(source);
+        surface.Canvas.DrawImage(whole, crop, new SKRect(0, 0, Width, Height), new SKSamplingOptions(SKCubicResampler.Mitchell), null);
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 90);
         return data.ToArray();

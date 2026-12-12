@@ -1,0 +1,279 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Eternal.App.ViewModels"
+             xmlns:gb="using:Eternal.Core.GameBanana"
+             xmlns:views="using:Eternal.App.Views"
+             x:Class="Eternal.App.Views.ModpacksView"
+             x:DataType="vm:ModpacksViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.card">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <!-- The cards behind the cover fan out a little on hover: a pack is several mods, not one. -->
+    <Style Selector="Border.deck">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.deck.back">
+      <Setter Property="RenderTransform" Value="translate(10px, -10px)" />
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Border.deck.middle">
+      <Setter Property="RenderTransform" Value="translate(5px, -5px)" />
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <Style Selector="Button.card:pointerover Border.deck.back">
+      <Setter Property="RenderTransform" Value="translate(16px, -14px)" />
+    </Style>
+    <Style Selector="Button.card:pointerover Border.deck.middle">
+      <Setter Property="RenderTransform" Value="translate(8px, -7px)" />
+    </Style>
+    <Style Selector="Button.card:pointerover Border.cover">
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.card:focus-visible Border.cover">
+      <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.cover">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding Open, Converter={x:Static ObjectConverters.IsNull}}">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="4" Width="300">
+        <Button Classes="segment" Classes.on="{Binding ShowingCollections}" Content="Collections" Command="{Binding ShowCollectionsCommand}" />
+        <Button Grid.Column="1" Classes="segment" Classes.on="{Binding ShowingMine}" Content="Your modpacks" Command="{Binding ShowMineCommand}" />
+      </Grid>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowingCollections}">
+        <TextBox PlaceholderText="Search collections" Text="{Binding Search}" MaxLength="80" Width="240" AutomationProperties.Name="Search collections">
+          <TextBox.InnerLeftContent>
+            <PathIcon Data="{StaticResource IconSearch}" Margin="10,0,0,0" Width="14" Height="14" Foreground="{DynamicResource FaintBrush}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" AutomationProperties.Name="Sort">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SortChoice">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowingMine}">
+        <Button Classes="ghost" Content="Import code" Command="{Binding ImportCodeCommand}" />
+        <Button Classes="ghost" Content="Import file" Command="{Binding ImportFileCommand}" />
+        <Button Classes="primary" Command="{Binding CreateFromLibraryCommand}" ToolTip.Tip="Pack enabled GameBanana mods">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" />
+            <TextBlock Text="Pack my mods" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="notice" Background="{DynamicResource SurfaceBrush}" IsVisible="{Binding Installing}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding InstallText}" />
+          <ProgressBar Classes="thin" Value="{Binding InstallProgress}" Maximum="100" />
+          <TextBlock Classes="meta" Text="The game files are rebuilt once, after the last mod." />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="ghost" Content="Stop" Command="{Binding CancelInstallCommand}" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Panel Grid.Row="2" IsVisible="{Binding Open, Converter={x:Static ObjectConverters.IsNull}}">
+      <Grid RowDefinitions="*,Auto" IsVisible="{Binding ShowingCollections}">
+        <ScrollViewer Opacity="{Binding Loading, Converter={x:Static views:Converters.Dimmed}}">
+          <ItemsRepeater ItemsSource="{Binding Collections}" Margin="0,12,14,12">
+            <ItemsRepeater.Layout>
+              <UniformGridLayout MinItemWidth="220" MinItemHeight="232" MinRowSpacing="22" MinColumnSpacing="22" ItemsStretch="Fill" />
+            </ItemsRepeater.Layout>
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate DataType="gb:Collection">
+                <Button Classes="card" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                        Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).OpenCollectionCommand}" CommandParameter="{Binding}">
+                  <Grid RowDefinitions="140,Auto">
+                    <Panel Margin="0,10,16,0">
+                      <Border Classes="deck back" />
+                      <Border Classes="deck middle" />
+                      <Border Classes="cover">
+                        <Panel>
+                          <TextBlock Classes="display" FontSize="24" LineHeight="25" Text="{Binding Name}" TextWrapping="Wrap" MaxLines="3"
+                                     TextTrimming="CharacterEllipsis" Margin="14,12" VerticalAlignment="Bottom" Foreground="{DynamicResource MutedBrush}" />
+                          <Image Stretch="UniformToFill" views:RemoteImage.DecodeWidth="440" views:RemoteImage.Url="{Binding Thumbnail}"
+                                 IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Panel>
+                      </Border>
+                    </Panel>
+                    <StackPanel Grid.Row="1" Spacing="2" Margin="2,10,16,0">
+                      <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Classes="meta" Text="{Binding Author}" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                          <TextBlock Classes="meta figure" Text="{Binding ItemCount, StringFormat='{}{0} items'}" ToolTip.Tip="Mods and sounds in it" />
+                          <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="Likes">
+                            <PathIcon Data="{StaticResource IconHeart}" Width="11" Height="11" Foreground="{DynamicResource FaintBrush}" />
+                            <TextBlock Classes="meta figure" Text="{Binding Likes}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+        </ScrollViewer>
+        <Border Classes="card" VerticalAlignment="Top" IsVisible="{Binding NoCollections}">
+          <TextBlock Classes="muted" Text="No collections match. Try another name." />
+        </Border>
+        <Border Classes="notice" VerticalAlignment="Top" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" />
+        </Border>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,14,0">
+          <Button Classes="ghost" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="Previous page">
+            <PathIcon Data="{StaticResource IconLeft}" Width="12" Height="12" />
+          </Button>
+          <TextBlock Classes="meta figure" Text="{Binding PageText}" VerticalAlignment="Center" />
+          <Button Classes="ghost" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoOn}" AutomationProperties.Name="Next page">
+            <PathIcon Data="{StaticResource IconRight}" Width="12" Height="12" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Panel IsVisible="{Binding ShowingMine}">
+        <Border Classes="card" VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="560" IsVisible="{Binding !HasMine}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="title" Text="No modpacks yet" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Share your enabled GameBanana mods as one code, or import a pack or a collection." />
+          </StackPanel>
+        </Border>
+        <ScrollViewer IsVisible="{Binding HasMine}">
+          <ItemsControl ItemsSource="{Binding Mine}" Margin="0,0,14,12">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModpackRow">
+                <Border Classes="card" Padding="16,12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="meta" Text="{Binding Meta}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="primary" Content="Install" IsVisible="{Binding !AllInstalled}"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).InstallPackCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost" Content="Uninstall" IsEnabled="{Binding AnyInstalled}"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).UninstallPackCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost" ToolTip.Tip="Copy share code" AutomationProperties.Name="Copy share code"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).CopyCodeCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                      </Button>
+                      <Button Classes="ghost" ToolTip.Tip="Save as file" AutomationProperties.Name="Save as file"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).ExportCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" />
+                      </Button>
+                      <Button Classes="ghost" ToolTip.Tip="Delete modpack" AutomationProperties.Name="Delete modpack"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).DeletePackCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </Panel>
+
+    <Grid Grid.Row="0" Grid.RowSpan="3" RowDefinitions="Auto,Auto,*" RowSpacing="14" DataContext="{Binding Open}"
+          IsVisible="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).Open, Converter={x:Static ObjectConverters.IsNotNull}}"
+          x:DataType="vm:CollectionViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="ghost" Padding="6,5" Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).BackCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconLeft}" Width="14" Height="14" />
+            <TextBlock Text="Back to collections" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).OpenOnGameBananaCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconLink}" Width="14" Height="14" />
+            <TextBlock Text="Open on GameBanana" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <StackPanel Grid.Row="1" Spacing="4">
+        <TextBlock Classes="heading" FontSize="26" Text="{Binding Collection.Name}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{Binding Collection.Author}" />
+      </StackPanel>
+      <Grid Grid.Row="2" ColumnDefinitions="*,320" ColumnSpacing="24">
+        <Panel>
+          <ProgressBar Classes="thin" VerticalAlignment="Top" IsIndeterminate="{Binding Loading}" IsVisible="{Binding Loading}" />
+          <Border Classes="notice" VerticalAlignment="Top" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" />
+          </Border>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Items}" Margin="0,0,14,12">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CollectionItemRow">
+                  <Border Classes="card" Padding="12,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <CheckBox IsChecked="{Binding Picked}" IsEnabled="{Binding !Installed}" MinWidth="0" Padding="0"
+                                AutomationProperties.Name="{Binding Submission.Name}" />
+                      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Classes="title" Text="{Binding Submission.Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="meta" Text="{Binding Submission.Author}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Border Classes="badge installed" IsVisible="{Binding Installed}"><TextBlock Text="Installed" /></Border>
+                        <Border Classes="badge" IsVisible="{Binding Submission.CasualReady}" ToolTip.Tip="Casual-compatible"><TextBlock Text="Casual" /></Border>
+                        <Border Classes="badge"><TextBlock Text="{Binding Kind}" /></Border>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+        <StackPanel Grid.Column="1" Spacing="12">
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{Binding InstallLabel}"
+                  Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).InstallCollectionCommand}"
+                  IsEnabled="{Binding HasPicked}" />
+          <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Save as a modpack"
+                  Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).SaveCollectionCommand}"
+                  ToolTip.Tip="Save as modpack" />
+          <TextBlock Classes="meta" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Classes="muted" Text="{Binding Text}" TextWrapping="Wrap" MaxLines="18" TextTrimming="WordEllipsis" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

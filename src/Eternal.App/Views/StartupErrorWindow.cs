@@ -6,7 +6,6 @@ using Eternal.Core.Platform;
 
 namespace Eternal.App.Views;
 
-/// <summary>Shown instead of the launcher when something prevents it from starting.</summary>
 internal static class StartupErrorWindow
 {
     public static Window Create(Exception error, string logsDir)

@@ -42,11 +42,8 @@ public sealed class PriceCacheFile : IJsonOnDeserialized
     }
 }
 
-/// <summary>
-/// Community prices from pricedb.io (backpack.tf data, no API key) plus the
-/// Steam Community Market on demand. Items are matched by name to a SKU
-/// because Steam's inventory no longer exposes item definition indexes.
-/// </summary>
+// Community prices from pricedb.io (backpack.tf data, no API key) plus the Steam Community Market on demand. Items
+// are matched by name to a SKU because Steam's inventory no longer exposes item definition indexes.
 public sealed class PriceService
 {
     public const string KeySku = "5021;6";
@@ -136,7 +133,7 @@ public sealed class PriceService
         }
     }
 
-    /// <summary>Prices every item that can be matched, skipping fresh cache entries.</summary>
+    // Prices every item that can be matched, skipping fresh cache entries.
     public async Task<int> PriceAllAsync(IEnumerable<InventoryItem> items, IProgress<int>? progress, CancellationToken cancellation = default)
     {
         await EnsureIndexAsync(cancellation).ConfigureAwait(false);
@@ -200,7 +197,7 @@ public sealed class PriceService
         }
     }
 
-    /// <summary>Lowest Community Market listing. Throttled to Steam's ~20 requests per minute.</summary>
+    // Lowest Community Market listing. Throttled to Steam's ~20 requests per minute.
     public async Task<MarketPrice?> MarketPriceAsync(InventoryItem item, string currency, CancellationToken cancellation = default)
     {
         if (!item.Marketable || string.IsNullOrEmpty(item.MarketHashName))
@@ -255,7 +252,7 @@ public sealed class PriceService
         return double.TryParse(digits, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : 0;
     }
 
-    /// <summary>"2 keys 14.33 ref", the way TF2 traders write prices.</summary>
+    // "2 keys 14.33 ref", the way TF2 traders write prices.
     public static string Format(double refValue, double keyRef)
     {
         if (refValue <= 0)

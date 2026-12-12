@@ -7,14 +7,14 @@ namespace Eternal.Core.Persistence;
 
 public enum LoadState
 {
-    /// <summary>File missing: defaults were used.</summary>
+    // File missing: defaults were used.
     New,
     Loaded,
-    /// <summary>Main file was damaged; the previous version (.bak) was used.</summary>
+    // Main file was damaged. The previous version (.bak) was used.
     RestoredFromBackup,
-    /// <summary>Main file and backup were damaged; defaults were used and the bad file kept aside.</summary>
+    // Main file and backup were damaged. Defaults were used and the bad file kept aside.
     Reset,
-    /// <summary>File exists but could not be read. Saving is unsafe until it can be.</summary>
+    // File exists but could not be read. Saving is unsafe until it can be.
     Unreadable,
 }
 
@@ -109,7 +109,7 @@ public static class JsonFile
 
 internal static class JsonChecks
 {
-    /// <summary>RespectNullableAnnotations refuses a null list but lets a null inside one through.</summary>
+    // RespectNullableAnnotations refuses a null list but lets a null inside one through.
     public static void NoEmptyEntries(IEnumerable<object?>? items, string name)
     {
         if (items?.Contains(null) == true)

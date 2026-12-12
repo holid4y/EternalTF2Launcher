@@ -17,7 +17,8 @@ public sealed record ImportItemResult(string Source, bool Ok, string Message, IR
 
 public sealed record BuildOptions(bool DisablePaintColors, bool ShowConsole, bool FixModelPaths, bool SkipQuickPrecache);
 
-/// <summary>One mod inside an import: a VPK, a mod folder or loose game files. <see cref="Conflicts"/> lists the parts changing the same files.</summary>
+// One mod inside an import: a VPK, a mod folder or loose game files. Conflicts lists the parts changing the same
+// files.
 public sealed record ImportPart(string Source, string Name, string Kind, int Files, long Size, IReadOnlyList<string> Conflicts);
 
 public sealed record Inspection(IReadOnlyList<ImportPart> Parts, IReadOnlyList<string> Skipped, IReadOnlyList<string> Documents);

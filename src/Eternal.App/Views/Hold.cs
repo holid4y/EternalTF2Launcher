@@ -5,10 +5,8 @@ using Eternal.App.ViewModels;
 
 namespace Eternal.App.Views;
 
-/// <summary>
-/// <c>views:Hold.WhileUsed="True"</c> keeps a notification up while the pointer is over
-/// it or the keyboard is in it, by holding its <see cref="IHoldable"/> data context.
-/// </summary>
+// views:Hold.WhileUsed="True" keeps a notification up while the pointer is over it or the keyboard is in it, by
+// holding its IHoldable data context.
 public static class Hold
 {
     public static readonly AttachedProperty<bool> WhileUsedProperty =

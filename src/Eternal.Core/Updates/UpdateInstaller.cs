@@ -6,13 +6,11 @@ using Eternal.Core.Logging;
 
 namespace Eternal.Core.Updates;
 
-/// <summary>A downloaded update, unpacked and checked, waiting for the launcher to close.</summary>
+// A downloaded update, unpacked and checked, waiting for the launcher to close.
 public sealed record PreparedUpdate(InstallKind Kind, Version Version, string Payload, string WorkDir);
 
-/// <summary>
-/// Unpacking happens while the launcher runs, so its problems show in the app; a
-/// script installs once the launcher has exited and leaves the result for the next start.
-/// </summary>
+// Unpacking happens while the launcher runs, so its problems show in the app. A script installs once the launcher
+// has exited and leaves the result for the next start.
 public static class UpdateInstaller
 {
     private const string ResultFile = "result.txt";
@@ -45,13 +43,12 @@ public static class UpdateInstaller
         return LooksLikeRelease(here, "EternalLauncher", "eternal-engine") ? InstallKind.LinuxLoose : InstallKind.Unmanaged;
     }
 
-    /// <summary>A release archive unpacked into its own folder: the launcher executable plus the bundled engine.</summary>
+    // A release archive unpacked into its own folder: the launcher executable plus the bundled engine.
     private static bool LooksLikeRelease(string dir, string executable, string frozenEngine) =>
         File.Exists(Path.Combine(dir, executable))
         && Directory.Exists(Path.Combine(dir, "engine"))
         && (File.Exists(Path.Combine(dir, "engine", "run.py")) || File.Exists(Path.Combine(dir, "engine", frozenEngine)));
 
-    /// <summary>Unpacks <paramref name="download"/> and finds what installs it.</summary>
     public static PreparedUpdate Prepare(InstallKind kind, Version version, string download)
     {
         var work = Path.GetDirectoryName(download)!;
@@ -89,11 +86,11 @@ public static class UpdateInstaller
         return new PreparedUpdate(kind, version, kind is InstallKind.LinuxInstall ? payload : Path.GetDirectoryName(payload)!, work);
     }
 
-    /// <summary>Notes the verified download, so the next start can install it even if this run ends without doing so.</summary>
+    // Notes the verified download, so the next start can install it even if this run ends without doing so.
     public static void Remember(PreparedUpdate update, string download) =>
         File.WriteAllLines(Path.Combine(update.WorkDir, PendingFile), [Path.GetFileName(download), Sha256Of(download)]);
 
-    /// <summary>The newest remembered download that is still intact and newer than <paramref name="current"/>, unpacked again.</summary>
+    // The newest remembered download that is still intact and newer than current, unpacked again.
     public static PreparedUpdate? Resume(string updatesDir, InstallKind kind, Version current)
     {
         if (!Directory.Exists(updatesDir))
@@ -119,7 +116,6 @@ public static class UpdateInstaller
         return null;
     }
 
-    /// <summary>Whether this copy's own folder can take the new files.</summary>
     public static bool CanWriteTo(string folder)
     {
         var probe = Path.Combine(folder, $".eternal-write-test-{Environment.ProcessId}");
@@ -141,10 +137,8 @@ public static class UpdateInstaller
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
-    /// <summary>
-    /// Starts the script that installs <paramref name="update"/> as this process exits;
-    /// with <paramref name="reopen"/> it starts the launcher again afterwards.
-    /// </summary>
+    // Starts the script that installs update as this process exits. With reopen it starts the launcher again
+    // afterwards.
     public static void Launch(PreparedUpdate update, bool reopen)
     {
         var self = Environment.ProcessPath ?? throw new UpdateException("The launcher couldn't find its own program file.");
@@ -152,7 +146,7 @@ public static class UpdateInstaller
         Log.Info($"Update to {update.Version.ToString(3)} starts installing as the launcher closes");
     }
 
-    /// <summary>Writes the install script, so Restart can find out it can't install while the launcher is still open.</summary>
+    // Writes the install script, so Restart can find out it can't install while the launcher is still open.
     public static string WriteScript(PreparedUpdate update)
     {
         var script = Path.Combine(update.WorkDir, OperatingSystem.IsWindows() ? "apply.ps1" : "apply.sh");
@@ -190,7 +184,7 @@ public static class UpdateInstaller
         using var process = Process.Start(start) ?? throw new UpdateException("The update installer couldn't be started.");
     }
 
-    /// <summary>How the last update went, once; null when none ran since.</summary>
+    // How the last update went, once. Null when none ran since.
     public static (Version Version, string? Problem)? TakeResult(string updatesDir)
     {
         if (!Directory.Exists(updatesDir))

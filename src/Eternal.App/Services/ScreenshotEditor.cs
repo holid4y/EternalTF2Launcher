@@ -5,10 +5,8 @@ namespace Eternal.App.Services;
 
 public enum MarkKind { Blur, Pixelate, Box, Arrow, Text, Image }
 
-/// <summary>
-/// One object on the picture. Area is normalized to the picture; an arrow keeps its start
-/// in Left/Top and its head in Right/Bottom. Rotation is in degrees around the centre of Area.
-/// </summary>
+// One object on the picture. Area is normalized to the picture. An arrow keeps its start in Left/Top and its head
+// in Right/Bottom. Rotation is in degrees around the center of Area.
 public sealed record Mark(MarkKind Kind, SKRect Area, SKColor Color, string? Text = null, SKImage? Picture = null, float Rotation = 0f, float Opacity = 1f)
 {
     public bool CanRotate => Kind is MarkKind.Box or MarkKind.Text or MarkKind.Image;
@@ -28,7 +26,7 @@ public sealed record ImageEdit
 
     public bool IsEmpty => Rotation == 0 && !FlipH && !FlipV && Crop is null && Brightness == 0 && Contrast == 0 && Saturation == 0 && Marks.IsEmpty;
 
-    /// <summary><paramref name="width"/> and <paramref name="height"/> are the picture's size before the turn.</summary>
+    // width and height are the picture's size before the turn.
     public ImageEdit Turn(bool clockwise, float width, float height)
     {
         SKPoint Move(SKPoint p) => clockwise ? new SKPoint(1 - p.Y, p.X) : new SKPoint(p.Y, 1 - p.X);
@@ -37,7 +35,8 @@ public sealed record ImageEdit
         {
             if (!old.CanRotate)
                 return turned.Marks[i];
-            // A mark that can rotate keeps its own size and turns with the picture; swapping its axes as well would turn it twice.
+            // A mark that can rotate keeps its own size and turns with the picture. Swapping its axes as well
+            // would turn it twice.
             var center = Move(new SKPoint(old.Area.MidX, old.Area.MidY));
             var (halfW, halfH) = (old.Area.Width * width / height / 2, old.Area.Height * height / width / 2);
             var area = new SKRect(center.X - halfW, center.Y - halfH, center.X + halfW, center.Y + halfH);
@@ -133,8 +132,8 @@ public static class ScreenshotRenderer
                 Text(canvas, mark.Text, r, mark.Color.WithAlpha(alpha));
                 break;
             case MarkKind.Image when mark.Picture is { } picture:
-                using (var paint = new SKPaint { FilterQuality = SKFilterQuality.Medium, IsAntialias = true, Color = SKColors.White.WithAlpha(alpha) })
-                    canvas.DrawImage(picture, r, paint);
+                using (var paint = new SKPaint { IsAntialias = true, Color = SKColors.White.WithAlpha(alpha) })
+                    canvas.DrawImage(picture, r, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
                 break;
         }
         canvas.Restore();
@@ -150,7 +149,7 @@ public static class ScreenshotRenderer
     public static byte[] Thumbnail(SKBitmap bitmap, int width)
     {
         var height = Math.Max(1, (int)Math.Round((double)bitmap.Height * width / bitmap.Width));
-        using var small = bitmap.Resize(new SKImageInfo(width, height), SKFilterQuality.High);
+        using var small = bitmap.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKCubicResampler.Mitchell));
         using var image = SKImage.FromBitmap(small);
         using var data = image.Encode(SKEncodedImageFormat.Jpeg, 90);
         return data.ToArray();
@@ -223,10 +222,10 @@ public static class ScreenshotRenderer
         var info = new SKImageInfo(Math.Max(1, bounds.Width / block), Math.Max(1, bounds.Height / block));
         using var small = new SKBitmap(info);
         using (var shrink = new SKCanvas(small))
-        using (var paint = new SKPaint { FilterQuality = SKFilterQuality.Medium })
-            shrink.DrawBitmap(image, bounds, new SKRect(0, 0, info.Width, info.Height), paint);
-        using var blocky = new SKPaint { FilterQuality = SKFilterQuality.None };
-        canvas.DrawBitmap(small, new SKRect(0, 0, info.Width, info.Height), area, blocky);
+        using (var whole = SKImage.FromBitmap(image))
+            shrink.DrawImage(whole, bounds, new SKRect(0, 0, info.Width, info.Height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), null);
+        using var blocks = SKImage.FromBitmap(small);
+        canvas.DrawImage(blocks, new SKRect(0, 0, info.Width, info.Height), area, new SKSamplingOptions(SKFilterMode.Nearest), null);
     }
 
     private static SKPaint Stroke(SKColor color, int unit) => new()
@@ -261,20 +260,14 @@ public static class ScreenshotRenderer
 
     private const float TextBoxHeight = 1.3f;
 
-    private static float Width(SKFont font, string text)
-    {
-        using var paint = new SKPaint(font);
-        return paint.MeasureText(text);
-    }
-
     public static float TextSize(float height) => Math.Max(14f, height * 0.045f);
 
-    /// <summary>The area a new text takes up at <paramref name="at"/>: measured with the font it will be drawn in.</summary>
+    // The area a new text takes up at at: measured with the font it will be drawn in.
     public static SKRect TextArea(string text, SKPoint at, float width, float height)
     {
         using var typeface = SKTypeface.FromFamilyName(null, SKFontStyle.Bold);
         using var font = new SKFont(typeface, TextSize(height));
-        var w = Width(font, text) / width;
+        var w = font.MeasureText(text) / width;
         var h = font.Size * TextBoxHeight / height;
         var left = Math.Clamp(at.X, 0f, Math.Max(0f, 1f - w));
         var top = Math.Clamp(at.Y, 0f, Math.Max(0f, 1f - h));
@@ -312,7 +305,7 @@ public static class ScreenshotRenderer
         using var font = new SKFont(typeface, Math.Max(1f, box.Height / TextBoxHeight));
         using var outline = new SKPaint { Color = SKColors.Black.WithAlpha((byte)(color.Alpha * 200 / 255)), IsStroke = true, StrokeWidth = font.Size * 0.14f, IsAntialias = true, StrokeJoin = SKStrokeJoin.Round };
         using var fill = new SKPaint { Color = color, IsAntialias = true };
-        var measured = Width(font, text);
+        var measured = font.MeasureText(text);
         canvas.Save();
         if (measured > 0 && box.Width > 0)
         {
@@ -329,7 +322,8 @@ public static class ScreenshotRenderer
 
 public enum MarkHandle { None, Body, Rotate, North, South, East, West, NorthWest, NorthEast, SouthWest, SouthEast, Start, End }
 
-/// <summary>Where a mark's handles are and what dragging them does. Works in picture pixels, because a rotation only stays square there.</summary>
+// Where a mark's handles are and what dragging them does. Works in picture pixels, because a rotation only stays
+// square there.
 public static class MarkTransform
 {
     private const float MinSize = 8f;
@@ -357,7 +351,7 @@ public static class MarkTransform
 
     private static bool OnlyCorners(Mark m) => m.Kind == MarkKind.Text;
 
-    /// <summary>Every handle of a mark, in picture pixels. Rotate sits above the top edge by <paramref name="rotateOffset"/>.</summary>
+    // Every handle of a mark, in picture pixels. Rotate sits above the top edge by rotateOffset.
     public static IReadOnlyList<(MarkHandle Handle, SKPoint At)> Handles(Mark m, float w, float h, float rotateOffset)
     {
         if (m.Kind == MarkKind.Arrow)
@@ -419,7 +413,8 @@ public static class MarkTransform
         return local.X >= box.Left - tolerance && local.X <= box.Right + tolerance && local.Y >= box.Top - tolerance && local.Y <= box.Bottom + tolerance;
     }
 
-    /// <summary>The mark after dragging <paramref name="handle"/> from <paramref name="from"/> to <paramref name="to"/>, both normalized, starting from how it was when the drag began.</summary>
+    // The mark after dragging handle from from to to, both normalized, starting from how it was when the drag
+    // began.
     public static Mark Drag(Mark start, MarkHandle handle, SKPoint from, SKPoint to, float w, float h, bool constrain)
     {
         var fromPx = Pixels(from, w, h);
@@ -486,7 +481,7 @@ public static class MarkTransform
         return handle == MarkHandle.Start ? new SKRect(point.X, point.Y, line.Right, line.Bottom) : new SKRect(line.Left, line.Top, point.X, point.Y);
     }
 
-    /// <summary>Moves one edge or corner while the opposite one stays where it is on screen, even when the mark is rotated.</summary>
+    // Moves one edge or corner while the opposite one stays where it is on screen, even when the mark is rotated.
     private static SKRect Resized(Mark m, MarkHandle handle, SKPoint pointer, float w, float h, bool constrain)
     {
         var box = Pixels(m.Area, w, h);

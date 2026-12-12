@@ -21,10 +21,11 @@ public sealed class AppServices : IAsyncDisposable
     private string? _userDir;
     private DateTime _userDirAt = DateTime.MinValue;
 
-    /// <summary>Everything the launcher keeps and does for one game. Switching games throws this away and builds another.</summary>
-    public AppServices(AppPaths launcherPaths, GameDefinition game, Func<string?>? steamUser = null)
+    // Everything the launcher keeps and does for one game. Switching games throws this away and builds another.
+    public AppServices(AppPaths launcherPaths, GameDefinition game, PreviewPlayer previews, Func<string?>? steamUser = null)
     {
         GameInfo = game;
+        Previews = previews;
         var paths = Paths = launcherPaths.ForGame(game);
         if (paths != launcherPaths)
             paths.EnsureCreated();
@@ -84,6 +85,7 @@ public sealed class AppServices : IAsyncDisposable
 
     public GameDefinition GameInfo { get; }
     public AppPaths Paths { get; }
+    public PreviewPlayer Previews { get; }
     public LauncherSettingsStore Launcher { get; }
     public GameConfigStore Game { get; }
     public ProfileStore Profiles { get; }
@@ -118,7 +120,7 @@ public sealed class AppServices : IAsyncDisposable
 
     public bool GameRunning => GameProcess.IsRunning(GameInfo);
 
-    /// <summary>Until the player has seen what is already in the game folder, nothing gets written there.</summary>
+    // Until the player has seen what is already in the game folder, nothing gets written there.
     public bool GameFolderReviewPending =>
         (GameInfo.Has(GameFeatures.Mods) || GameInfo.Has(GameFeatures.Settings))
         && !Launcher.Settings.Game.ReviewedGameFolder && SteamLocator.IsTf2Folder(TfPath);
@@ -169,7 +171,7 @@ public sealed class AppServices : IAsyncDisposable
 
             if (status.Interrupted)
             {
-                Log.Warn("A previous mod build was interrupted; the game files will be restored.");
+                Log.Warn("A previous mod build was interrupted. Restoring the game files.");
                 Preload.RecoverInterrupted();
             }
             else if (status.PreloadPresent != Preload.Record.Installed)

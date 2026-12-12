@@ -1,6 +1,6 @@
 namespace Eternal.Core.Games;
 
-/// <summary>What the launcher offers for a game. A part only shows once it has been checked against that game's own files.</summary>
+// What the launcher offers for a game. A part only shows once it has been checked against that game's own files.
 [Flags]
 public enum GameFeatures
 {
@@ -18,10 +18,8 @@ public enum GameFeatures
     All = (1 << 10) - 1,
 }
 
-/// <summary>
-/// One game the launcher can manage: Team Fortress 2 or a mod built on it that Steam
-/// installs as its own app. Everything that differs between them lives here.
-/// </summary>
+// One game the launcher can manage: Team Fortress 2 or a mod built on it that Steam installs as its own app.
+// Everything that differs between them lives here.
 public sealed record GameDefinition(
     string Id,
     string Name,
@@ -32,23 +30,22 @@ public sealed record GameDefinition(
     string EngineName,
     GameFeatures Features)
 {
-    /// <summary>What the game is called in a sentence.</summary>
+    // What the game is called in a sentence.
     public required string ShortName { get; init; }
 
-    /// <summary>The picture on the game's Steam page, shown for news that bring none of their own.</summary>
+    // The picture on the game's Steam page, shown for news that bring none of their own.
     public required string HeaderArt { get; init; }
 
-    /// <summary>The icon Steam shows for the game, used until the game is installed and its own icon can be read.</summary>
+    // The icon Steam shows for the game, used until the game is installed and its own icon can be read.
     public required string SteamIcon { get; init; }
 
-    /// <summary>The icon the game ships in its own folder.</summary>
     public string IconFile(string gameFolder) => Path.Combine(gameFolder, "resource", "game.ico");
 
     public IReadOnlyList<string> WindowsProcesses { get; init; } = [];
 
     public IReadOnlyList<string> LinuxProcesses { get; init; } = [];
 
-    /// <summary>Settings whose cvars the game's own binaries don't have. They are hidden and never written.</summary>
+    // Settings whose cvars the game's own binaries don't have. They are hidden and never written.
     public IReadOnlySet<string> MissingSettings { get; init; } = new HashSet<string>();
 
     public bool Supports(Settings.SettingDefinition setting) =>
@@ -88,7 +85,7 @@ public static class GameCatalog
         GameFeatures.Launch | GameFeatures.News | GameFeatures.Settings | GameFeatures.Servers | GameFeatures.Screenshots | GameFeatures.Mods | GameFeatures.GameBanana)
     {
         ShortName = "Gold Rush",
-        MissingSettings = new HashSet<string> { "HudPlayerClassModel", "HideFloatingHealth", "ScoreboardPingAsText", "RomeVisionSkipPrompt", "RubikonPhysics" },
+        MissingSettings = new HashSet<string> { "HudPlayerClassModel", "HideFloatingHealth", "ScoreboardPingAsText", "RomeVisionSkipPrompt", "RubikonPhysics", "CrosshairVisible" },
         HeaderArt = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3826520/d612f93c895760e955dca73d45e569ad6621c974/header.jpg",
         SteamIcon = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/3826520/8e09492f0503b54ce9f718c0d950dd92f56dfac2.jpg",
         WindowsProcesses = ["tf_goldrush_win64"],

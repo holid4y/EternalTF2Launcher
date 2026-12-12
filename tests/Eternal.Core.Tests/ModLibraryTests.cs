@@ -38,6 +38,27 @@ public sealed class ModLibraryTests : IDisposable
     }
 
     [Fact]
+    public void Switching_several_mods_rebuilds_the_game_folder_once()
+    {
+        var library = Create("""
+            {"order": [
+              {"name": "Hitsound", "kind": "Addon", "enabled": false},
+              {"name": "Skybox", "kind": "Addon", "enabled": false},
+              {"name": "Unusuals", "kind": "Particle", "enabled": false},
+              {"name": "Skybox", "kind": "Particle", "enabled": false}
+            ]}
+            """);
+        var builds = 0;
+        library.DesiredChanged += () => builds++;
+
+        library.SetEnabled([("Hitsound", ModKind.Addon), ("Skybox", ModKind.Addon), ("Missing", ModKind.Addon)], true);
+        library.SetEnabled([("Hitsound", ModKind.Addon)], true);
+
+        Assert.Equal(1, builds);
+        Assert.Equal([true, true, false, false], library.State.Order.Select(e => e.Enabled));
+    }
+
+    [Fact]
     public void A_mod_list_that_could_not_be_read_is_not_overwritten()
     {
         const string saved = """{"order": [{"name": "Hitsound", "kind": "Addon", "enabled": true}]}""";

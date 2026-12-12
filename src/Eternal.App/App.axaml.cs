@@ -11,6 +11,7 @@ using Eternal.App.Views;
 using Eternal.Core;
 using Eternal.Core.Games;
 using Eternal.Core.Logging;
+using Eternal.Core.Persistence;
 using Eternal.Core.Platform;
 using Eternal.Core.Steam;
 
@@ -21,10 +22,11 @@ public partial class App : Application
     internal static AppPaths Paths { get; set; } = AppPaths.Detect();
     internal static SingleInstance? Instance { get; set; }
 
-    /// <summary>Set once the player quits; errors from tearing down the desktop integration are expected after it.</summary>
+    // Set once the player quits. Errors from tearing down the desktop integration are expected after it.
     internal static bool Quitting { get; set; }
 
     private AppServices? _services;
+    private PreviewPlayer? _previews;
     private MainViewModel? _main;
     private MainWindow? _window;
     private TrayIcon? _tray;
@@ -81,10 +83,11 @@ public partial class App : Application
         return SteamLocator.IsTf2Folder(settings.Game.Path) || SteamLocator.FindGame(game) is not null ? game : GameCatalog.Tf2;
     }
 
-    /// <summary>Builds everything the launcher holds for <paramref name="game"/>. The updater is the one part that carries over.</summary>
+    // Builds everything the launcher holds for game. The updater is the one part that carries over.
     private MainViewModel Open(GameDefinition game, ThemeService theme, IClassicDesktopStyleApplicationLifetime desktop, UpdateViewModel? updates)
     {
-        var services = _services = new AppServices(Paths, game);
+        _previews ??= new PreviewPlayer(new DiskCache(Paths.PreviewCacheDir, ".snd", PreviewPlayer.CacheBudget));
+        var services = _services = new AppServices(Paths, game, _previews);
         RemoteImage.Cache = services.Images;
         theme.Apply(services.Launcher.Settings);
         var main = _main = new MainViewModel(services, theme, updates);
@@ -103,7 +106,7 @@ public partial class App : Application
         {
             Log.Info($"Switching to {game.Name}");
             await window.LeaveGameAsync();
-            PreviewPlayer.Stop();
+            services.Previews.Stop();
             leaving.Close();
             await leaving.PrepareForExitAsync();
             services.Launcher.Settings.SelectedGame = game.Id;
@@ -139,7 +142,7 @@ public partial class App : Application
         e.Handled = true;
     }
 
-    /// <summary>Shutdown() skips ShutdownRequested, and saving and the update installer both run from that event.</summary>
+    // Shutdown() skips ShutdownRequested, and saving and the update installer both run from that event.
     private void Quit(IClassicDesktopStyleApplicationLifetime desktop)
     {
         if (!_shuttingDown)
@@ -158,7 +161,8 @@ public partial class App : Application
         Log.Info("Quitting");
         try
         {
-            PreviewPlayer.Stop();
+            _previews?.Stop();
+            _previews?.TrimCache();
             await _main.PrepareForExitAsync();
             await _services.DisposeAsync().AsTask().WaitAsync(CleanupLimit);
         }
@@ -167,9 +171,10 @@ public partial class App : Application
             Log.Error("Shutdown cleanup failed", ex);
         }
         _main.Updates.FinishOnExit();
-        // Replacing the list disposes the tray now, while the UI thread still runs, so
-        // its bus objects don't outlive it; Avalonia's own exit then has none left.
+        // Replacing the list disposes the tray now, while the UI thread still runs, so its bus objects don't
+        // outlive it. Avalonia's own exit then has none left.
         TrayIcon.SetIcons(this, []);
-        ((IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!).Shutdown();
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown();
     }
 }

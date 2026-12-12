@@ -1,6 +1,8 @@
 using Eternal.Core;
 using Eternal.Core.Logging;
+using Eternal.Core.Persistence;
 using Eternal.Core.Sounds;
+using SoundFlow.Abstracts;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Components;
 using SoundFlow.Enums;
@@ -11,30 +13,53 @@ using SoundFlow.Structs;
 
 namespace Eternal.App.Services;
 
-/// <summary>
-/// Plays one sound at a time: a GameBanana preview or a local file. The output device
-/// is only open while something plays.
-/// </summary>
-public static class PreviewPlayer
+// Plays one sound at a time: a GameBanana preview or a local file. The output device is only open while something
+// plays.
+public sealed class PreviewPlayer(DiskCache cache)
 {
-    private static readonly object Gate = new();
-    private static AudioPlaybackDevice? _device;
-    private static SoundPlayer? _player;
-    private static ISoundDataProvider? _provider;
-    private static long _generation;
-    private static float _volume = 0.7f;
-    private static float _gain = 1f;
+    private readonly object _gate = new();
+    private AudioPlaybackDevice? _device;
+    private SoundPlayer? _player;
+    private ISoundDataProvider? _provider;
+    private long _generation;
+    private float _volume = 0.7f;
+    private float _gain = 1f;
     private const int MaxDownloadBytes = 32 * 1024 * 1024;
+    public const long CacheBudget = 128L * 1024 * 1024;
 
-    public static string? PlayingUrl { get; private set; }
+    public string? PlayingUrl { get; private set; }
 
-    /// <summary>From 0 to 1. Applies straight away to whatever is playing.</summary>
-    public static double Volume
+    public bool IsLoading { get; private set; }
+
+    public bool IsPaused { get; private set; }
+
+    public void TrimCache() => cache.Trim();
+
+    public TimeSpan Position
+    {
+        get
+        {
+            lock (_gate)
+                return _player is { } player ? TimeSpan.FromSeconds(player.Time) : TimeSpan.Zero;
+        }
+    }
+
+    public TimeSpan Duration
+    {
+        get
+        {
+            lock (_gate)
+                return _player is { } player ? TimeSpan.FromSeconds(player.Duration) : TimeSpan.Zero;
+        }
+    }
+
+    // From 0 to 1. Applies straight away to whatever is playing.
+    public double Volume
     {
         get => _volume;
         set
         {
-            lock (Gate)
+            lock (_gate)
             {
                 _volume = (float)Math.Clamp(value, 0, 1);
                 _player?.Volume = _volume * _gain;
@@ -42,14 +67,14 @@ public static class PreviewPlayer
         }
     }
 
-    public static event Action? Changed;
+    public event Action? Changed;
 
-    /// <summary>Starts <paramref name="source"/>, a URL or a file path, or stops it if it is already playing.</summary>
-    /// <param name="gain">Applied on top of the preview volume, so a sound can be heard as loud as it will be in game.</param>
-    public static void Toggle(string source, double gain = 1)
+    // Starts source, a URL or a file path, or stops it if it is already playing. gain: Applied on top of the
+    // preview volume, so a sound can be heard as loud as it will be in game.
+    public void Toggle(string source, double gain = 1)
     {
         long generation;
-        lock (Gate)
+        lock (_gate)
         {
             var same = PlayingUrl == source;
             Release();
@@ -59,6 +84,7 @@ public static class PreviewPlayer
                 return;
             }
             PlayingUrl = source;
+            IsLoading = true;
             _gain = (float)Math.Clamp(gain, 0, 8);
             generation = ++_generation;
         }
@@ -66,9 +92,9 @@ public static class PreviewPlayer
         _ = Task.Run(() => StartAsync(source, generation));
     }
 
-    public static void Stop()
+    public void Stop()
     {
-        lock (Gate)
+        lock (_gate)
         {
             if (PlayingUrl is null)
                 return;
@@ -77,7 +103,42 @@ public static class PreviewPlayer
         Changed?.Invoke();
     }
 
-    /// <summary>SoundFlow mixes in 32-bit float whatever the source is, so that is what the device is opened with.</summary>
+    public void Pause()
+    {
+        lock (_gate)
+        {
+            if (_player is not { } player || IsPaused)
+                return;
+            player.Pause();
+            IsPaused = true;
+        }
+        Changed?.Invoke();
+    }
+
+    public void Resume()
+    {
+        lock (_gate)
+        {
+            if (_player is not { } player || !IsPaused)
+                return;
+            player.Play();
+            IsPaused = false;
+        }
+        Changed?.Invoke();
+    }
+
+    public void Seek(TimeSpan position)
+    {
+        lock (_gate)
+        {
+            if (_player is not { } player || !player.DataProvider.CanSeek)
+                return;
+            player.Seek(TimeSpan.FromSeconds(Math.Clamp(position.TotalSeconds, 0, player.Duration)), SeekOrigin.Begin);
+        }
+        Changed?.Invoke();
+    }
+
+    // SoundFlow mixes in 32-bit float whatever the source is, so that is what the device is opened with.
     public static AudioFormat OutputFormat(int channels, int sampleRate) => new()
     {
         Format = SampleFormat.F32,
@@ -85,25 +146,38 @@ public static class PreviewPlayer
         SampleRate = sampleRate > 0 ? sampleRate : 44100,
     };
 
-    private static async Task<byte[]> DownloadAsync(string url)
+    private async Task<AssetDataProvider> OpenAsync(AudioEngine engine, string source)
     {
-        using var response = await Http.Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+        if (!source.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            return new AssetDataProvider(engine, source, new ReadOptions());
+        if (cache.Find(source) is { } cached)
+            return new AssetDataProvider(engine, cached, new ReadOptions());
+
+        using var response = await Http.Client.GetAsync(source, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        return await Http.ReadCappedAsync(response.Content, MaxDownloadBytes, CancellationToken.None).ConfigureAwait(false);
+        var bytes = await Http.ReadCappedAsync(response.Content, MaxDownloadBytes, CancellationToken.None).ConfigureAwait(false);
+        var provider = new AssetDataProvider(engine, bytes, new ReadOptions());
+        try
+        {
+            await cache.StoreAsync(source, bytes).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Debug($"Preview not cached: {ex.Message}");
+        }
+        return provider;
     }
 
-    private static async Task StartAsync(string source, long generation)
+    private async Task StartAsync(string source, long generation)
     {
         ISoundDataProvider? provider = null;
         try
         {
             var engine = CustomSoundDecoder.Engine;
             // Decoded before the device opens: an error inside the audio callback can't be caught and ends the process.
-            provider = source.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                ? new AssetDataProvider(engine, await DownloadAsync(source).ConfigureAwait(false), new ReadOptions())
-                : new AssetDataProvider(engine, source, new ReadOptions());
+            provider = await OpenAsync(engine, source).ConfigureAwait(false);
             var format = OutputFormat(provider.FormatInfo?.ChannelCount ?? 0, provider.SampleRate);
-            lock (Gate)
+            lock (_gate)
             {
                 if (generation != _generation || PlayingUrl != source)
                 {
@@ -118,13 +192,15 @@ public static class PreviewPlayer
                 device.MasterMixer.AddComponent(player);
                 device.Start();
                 player.Play();
+                IsLoading = false;
             }
+            Changed?.Invoke();
         }
         catch (Exception ex)
         {
             Log.Warn($"Couldn't play the preview {source}", ex);
             provider?.Dispose();
-            lock (Gate)
+            lock (_gate)
             {
                 if (generation != _generation)
                     return;
@@ -134,9 +210,9 @@ public static class PreviewPlayer
         }
     }
 
-    private static void Finished(long generation)
+    private void Finished(long generation)
     {
-        lock (Gate)
+        lock (_gate)
         {
             if (generation != _generation)
                 return;
@@ -145,13 +221,15 @@ public static class PreviewPlayer
         Changed?.Invoke();
     }
 
-    /// <summary>Runs under the gate. The device goes first, so its audio thread can't read what is being disposed.</summary>
-    private static void Release()
+    // Runs under the gate. The device goes first, so its audio thread can't read what is being disposed.
+    private void Release()
     {
         _generation++;
         var (device, player, provider) = (_device, _player, _provider);
         (_device, _player, _provider) = (null, null, null);
         PlayingUrl = null;
+        IsLoading = false;
+        IsPaused = false;
         Quietly(() => device?.Stop());
         Quietly(() => player?.Stop());
         Quietly(() => device?.Dispose());
@@ -159,8 +237,8 @@ public static class PreviewPlayer
         Quietly(() => provider?.Dispose());
     }
 
-    /// <summary>A sound that ended on its own can already be torn down; the rest still has to be let go.</summary>
-    private static void Quietly(Action release)
+    // A sound that ended on its own can already be torn down. The rest still has to be let go.
+    private void Quietly(Action release)
     {
         try
         {

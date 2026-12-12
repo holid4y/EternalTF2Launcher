@@ -7,13 +7,18 @@ public static class Trash
 {
     public static void Move(string path)
     {
-        var full = Path.GetFullPath(path);
-        if (!File.Exists(full))
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        var folder = Directory.Exists(full);
+        if (!folder && !File.Exists(full))
             throw new FileNotFoundException("There's no such file.", full);
         if (OperatingSystem.IsWindows())
         {
-            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(full,
-                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            if (folder)
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(full,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            else
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(full,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
             return;
         }
         MoveToFreedesktopTrash(full, HomeTrash());
@@ -57,9 +62,12 @@ public static class Trash
             var target = Path.Combine(files, name);
             try
             {
-                if (File.Exists(target))
+                if (File.Exists(target) || Directory.Exists(target))
                     throw new IOException("Trash name taken.");
-                File.Move(full, target);
+                if (Directory.Exists(full))
+                    MoveFolder(full, target);
+                else
+                    File.Move(full, target);
                 return target;
             }
             catch
@@ -69,6 +77,42 @@ public static class Trash
             }
         }
         throw new IOException("The trash has too many files with that name.");
+    }
+
+    // Directory.Move can't cross drives. A game library on another drive is copied into the home trash instead.
+    private static void MoveFolder(string from, string to)
+    {
+        try
+        {
+            Directory.Move(from, to);
+            return;
+        }
+        catch (IOException) when (Directory.Exists(from) && !Directory.Exists(to))
+        {
+        }
+        try
+        {
+            CopyFolder(new DirectoryInfo(from), to);
+        }
+        catch
+        {
+            if (Directory.Exists(to))
+                Directory.Delete(to, recursive: true);
+            throw;
+        }
+        Directory.Delete(from, recursive: true);
+    }
+
+    private static void CopyFolder(DirectoryInfo from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var file in from.EnumerateFiles())
+            file.CopyTo(Path.Combine(to, file.Name));
+        foreach (var sub in from.EnumerateDirectories())
+        {
+            if (!sub.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                CopyFolder(sub, Path.Combine(to, sub.Name));
+        }
     }
 
     private static string Escape(string path)

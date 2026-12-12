@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using Eternal.App.Services;
 using Eternal.Core.GameBanana;
 using Eternal.Core.Logging;
-using Eternal.Core.Mods;
 using Eternal.Core.Platform;
 
 namespace Eternal.App.ViewModels;
@@ -54,7 +53,7 @@ public sealed partial class FileRow(SubmissionFile file, bool installed) : Obser
     }
 }
 
-/// <summary>One entry in a submission's media slot: a picture, or a video shown by its poster.</summary>
+// One entry in a submission's media slot: a picture, or a video shown by its poster.
 public sealed record MediaSlot(string? Picture, string? Video)
 {
     public bool IsVideo => Video is not null;
@@ -98,13 +97,14 @@ public sealed partial class SubmissionViewModel : ObservableObject
     [ObservableProperty] private string _downloads = "";
     [ObservableProperty] private string? _version;
     [ObservableProperty] private string? _audioPreview;
+    [ObservableProperty] private AudioPreviewViewModel? _player;
     [ObservableProperty] private bool _installing;
 
     public bool HasMediaStrip => Media.Count > 1;
     public bool HasText => Text.Length > 0;
     public bool HasFiles => Files.Count > 0;
     public bool NoFiles => !Loading && Error is null && Files.Count == 0;
-    public bool CanListen => AudioPreview is not null;
+    public bool CanListen => Player is not null;
     public bool CanInstall => !Installing && Files.Any(f => f.Picked && f.CanInstall);
 
     public string InstallLabel
@@ -123,7 +123,7 @@ public sealed partial class SubmissionViewModel : ObservableObject
     }
 
     public string FilesHint => Files.Count(f => f.CanInstall) > 1
-        ? "Uploaders often post variants as separate files. Pick the ones you want; the newest is picked for you."
+        ? "Uploaders often post variants as separate files. The newest is picked. Pick others if you want them."
         : "";
 
     private async Task LoadAsync()
@@ -143,7 +143,7 @@ public sealed partial class SubmissionViewModel : ObservableObject
             Shown = Media.FirstOrDefault() ?? (cover is null ? null : new MediaSlot(cover, null));
 
             var installed = _mods.InstalledSources();
-            var newest = details.Files.Where(f => f.CanInstall).MaxBy(f => f.Added);
+            var newest = details.Files.Newest();
             foreach (var file in details.Files.OrderByDescending(f => f.Added))
             {
                 var row = new FileRow(file, installed.Contains(Summary.SourcePrefix + file.Id)) { Picked = file == newest };
@@ -169,7 +169,6 @@ public sealed partial class SubmissionViewModel : ObservableObject
             OnPropertyChanged(nameof(HasText));
             OnPropertyChanged(nameof(HasFiles));
             OnPropertyChanged(nameof(NoFiles));
-            OnPropertyChanged(nameof(CanListen));
             OnPropertyChanged(nameof(FilesHint));
             RefreshInstallState();
         }
@@ -191,7 +190,11 @@ public sealed partial class SubmissionViewModel : ObservableObject
         RefreshInstallState();
     }
 
-    internal void Close() => _closed.Cancel();
+    internal void Close()
+    {
+        _closed.Cancel();
+        Player?.Close();
+    }
 
     [RelayCommand]
     private void Show(MediaSlot? slot)
@@ -203,15 +206,11 @@ public sealed partial class SubmissionViewModel : ObservableObject
     [RelayCommand]
     private void OpenPage() => Shell.OpenUrl(Summary.Url);
 
-    public bool PreviewPlaying => PreviewPlayer.PlayingUrl is not null && AudioPreview == PreviewPlayer.PlayingUrl;
-
-    public void RefreshPlaying() => OnPropertyChanged(nameof(PreviewPlaying));
-
-    [RelayCommand]
-    private void Listen()
+    partial void OnAudioPreviewChanged(string? value)
     {
-        if (AudioPreview is { } url && GameBananaClient.IsGameBananaUrl(url))
-            PreviewPlayer.Toggle(url);
+        Player?.Close();
+        Player = value is not null && GameBananaClient.IsGameBananaUrl(value) ? new AudioPreviewViewModel(_services.Previews, value) : null;
+        OnPropertyChanged(nameof(CanListen));
     }
 
     [RelayCommand]
@@ -247,7 +246,7 @@ public sealed partial class SubmissionViewModel : ObservableObject
                 if (cancel.IsCancellationRequested)
                 {
                     row.Step = FileStep.Failed;
-                    row.Status = "Cancelled";
+                    row.Status = "Canceled";
                     continue;
                 }
                 installed.AddRange(await InstallFileAsync(row, cancel.Token));
@@ -285,7 +284,7 @@ public sealed partial class SubmissionViewModel : ObservableObject
                 row.Status = $"Downloading {p:P0}";
             });
             var result = await _mods.InstallGameBananaFileAsync(Summary, row.File, progress, cancellation);
-            if (result.WasCancelled)
+            if (result.WasCanceled)
             {
                 row.Step = FileStep.Failed;
                 row.Status = "Not installed: you closed the choice of what to install";
@@ -305,7 +304,7 @@ public sealed partial class SubmissionViewModel : ObservableObject
         catch (OperationCanceledException)
         {
             row.Step = FileStep.Failed;
-            row.Status = "Cancelled";
+            row.Status = "Canceled";
             return [];
         }
         catch (GameBananaException ex)

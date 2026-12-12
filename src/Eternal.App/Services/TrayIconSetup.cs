@@ -8,10 +8,8 @@ using Eternal.Core.Logging;
 
 namespace Eternal.App.Services;
 
-/// <summary>
-/// Optional tray icon. Linux desktops without a status-notifier host
-/// show nothing; starting the launcher again always brings the window back.
-/// </summary>
+// Optional tray icon. Linux desktops without a status-notifier host show nothing. Starting the launcher again
+// always brings the window back.
 internal static class TrayIconSetup
 {
     public static TrayIcon? Setup(Application app, Action reveal, ThemeService theme, Action quit)
@@ -46,13 +44,13 @@ internal static class TrayIconSetup
         }
     }
 
-    /// <summary>Each game's context loads the launcher settings anew, so the tray follows whichever is current.</summary>
+    // Each game's context loads the launcher settings anew, so the tray follows whichever is current.
     public static void Follow(TrayIcon? tray, LauncherSettingsStore launcher)
     {
         if (tray is null)
             return;
         tray.IsVisible = launcher.Settings.CloseToTray;
-        // Settings can change from background work (start-up migration); the tray is a UI object.
+        // Settings can change from background work (start-up migration). The tray is a UI object.
         launcher.Changed += () => Dispatcher.UIThread.Post(() => tray.IsVisible = launcher.Settings.CloseToTray);
     }
 }

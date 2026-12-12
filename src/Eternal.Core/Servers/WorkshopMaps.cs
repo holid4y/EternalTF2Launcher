@@ -22,7 +22,8 @@ public sealed partial class WorkshopMaps(HttpClient http)
     [GeneratedRegex(@"^[a-z0-9_\-]{1,64}$")]
     private static partial Regex PlainMapName();
 
-    /// <summary>GameTracker's picture of a map. Official maps and popular community ones have one; the rest answer 404 and keep the name panel.</summary>
+    // GameTracker's picture of a map. Official maps and popular community ones have one. The rest answer 404 and
+    // keep the name panel.
     public static string? CommunityPicture(string? map)
     {
         var name = map is null ? "" : DisplayName(map).ToLowerInvariant();

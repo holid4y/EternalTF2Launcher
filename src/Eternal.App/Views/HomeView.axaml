@@ -78,7 +78,7 @@
                           </ItemsControl.ItemsPanel>
                           <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="vm:NewsPostRow">
-                              <Button Classes="link" FontSize="12" Content="{Binding Date}" ToolTip.Tip="Open this update's notes"
+                              <Button Classes="link" FontSize="12" Content="{Binding Date}" ToolTip.Tip="Release notes"
                                       Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenPostCommand}" CommandParameter="{Binding}" />
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>

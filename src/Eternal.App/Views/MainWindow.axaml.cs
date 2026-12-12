@@ -16,7 +16,7 @@ namespace Eternal.App.Views;
 
 public partial class MainWindow : Window
 {
-    // The size every page is laid out for; MinWidth and MinHeight match it.
+    // The size every page is laid out for. MinWidth and MinHeight match it.
     private const double LayoutWidth = 1040, LayoutHeight = 660;
 
     private static readonly Animation StageLeaves = Move(140, new CubicEaseIn(), TranslateTransform.YProperty, (1, 0), (0, 6));
@@ -83,10 +83,10 @@ public partial class MainWindow : Window
         },
     };
 
-    /// <summary>The page sinks and fades out; the game is swapped while nothing shows.</summary>
+    // The page sinks and fades out. The game is swapped while nothing shows.
     public Task LeaveGameAsync() => StageLeaves.RunAsync(Stage);
 
-    /// <summary>The new game's page rises into place, and its name and logo slide in just after.</summary>
+    // The new game's page rises into place, and its name and logo slide in just after.
     public Task EnterGameAsync() => Task.WhenAll(StageArrives.RunAsync(Stage), IdentityArrives.RunAsync(GameIdentity));
 
     private void OnGamesDismissed(object? sender, PointerPressedEventArgs e)
@@ -108,9 +108,8 @@ public partial class MainWindow : Window
         }
     }
 
-    // A tiling compositor can give the window less than its minimum size. Avalonia would
-    // still measure the page at the minimum, wider than the room it then gets, and the
-    // scaled page would sit at its own size in the middle of the window instead of filling it.
+    // Tiling compositors can make the window smaller than MinWidth. Avalonia would still lay out at the minimum
+    // and center the page.
     private void FollowForcedSize()
     {
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0)
@@ -119,8 +118,8 @@ public partial class MainWindow : Window
         MinHeight = Math.Min(LayoutHeight, ClientSize.Height);
     }
 
-    // A larger interface size only applies as far as the window has room for it;
-    // past that the pages would be cut off.
+    // A larger interface size only applies as far as the window has room for it. Past that the pages would be cut
+    // off.
     private void UpdateZoom()
     {
         if (Vm is not { } vm || ClientSize.Width <= 0)
@@ -192,7 +191,6 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Fired when closing the window should end the app.</summary>
     public event Action? ExitRequested;
 
     public void Reveal()
@@ -274,7 +272,7 @@ public partial class MainWindow : Window
             PointerUpdateKind.XButton2Pressed => MouseButton.XButton2,
             _ => MouseButton.None,
         };
-        // The click that starts capturing lands on the key button itself; ignore it.
+        // The click that starts capturing lands on the key button itself. Ignore it.
         if (button != MouseButton.None && e.Source is not Button && Vm?.Config.HandleCapture(Key.None, button) == true)
             e.Handled = true;
     }

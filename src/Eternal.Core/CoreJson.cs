@@ -13,4 +13,5 @@ namespace Eternal.Core;
     AllowTrailingCommas = true)]
 [JsonSerializable(typeof(GameConfig))]
 [JsonSerializable(typeof(LauncherSettings))]
+[JsonSerializable(typeof(Profiles.ThemeLook))]
 internal sealed partial class CoreJson : JsonSerializerContext;

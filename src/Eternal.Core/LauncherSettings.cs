@@ -47,12 +47,14 @@ public sealed class ServerFilters
     }
 }
 
-/// <summary>What the launcher remembers separately for each game.</summary>
 public sealed class GamePreferences
 {
     public string? Path { get; set; }
     public string ThemeId { get; set; } = "mann-co";
     public string? AccentOverride { get; set; }
+    public string? GroundOverride { get; set; }
+    public string? SurfaceOverride { get; set; }
+    public string? InkOverride { get; set; }
     public bool ReviewedGameFolder { get; set; }
     public bool ManageAutoexec { get; set; } = true;
 }
@@ -63,10 +65,10 @@ public sealed class LauncherSettings : IJsonOnDeserialized
 
     public int Version { get; set; } = 2;
 
-    /// <summary>The game the launcher is showing. <see cref="Game"/> holds what is remembered for it.</summary>
+    // The game the launcher is showing. Game holds what is remembered for it.
     public string SelectedGame { get; set; } = Games.GameCatalog.Tf2.Id;
 
-    /// <summary>Every game but Team Fortress 2, whose values stay in the fields earlier versions read.</summary>
+    // Every game but Team Fortress 2, whose values stay in the fields earlier versions read.
     public Dictionary<string, GamePreferences> OtherGames { get; set; } = new(StringComparer.Ordinal);
 
     [JsonIgnore]
@@ -77,11 +79,15 @@ public sealed class LauncherSettings : IJsonOnDeserialized
         if (gameId == Games.GameCatalog.Tf2.Id)
             return _tf2;
         if (!OtherGames.TryGetValue(gameId, out var preferences))
-            OtherGames[gameId] = preferences = new GamePreferences { ThemeId = _tf2.ThemeId, AccentOverride = _tf2.AccentOverride };
+            OtherGames[gameId] = preferences = new GamePreferences
+            {
+                ThemeId = _tf2.ThemeId, AccentOverride = _tf2.AccentOverride,
+                GroundOverride = _tf2.GroundOverride, SurfaceOverride = _tf2.SurfaceOverride, InkOverride = _tf2.InkOverride,
+            };
         return preferences;
     }
 
-    /// <summary>Where a game was last found, without starting to remember anything for a game that was never opened.</summary>
+    // Where a game was last found, without starting to remember anything for a game that was never opened.
     public string? KnownPath(string gameId) =>
         gameId == Games.GameCatalog.Tf2.Id ? _tf2.Path : OtherGames.GetValueOrDefault(gameId)?.Path;
 
@@ -98,6 +104,9 @@ public sealed class LauncherSettings : IJsonOnDeserialized
 
     public string ThemeId { get => _tf2.ThemeId; set => _tf2.ThemeId = value; }
     public string? AccentOverride { get => _tf2.AccentOverride; set => _tf2.AccentOverride = value; }
+    public string? GroundOverride { get => _tf2.GroundOverride; set => _tf2.GroundOverride = value; }
+    public string? SurfaceOverride { get => _tf2.SurfaceOverride; set => _tf2.SurfaceOverride = value; }
+    public string? InkOverride { get => _tf2.InkOverride; set => _tf2.InkOverride = value; }
     public BackgroundMode Background { get; set; } = BackgroundMode.Screenshots;
     public string? BackgroundImage { get; set; }
 
@@ -108,6 +117,10 @@ public sealed class LauncherSettings : IJsonOnDeserialized
     public double BackgroundBlur { get; set; } = 12;
     public double UiScale { get; set; } = 1.0;
     public UiDensity Density { get; set; } = UiDensity.Comfortable;
+    public string? UiFont { get; set; }
+    public string? DisplayFont { get; set; }
+    public double CornerRadius { get; set; } = 3;
+    public double SurfaceOpacity { get; set; } = 1;
     public List<TabPreference> Tabs { get; set; } = [];
     public string StartTab { get; set; } = "home";
     public bool ShowAdvancedSettings { get; set; }

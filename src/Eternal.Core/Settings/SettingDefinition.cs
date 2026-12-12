@@ -18,10 +18,7 @@ public enum SettingTags
 
 public enum SettingKind { Toggle, Slider, Choice, Text }
 
-/// <summary>
-/// How one TF2 setting is shown, validated, written and read back. Holds no
-/// state; values live in <see cref="GameConfig"/>.
-/// </summary>
+// How one TF2 setting is shown, validated, written and read back. Holds no state. Values live in GameConfig.
 public abstract class SettingDefinition
 {
     public required string Id { get; init; }
@@ -32,7 +29,7 @@ public abstract class SettingDefinition
     public SettingTags Tags { get; init; }
     public IReadOnlyList<string> Keywords { get; init; } = [];
 
-    /// <summary>Id of a toggle that has to be on for this setting to matter.</summary>
+    // Id of a toggle that has to be on for this setting to matter.
     public string? DependsOn { get; init; }
 
     public abstract SettingKind Kind { get; }
@@ -41,13 +38,13 @@ public abstract class SettingDefinition
 
     public abstract JsonNode DefaultNode { get; }
 
-    /// <summary>Canonical, validated form of a stored value; falls back to the default.</summary>
+    // Canonical, validated form of a stored value. Falls back to the default.
     public abstract JsonNode Coerce(JsonNode? node);
 
-    /// <summary>Autoexec lines, or launch-line tokens for launch options.</summary>
+    // Autoexec lines, or launch-line tokens for launch options.
     public abstract IEnumerable<string> Emit(JsonNode value);
 
-    /// <summary>Value from the text a cfg file assigns to <see cref="Cvar"/>, or null if not understood.</summary>
+    // Value from the text a cfg file assigns to Cvar, or null if not understood.
     public abstract JsonNode? Parse(string raw);
 
     public bool ValueEquals(JsonNode? a, JsonNode? b) => JsonNode.DeepEquals(Coerce(a), Coerce(b));
@@ -69,10 +66,8 @@ public sealed class ToggleSetting : SettingDefinition
 {
     public bool Default { get; init; }
 
-    /// <summary>
-    /// Stored value is the opposite of what the switch shows. Lets every switch
-    /// read as "feature on" while keeping legacy ids such as RemoveGibs.
-    /// </summary>
+    // Stored value is the opposite of what the switch shows. Lets every switch read as "feature on" while keeping
+    // legacy ids such as RemoveGibs.
     public bool Inverted { get; init; }
 
     public Func<bool, IEnumerable<string>>? Emitter { get; init; }
@@ -119,7 +114,7 @@ public sealed class SliderSetting : SettingDefinition
     public int Decimals { get; init; }
     public string? Unit { get; init; }
 
-    /// <summary>Optional label for specific values, e.g. 0 → "Unlimited".</summary>
+    // Optional label for specific values, e.g. 0 → "Unlimited".
     public IReadOnlyDictionary<double, string>? SpecialValues { get; init; }
 
     public Func<double, IEnumerable<string>>? Emitter { get; init; }
@@ -226,10 +221,8 @@ public sealed class TextSetting : SettingDefinition
     public override SettingKind Kind => SettingKind.Text;
     public override JsonNode DefaultNode => JsonValue.Create(Default);
 
-    /// <summary>
-    /// Strips characters that would let a value escape its cfg line
-    /// (quotes, separators, line breaks) and enforces the length limit.
-    /// </summary>
+    // Strips characters that would let a value escape its cfg line (quotes, separators, line breaks) and enforces
+    // the length limit.
     public string Sanitize(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))

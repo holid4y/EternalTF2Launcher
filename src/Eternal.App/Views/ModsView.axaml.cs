@@ -13,7 +13,8 @@ public partial class ModsView : UserControl
     private const double DragThreshold = 6;
 
     private ModRowViewModel? _dragging;
-    private ModRowViewModel? _pressed;
+    private PointerPressedEventArgs? _pressed;
+    private ModRowViewModel? _pressedRow;
     private Point _pressedAt;
     private ModsViewModel? _vm;
 
@@ -58,24 +59,25 @@ public partial class ModsView : UserControl
         _pressed = null;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || OnToggle(e.Source) || CardAt(e.Source) is not { } row)
             return;
-        _pressed = row;
+        _pressed = e;
+        _pressedRow = row;
         _pressedAt = e.GetPosition(this);
     }
 
     private async void OnCardMoved(object? sender, PointerEventArgs e)
     {
-        if (_pressed is not { } row || _dragging is not null)
+        if (_pressed is not { } press || _pressedRow is not { } row || _dragging is not null)
             return;
         var delta = e.GetPosition(this) - _pressedAt;
         if (Math.Abs(delta.X) < DragThreshold && Math.Abs(delta.Y) < DragThreshold)
             return;
         _pressed = null;
-        await DragAsync(row, e);
+        await DragAsync(row, press);
     }
 
     private void OnCardReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_pressed is { } row && _vm is not null && CardAt(e.Source) == row)
+        if (_pressed is not null && _pressedRow is { } row && _vm is not null && CardAt(e.Source) == row)
             _vm.Selected = row;
         _pressed = null;
     }
@@ -89,7 +91,7 @@ public partial class ModsView : UserControl
         }
     }
 
-    private async Task DragAsync(ModRowViewModel row, PointerEventArgs e)
+    private async Task DragAsync(ModRowViewModel row, PointerPressedEventArgs e)
     {
         _dragging = row;
         var data = new DataTransfer();

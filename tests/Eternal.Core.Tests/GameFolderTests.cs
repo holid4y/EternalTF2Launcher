@@ -83,7 +83,7 @@ public sealed class GameFolderTests : IDisposable
     }
 
     [Fact]
-    public void A_hud_folder_is_recognised()
+    public void A_hud_folder_is_recognized()
     {
         Write("custom/darhud/resource/clientscheme.res");
 
@@ -91,7 +91,7 @@ public sealed class GameFolderTests : IDisposable
     }
 
     [Fact]
-    public void A_hitsound_folder_is_recognised()
+    public void A_hitsound_folder_is_recognized()
     {
         Write("custom/ding/sound/ui/hitsound.wav");
 

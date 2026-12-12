@@ -12,12 +12,8 @@ namespace Eternal.Core.GameBanana;
 
 public sealed class GameBananaException(string message, Exception? inner = null) : Exception(message, inner);
 
-/// <summary>
-/// Browsing and downloading from GameBanana's TF2 section. What the API sends is
-/// untrusted: ids have to be numbers, pictures and downloads have to come from
-/// gamebanana.com over https, descriptions are reduced to plain text and every
-/// download is held to its announced size and MD5 before it is kept.
-/// </summary>
+// API data is untrusted: numeric ids, https gamebanana.com links only, plain-text descriptions, size and MD5
+// checked on download.
 public sealed partial class GameBananaClient(HttpClient http, int gameId = GameBananaClient.Tf2, HttpClient? downloads = null)
 {
     public const int Tf2 = 297;
@@ -31,9 +27,10 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
     private static readonly TimeSpan StallLimit = TimeSpan.FromSeconds(60);
     private const int MaxRedirects = 5;
     private const int MaxAttempts = 3;
+    public const int MaxCollectionItems = 150;
+    private const int CollectionPageSize = 15;
     private readonly HttpClient _downloads = downloads ?? http;
 
-    /// <summary>Wait before trying a failed download again, longer each time.</summary>
     internal TimeSpan RetryAfter { get; init; } = TimeSpan.FromSeconds(3);
 
     private readonly ConcurrentDictionary<string, (DateTimeOffset At, string Json)> _cache = new();
@@ -42,7 +39,7 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
 
     public static GameBananaClient Shared { get; } = For(Games.GameCatalog.Tf2);
 
-    /// <summary>Browses the game's own section of GameBanana. Downloads and pages don't depend on the game.</summary>
+    // Browses the game's own section of GameBanana. Downloads and pages don't depend on the game.
     public static GameBananaClient For(Games.GameDefinition game) => ByGame.GetOrAdd(game.GameBananaId, id => new(Http.NoRedirects, id, Http.Downloads));
 
     public Task<IReadOnlyList<Category>> CategoriesAsync(Section section, long? parent = null, CancellationToken cancellation = default) =>
@@ -56,7 +53,27 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
     public Task<SubmissionDetails> DetailsAsync(Section section, long id, CancellationToken cancellation = default) =>
         FetchAsync($"{Api}/{Model(section)}/{id}/ProfilePage", json => ParseDetails(json, section), cancellation);
 
-    /// <summary>Downloads into its own folder under <paramref name="folder"/>; the file only appears once it is complete and verified.</summary>
+    public Task<CollectionPage> CollectionsAsync(string search, BrowseSort sort, int page, CancellationToken cancellation = default) =>
+        FetchAsync(CollectionsUrl(search, sort, page, gameId), json => ParseCollections(json, page), cancellation);
+
+    // Reads the collection a page at a time, up to MaxCollectionItems items.
+    public async Task<CollectionContents> CollectionAsync(long id, CancellationToken cancellation = default)
+    {
+        var text = await FetchAsync($"{Api}/Collection/{id}/ProfilePage", ParseCollectionText, cancellation).ConfigureAwait(false);
+        var items = new List<Submission>();
+        var total = 0;
+        for (var page = 1; items.Count < MaxCollectionItems; page++)
+        {
+            var (found, records, count) = await FetchAsync($"{Api}/Collection/{id}/Items?_nPage={page}", ParseCollectionItems, cancellation).ConfigureAwait(false);
+            total = count;
+            items.AddRange(found);
+            if (records == 0 || page * CollectionPageSize >= count)
+                break;
+        }
+        return new CollectionContents(text, items.Take(MaxCollectionItems).ToArray(), total);
+    }
+
+    // Downloads into its own folder under folder. The file only appears once it is complete and verified.
     public async Task<string> DownloadAsync(SubmissionFile file, string folder, IProgress<double>? progress, CancellationToken cancellation = default)
     {
         if (file.Scan == FileScan.Flagged)
@@ -90,7 +107,7 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
         }
     }
 
-    /// <summary>A download that broke on the way, which another try may get past.</summary>
+    // A download that broke on the way, which another try may get past.
     private sealed class Interrupted(string message, Exception? inner) : Exception(message, inner);
 
     private async Task<string> DownloadOnceAsync(SubmissionFile file, string target, IProgress<double>? progress, CancellationToken cancellation)
@@ -265,16 +282,28 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
         var search = SearchText(query.Search);
         if (search.Length >= 2)
             url.Append("&_aFilters%5BGeneric_Name%5D=").Append(Uri.EscapeDataString("contains," + search));
-        return url.Append("&_sSort=").Append(query.Sort switch
-        {
-            BrowseSort.MostLiked => "Generic_MostLiked",
-            BrowseSort.MostViewed => "Generic_MostViewed",
-            BrowseSort.RecentlyUpdated => "Generic_LatestUpdated",
-            BrowseSort.Newest => "Generic_Newest",
-            BrowseSort.Name => "Generic_Alphabetically",
-            _ => "Generic_MostDownloaded",
-        }).ToString();
+        return url.Append("&_sSort=").Append(SortName(query.Sort)).ToString();
     }
+
+    internal static string CollectionsUrl(string search, BrowseSort sort, int page, int gameId = Tf2)
+    {
+        var url = new StringBuilder($"{Api}/Collection/Index?_nPage={Math.Max(1, page)}&_nPerpage={PageSize}")
+            .Append(CultureInfo.InvariantCulture, $"&_aFilters%5BGeneric_Game%5D={gameId}");
+        var text = SearchText(search);
+        if (text.Length >= 2)
+            url.Append("&_aFilters%5BGeneric_Name%5D=").Append(Uri.EscapeDataString("contains," + text));
+        return url.Append("&_sSort=").Append(SortName(sort)).ToString();
+    }
+
+    private static string SortName(BrowseSort sort) => sort switch
+    {
+        BrowseSort.MostLiked => "Generic_MostLiked",
+        BrowseSort.MostViewed => "Generic_MostViewed",
+        BrowseSort.RecentlyUpdated => "Generic_LatestUpdated",
+        BrowseSort.Newest => "Generic_Newest",
+        BrowseSort.Name => "Generic_Alphabetically",
+        _ => "Generic_MostDownloaded",
+    };
 
     // The API splits its filter on commas and has no use for control characters.
     public static string SearchText(string? text)
@@ -311,6 +340,60 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
             : [];
         var pages = Math.Max(1, (total + PageSize - 1) / PageSize);
         return new BrowsePage(items, total, Math.Clamp(page, 1, pages), pages);
+    }
+
+    internal static CollectionPage ParseCollections(string json, int page)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        ThrowOnError(root);
+        var total = root.TryGetProperty("_aMetadata", out var meta) ? Int(meta, "_nRecordCount") : 0;
+        var items = root.TryGetProperty("_aRecords", out var records) && records.ValueKind == JsonValueKind.Array
+            ? records.EnumerateArray().Select(ParseCollection).OfType<Collection>().ToArray()
+            : [];
+        var pages = Math.Max(1, (total + PageSize - 1) / PageSize);
+        return new CollectionPage(items, total, Math.Clamp(page, 1, pages), pages);
+    }
+
+    private static Collection? ParseCollection(JsonElement r)
+    {
+        if (Id(r) is not { } id || Text(r, "_sName") is not { Length: > 0 } name || Bool(r, "_bIsPrivate")
+            || Text(r, "_sInitialVisibility") is { } shown && shown != "show")
+            return null;
+        // GameBanana fills a collection without a picture of its own with a generic placeholder.
+        var cover = Images(r).Where(i => Text(i, "_sType") != "placeholder")
+            .Select(i => ImageUrl(i, "_sFile530") ?? ImageUrl(i, "_sFile220") ?? ImageUrl(i, "_sFile")).FirstOrDefault(u => u is not null);
+        return new Collection(id, Clip(name, 120), Clip(Text(Object(r, "_aSubmitter"), "_sName") ?? "", 60), cover,
+            Int(r, "_nItemCount"), Int(r, "_nLikeCount"),
+            Time(r, "_tsDateUpdated") ?? Time(r, "_tsDateModified") ?? Time(r, "_tsDateAdded") ?? DateTimeOffset.UnixEpoch);
+    }
+
+    internal static string ParseCollectionText(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        ThrowOnError(doc.RootElement);
+        return PlainText(Text(doc.RootElement, "_sText") ?? Text(doc.RootElement, "_sDescription"));
+    }
+
+    // The mods and sounds on one page of a collection, how many records the page had, and the collection's size.
+    internal static (IReadOnlyList<Submission> Items, int Records, int Total) ParseCollectionItems(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        ThrowOnError(root);
+        var total = root.TryGetProperty("_aMetadata", out var meta) ? Int(meta, "_nRecordCount") : 0;
+        if (!root.TryGetProperty("_aRecords", out var records) || records.ValueKind != JsonValueKind.Array)
+            return ([], 0, total);
+        var items = records.EnumerateArray()
+            .Select(r => Text(r, "_sModelName") switch
+            {
+                "Mod" => ParseSubmission(r, Section.Mods),
+                "Sound" => ParseSubmission(r, Section.Sounds),
+                _ => null,
+            })
+            .OfType<Submission>()
+            .ToArray();
+        return (items, records.GetArrayLength(), total);
     }
 
     internal static SubmissionDetails ParseDetails(string json, Section section)
@@ -364,7 +447,7 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
 
     private const int MaxVideos = 6;
 
-    /// <summary>The still YouTube keeps for a video. A video file has none.</summary>
+    // The still YouTube keeps for a video. A video file has none.
     public static string? VideoPoster(string url) =>
         YouTubeWatch().Match(url) is { Success: true } m ? $"https://i.ytimg.com/vi/{m.Groups["id"].Value}/hqdefault.jpg" : null;
 
@@ -456,7 +539,7 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
         "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
     };
 
-    /// <summary>A name that is safe to create on Windows and Linux and can't point outside its folder.</summary>
+    // A name that is safe to create on Windows and Linux and can't point outside its folder.
     public static string SafeFileName(string name)
     {
         var last = name.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "";
@@ -474,7 +557,7 @@ public sealed partial class GameBananaClient(HttpClient http, int gameId = GameB
         return cleaned;
     }
 
-    /// <summary>GameBanana descriptions are HTML written by uploaders; only their words and line breaks are kept.</summary>
+    // GameBanana descriptions are HTML written by uploaders. Only their words and line breaks are kept.
     public static string PlainText(string? html)
     {
         if (string.IsNullOrWhiteSpace(html))

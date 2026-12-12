@@ -3,7 +3,8 @@ using SoundFlow.Codecs.FFMpeg;
 
 namespace Eternal.Core.Sounds;
 
-/// <summary>Reads any audio file the player has. miniaudio handles WAV, MP3 and FLAC; FFmpeg covers the rest (OGG, Opus, M4A, AAC, WMA and the audio in videos).</summary>
+// Reads any audio file the player has. miniaudio handles WAV, MP3 and FLAC. FFmpeg covers the rest (OGG, Opus,
+// M4A, AAC, WMA and the audio in videos).
 public static class CustomSoundDecoder
 {
     private const long MaxFileBytes = 512L * 1024 * 1024;

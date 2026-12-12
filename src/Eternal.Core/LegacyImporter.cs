@@ -10,11 +10,8 @@ namespace Eternal.Core;
 
 public sealed record LegacyImportResult(bool Imported, IReadOnlyList<string> Notes);
 
-/// <summary>
-/// One-time import of 1.x files (Windows only): settings.json,
-/// launcher_config.json, profiles/user/*.json and mod thumbnails. The old
-/// files are left in place so going back to 1.x still works.
-/// </summary>
+// One-time import of 1.x files (Windows only): settings.json, launcher_config.json, profiles/user/*.json and mod
+// thumbnails. The old files are left in place so going back to 1.x still works.
 public static class LegacyImporter
 {
     public static LegacyImportResult Run(AppPaths paths, GameConfigStore store, LauncherSettings launcher, ProfileStore profiles)
