@@ -53,6 +53,8 @@ public sealed partial class LauncherViewModel : PageViewModel
         _services = services;
         _main = main;
         _theme = theme;
+        Maintenance = new MaintenanceViewModel(services, main);
+        Look = new CustomLookViewModel(services, main, theme, ReloadTheme);
         var s = services.Launcher.Settings;
 
         Themes = Theme.All.Select(t => new ThemeChoice(t)).ToArray();
@@ -107,14 +109,14 @@ public sealed partial class LauncherViewModel : PageViewModel
             var library = shots == 1 ? "your 1 TF2 screenshot" : $"your {shots} TF2 screenshots";
             return BackgroundMode switch
             {
-                BackgroundMode.None => "Just the theme's own colour.",
+                BackgroundMode.None => "Theme color",
                 BackgroundMode.Picture when BackgroundImage is { } file => Path.GetFileName(file),
-                BackgroundMode.Picture => "Any image on this computer.",
+                BackgroundMode.Picture => "No image picked",
                 BackgroundMode.Screenshot when _services.Launcher.Settings.BackgroundScreenshot is { } shot => Path.GetFileName(shot),
-                BackgroundMode.Screenshot => "No screenshot picked yet. Open one in the Screenshots tab and press Set as background.",
-                _ when shots == 0 => "No TF2 screenshots yet. Press F12 in game and they show up here next time.",
-                BackgroundMode.Rotate => $"Goes through {library}.",
-                _ => $"A different one of {library} each time the launcher opens.",
+                BackgroundMode.Screenshot => "No screenshot picked. Use Set as background in Screenshots",
+                _ when shots == 0 => "No TF2 screenshots yet (F12 in game)",
+                BackgroundMode.Rotate => $"Slideshow of {library}",
+                _ => $"Random pick from {library} on start",
             };
         }
     }
@@ -136,6 +138,8 @@ public sealed partial class LauncherViewModel : PageViewModel
     [ObservableProperty] private bool _manageAutoexec;
 
     public UpdateViewModel Updates => _main.Updates;
+    public MaintenanceViewModel Maintenance { get; }
+    public CustomLookViewModel Look { get; }
     [ObservableProperty] private string _currency;
     [ObservableProperty] private string _logLevel;
     [ObservableProperty] private bool _clearLogsOnStart;
@@ -249,7 +253,24 @@ public sealed partial class LauncherViewModel : PageViewModel
     {
         if (!HasCustomAccent)
             Accent = value.Theme.Accent;
-        Save(s => s.Game.ThemeId = value.Theme.Id, restyle: true);
+        if (_loading)
+            return;
+        Save(s =>
+        {
+            s.Game.ThemeId = value.Theme.Id;
+            s.Game.GroundOverride = s.Game.SurfaceOverride = s.Game.InkOverride = null;
+        }, restyle: true);
+        Look.Load();
+    }
+
+    private void ReloadTheme()
+    {
+        _loading = true;
+        var s = _services.Launcher.Settings;
+        SelectedTheme = Themes.FirstOrDefault(t => t.Theme.Id == Theme.Find(s.Game.ThemeId).Id) ?? Themes[0];
+        HasCustomAccent = s.Game.AccentOverride is not null;
+        Accent = s.Game.AccentOverride is { } hex && Color.TryParse(hex, out var c) ? c : SelectedTheme.Theme.Accent;
+        _loading = false;
     }
 
     partial void OnAccentChanged(Color value)

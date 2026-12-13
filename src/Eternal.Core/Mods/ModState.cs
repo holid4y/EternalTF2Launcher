@@ -12,7 +12,7 @@ public sealed class ModEntry
     public ModKind Kind { get; set; }
     public bool Enabled { get; set; }
 
-    /// <summary>Where it came from, e.g. "gamebanana:12345", for update checks.</summary>
+    // Where it came from, e.g. "gamebanana:12345:67890", for update checks.
     public string? Source { get; set; }
 }
 
@@ -26,7 +26,7 @@ public sealed class ModBuildOptions
     public BuildOptions ToEngine() => new(DisablePaintColors, ShowConsole, FixModelPaths, SkipQuickPrecache);
 }
 
-/// <summary>The player's intent: which mods are on and in what priority (first wins).</summary>
+// The player's intent: which mods are on and in what priority (first wins).
 public sealed class ModState : IJsonOnDeserialized
 {
     public int Version { get; set; } = 1;
@@ -36,7 +36,7 @@ public sealed class ModState : IJsonOnDeserialized
     void IJsonOnDeserialized.OnDeserialized() => JsonChecks.NoEmptyEntries(Order, "mods");
 }
 
-/// <summary>What was last written into the game folder, so a restart knows whether work is pending.</summary>
+// What was last written into the game folder, so a restart knows whether work is pending.
 public sealed class PreloadRecord : IJsonOnDeserialized
 {
     public string? AppliedFingerprint { get; set; }
@@ -55,7 +55,7 @@ public sealed class PreloadRecord : IJsonOnDeserialized
     }
 }
 
-/// <summary>A concrete build request: enabled mods in priority order plus options.</summary>
+// A concrete build request: enabled mods in priority order plus options.
 public sealed record DesiredPreload(IReadOnlyList<string> Addons, IReadOnlyList<string> Particles, ModBuildOptions Options, string LibrarySignature)
 {
     public bool IsEmpty => Addons.Count == 0 && Particles.Count == 0;
@@ -76,4 +76,6 @@ public sealed record DesiredPreload(IReadOnlyList<string> Addons, IReadOnlyList<
     PropertyNameCaseInsensitive = true, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(ModState))]
 [JsonSerializable(typeof(PreloadRecord))]
+[JsonSerializable(typeof(Modpack))]
+[JsonSerializable(typeof(ModpackList))]
 internal sealed partial class ModJson : JsonSerializerContext;

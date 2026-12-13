@@ -7,14 +7,14 @@ namespace Eternal.Core.Feed;
 
 public sealed record NewsPost(DateTimeOffset Date, string Url);
 
-/// <summary>One entry in the feed. Several posts in a row with the same title share an entry, newest first.</summary>
+// One entry in the feed. Several posts in a row with the same title share an entry, newest first.
 public sealed record NewsItem(string Title, string Summary, string Url, string? ImageUrl, DateTimeOffset Date, string Source)
 {
     public IReadOnlyList<NewsPost> Posts { get; init; } = [new(Date, Url)];
 
     public string GameArt { get; init; } = Games.GameCatalog.Tf2.HeaderArt;
 
-    /// <summary>The post's own picture, or the game's store art. Patch notes never carry one.</summary>
+    // The post's own picture, or the game's store art. Patch notes never carry one.
     public string Picture => ImageUrl ?? GameArt;
 }
 

@@ -4,7 +4,7 @@ using Eternal.Core.Logging;
 
 namespace Eternal.App.Services;
 
-/// <summary>Puts Avalonia's own warnings and errors in the launcher log when log detail is set to Debug.</summary>
+// Puts Avalonia's own warnings and errors in the launcher log when log detail is set to Debug.
 internal sealed partial class AvaloniaLog : ILogSink
 {
     [GeneratedRegex(@"\{[^}]+\}")]

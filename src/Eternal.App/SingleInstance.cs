@@ -3,11 +3,8 @@ using Eternal.Core.Logging;
 
 namespace Eternal.App;
 
-/// <summary>
-/// One launcher per user. A second start sends "show" to the first over a
-/// local pipe (a Unix socket on Linux) and exits. If the pipe can't be set
-/// up the launcher runs anyway.
-/// </summary>
+// One launcher per user. A second start sends "show" to the first over a local pipe (a Unix socket on Linux) and
+// exits. If the pipe can't be set up the launcher runs anyway.
 internal sealed class SingleInstance : IDisposable
 {
     private static readonly string PipeName = $"eternal-launcher-{Environment.UserName}";

@@ -8,11 +8,8 @@ using Eternal.Core.Logging;
 
 namespace Eternal.Core.Updates;
 
-/// <summary>
-/// The launcher's releases on GitHub. A file is only offered when GitHub lists a
-/// SHA-256 for it, and it is only kept once its size and hash match; every hop
-/// of a download has to stay on github.com over https.
-/// </summary>
+// The launcher's releases on GitHub. A file is only offered when GitHub lists a SHA-256 for it, and it is only
+// kept once its size and hash match. Every hop of a download has to stay on github.com over https.
 public sealed partial class UpdateClient(HttpClient http)
 {
     public const string ReleasesPage = "https://github.com/holid4y/EternalTF2Launcher/releases";
@@ -25,7 +22,7 @@ public sealed partial class UpdateClient(HttpClient http)
 
     public static UpdateClient Shared { get; } = new(Http.NoRedirects);
 
-    /// <summary>The latest release when it is newer than <paramref name="current"/>; prereleases never count.</summary>
+    // The latest release when it is newer than current. Prereleases never count.
     public async Task<Release?> NewerThanAsync(Version current, CancellationToken cancellation = default)
     {
         string json;
@@ -60,7 +57,7 @@ public sealed partial class UpdateClient(HttpClient http)
         }
     }
 
-    /// <summary>Downloads into <paramref name="folder"/>; the file only appears there once it matches GitHub's size and SHA-256.</summary>
+    // Downloads into folder. The file only appears there once it matches GitHub's size and SHA-256.
     public async Task<string> DownloadAsync(ReleaseAsset asset, string folder, IProgress<double>? progress, CancellationToken cancellation = default)
     {
         if (asset.Sha256 is null)

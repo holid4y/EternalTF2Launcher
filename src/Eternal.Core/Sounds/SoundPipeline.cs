@@ -4,10 +4,8 @@ namespace Eternal.Core.Sounds;
 
 public sealed record ConvertedSound(short[] Pcm, int Channels, int DurationMs, bool WasCut);
 
-/// <summary>
-/// Turns decoded audio into what TF2's sound system reads: 16-bit PCM at 44.1 kHz,
-/// mono or stereo. The Source engine only plays 44100, 22050 and 11025 Hz.
-/// </summary>
+// Turns decoded audio into what TF2's sound system reads: 16-bit PCM at 44.1 kHz, mono or stereo. The Source
+// engine only plays 44100, 22050 and 11025 Hz.
 public static class SoundPipeline
 {
     public const int SampleRate = 44100;
@@ -18,10 +16,10 @@ public static class SoundPipeline
     private static readonly TimeSpan CutFade = TimeSpan.FromMilliseconds(25);
     private static readonly TimeSpan SearchWindow = TimeSpan.FromSeconds(60);
 
-    /// <summary>A hit sound repeats on every tick of a flamethrower, so it has to be short.</summary>
+    // A hit sound repeats on every tick of a flamethrower, so it has to be short.
     public static TimeSpan MaxLength(SoundKind kind) => kind == SoundKind.Hit ? TimeSpan.FromSeconds(3) : TimeSpan.FromSeconds(10);
 
-    /// <summary>Enough to get past silence at the start without holding a whole album in memory.</summary>
+    // Enough to get past silence at the start without holding a whole album in memory.
     public static long FramesToDecode(SoundKind kind, int rate) => (long)((MaxLength(kind) + SearchWindow).TotalSeconds * rate);
 
     public static ConvertedSound Process(float[] samples, int channels, int rate, TimeSpan maxLength, bool sourceWasLonger)
@@ -145,7 +143,7 @@ public static class SoundPipeline
     }
 }
 
-/// <summary>Plain canonical WAV: only the fmt and data chunks. A cue chunk would make the Source engine loop the sound.</summary>
+// Plain canonical WAV: only the fmt and data chunks. A cue chunk would make the Source engine loop the sound.
 public static class WaveFile
 {
     private const int HeaderSize = 44;

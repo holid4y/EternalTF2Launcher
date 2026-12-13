@@ -6,7 +6,7 @@ using Eternal.Core.Logging;
 
 namespace Eternal.Core.Inventory;
 
-/// <summary>Steam answered, but with a reason the player can act on.</summary>
+// Steam answered, but with a reason the player can act on.
 public sealed class DecalLookupException(string message) : Exception(message);
 
 public sealed partial class DecalLookup(HttpClient http, string key)
@@ -114,7 +114,7 @@ public sealed partial class DecalLookup(HttpClient http, string key)
         }
     }
 
-    /// <summary>Steam still hands out http links for some uploads; the same hosts serve them over https.</summary>
+    // Steam still hands out http links for some uploads. The same hosts serve them over https.
     internal static string? ParseUrl(byte[] json)
     {
         using var doc = JsonDocument.Parse(json);

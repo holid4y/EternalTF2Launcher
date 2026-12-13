@@ -241,7 +241,7 @@ public sealed class GameBananaTests : IDisposable
     }
 
     [Fact]
-    public void Gamebanana_hosts_are_recognised_and_lookalikes_are_not()
+    public void Gamebanana_hosts_are_recognized_and_lookalikes_are_not()
     {
         Assert.True(GameBananaClient.IsGameBananaUrl("https://files.gamebanana.com/mods/a.zip"));
         Assert.True(GameBananaClient.IsGameBananaUrl("https://gamebanana.com/mods/1"));

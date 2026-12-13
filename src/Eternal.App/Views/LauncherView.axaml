@@ -10,12 +10,12 @@
     <Style Selector="Border.swatch">
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     </Style>
     <Style Selector="ListBox.themes ListBoxItem">
       <Setter Property="Padding" Value="0" />
       <Setter Property="Margin" Value="0,0,10,10" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     </Style>
     <Style Selector="ListBox.themes ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
@@ -88,8 +88,8 @@
 
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <StackPanel Spacing="2">
-              <TextBlock Classes="title" Text="Accent colour" />
-              <TextBlock Classes="muted" FontSize="13" Text="Used on Play, prices and progress. Pick any colour or keep the theme's." />
+              <TextBlock Classes="title" Text="Accent color" />
+              <TextBlock Classes="muted" FontSize="13" Text="Used on Play, prices and progress. Pick any color or keep the theme's." />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <ColorPicker Color="{Binding Accent}" IsAlphaEnabled="False" />
@@ -97,17 +97,65 @@
             </StackPanel>
           </Grid>
 
+          <StackPanel Spacing="14" DataContext="{Binding Look}" x:DataType="vm:CustomLookViewModel">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="title" Text="Your own palette" />
+                <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="Background, panels and text. The shades in between follow from these." />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ColorPicker Color="{Binding Ground}" IsAlphaEnabled="False" ToolTip.Tip="Background" />
+                <ColorPicker Color="{Binding Surface}" IsAlphaEnabled="False" ToolTip.Tip="Panels" />
+                <ColorPicker Color="{Binding Ink}" IsAlphaEnabled="False" ToolTip.Tip="Text" />
+                <Button Classes="ghost" Content="Theme default" Command="{Binding ResetPaletteCommand}" IsVisible="{Binding HasOwnPalette}" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="24">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="title" Text="Text font" />
+                <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding UiFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="320" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Classes="title" Text="Heading font" />
+                <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding DisplayFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="320" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="24">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="title" Text="Corners" />
+                  <TextBlock Classes="meta figure" Text="{Binding CornerText}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Slider Minimum="0" Maximum="12" Value="{Binding CornerRadius}" TickFrequency="1" IsSnapToTickEnabled="True" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="title" Text="Panel opacity" />
+                  <TextBlock Classes="meta figure" Text="{Binding OpacityText}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Slider Minimum="0.5" Maximum="1" Value="{Binding SurfaceOpacity}" TickFrequency="0.05" IsSnapToTickEnabled="True" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Copy theme code" Command="{Binding CopyCodeCommand}" ToolTip.Tip="Copy as a code" />
+              <Button Classes="ghost" Content="Use a theme code" Command="{Binding PasteCodeCommand}" />
+            </StackPanel>
+          </StackPanel>
+
           <StackPanel Spacing="10">
             <TextBlock Classes="title" Text="Background" />
             <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="6">
-              <Button Classes="bgtile" Classes.on="{Binding BackgroundIsRandom}" ToolTip.Tip="A different screenshot each time the launcher opens"
+              <Button Classes="bgtile" Classes.on="{Binding BackgroundIsRandom}" ToolTip.Tip="Random screenshot on start"
                       Command="{Binding SetBackgroundModeCommand}" CommandParameter="{x:Static core:BackgroundMode.Screenshots}">
                 <StackPanel Spacing="6" HorizontalAlignment="Center">
                   <PathIcon Data="{StaticResource IconRefresh}" Width="18" Height="18" HorizontalAlignment="Center" />
                   <TextBlock Text="Random" HorizontalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Grid.Column="1" Classes="bgtile" Classes.on="{Binding BackgroundIsRotating}" ToolTip.Tip="Your screenshots, one after another"
+              <Button Grid.Column="1" Classes="bgtile" Classes.on="{Binding BackgroundIsRotating}" ToolTip.Tip="Screenshot slideshow"
                       Command="{Binding SetBackgroundModeCommand}" CommandParameter="{x:Static core:BackgroundMode.Rotate}">
                 <StackPanel Spacing="6" HorizontalAlignment="Center">
                   <PathIcon Data="{StaticResource IconClock}" Width="18" Height="18" HorizontalAlignment="Center" />
@@ -128,7 +176,7 @@
                   <TextBlock Text="My picture" HorizontalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Grid.Column="4" Classes="bgtile" Classes.on="{Binding BackgroundIsPlain}" ToolTip.Tip="No picture, just the theme's colour"
+              <Button Grid.Column="4" Classes="bgtile" Classes.on="{Binding BackgroundIsPlain}" ToolTip.Tip="Theme color only"
                       Command="{Binding SetBackgroundModeCommand}" CommandParameter="{x:Static core:BackgroundMode.None}">
                 <StackPanel Spacing="6" HorizontalAlignment="Center">
                   <PathIcon Data="{StaticResource IconBox}" Width="18" Height="18" HorizontalAlignment="Center" />
@@ -209,7 +257,7 @@
             <TextBlock Classes="meta" TextWrapping="Wrap"
                        Text="Adds teamwork.tf's community lists to Servers. Sign in through Steam at teamwork.tf, then Settings, Optional settings." />
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding TeamworkKeyInput}" PasswordChar="•" Watermark="{Binding TeamworkKeyHint}" MaxLength="64"
+              <TextBox Text="{Binding TeamworkKeyInput}" PasswordChar="•" PlaceholderText="{Binding TeamworkKeyHint}" MaxLength="64"
                        AutomationProperties.Name="teamwork.tf key" />
               <Button Grid.Column="1" Content="Save" Command="{Binding SaveTeamworkKeyCommand}" />
               <Button Grid.Column="2" Classes="ghost" Content="Remove" Command="{Binding RemoveTeamworkKeyCommand}" IsVisible="{Binding HasTeamworkKey}" />
@@ -221,7 +269,7 @@
             <TextBlock Classes="meta" TextWrapping="Wrap"
                        Text="Shows the decals on your Backpack items. Steam only gives keys to accounts that have spent at least $5." />
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding SteamKeyInput}" PasswordChar="•" Watermark="{Binding SteamKeyHint}" MaxLength="32"
+              <TextBox Text="{Binding SteamKeyInput}" PasswordChar="•" PlaceholderText="{Binding SteamKeyHint}" MaxLength="32"
                        AutomationProperties.Name="Steam Web API key" />
               <Button Grid.Column="1" Content="Save" Command="{Binding SaveSteamKeyCommand}" />
               <Button Grid.Column="2" Classes="ghost" Content="Remove" Command="{Binding RemoveSteamKeyCommand}" IsVisible="{Binding HasSteamKey}" />
@@ -285,8 +333,8 @@
 
       <Border Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Classes="heading" Text="BEHAVIOUR" />
-          <ToggleSwitch IsChecked="{Binding MinimizeOnLaunch}" OnContent="Minimise when the game starts" OffContent="Minimise when the game starts" />
+          <TextBlock Classes="heading" Text="BEHAVIOR" />
+          <ToggleSwitch IsChecked="{Binding MinimizeOnLaunch}" OnContent="Minimize when the game starts" OffContent="Minimise when the game starts" />
           <StackPanel Spacing="2">
             <ToggleSwitch IsChecked="{Binding CloseToTray}" OnContent="Closing keeps it in the tray" OffContent="Closing keeps it in the tray" />
             <TextBlock Classes="meta" Text="{Binding TrayNote}" TextWrapping="Wrap" IsVisible="{Binding !TraySupported}" />
@@ -323,7 +371,7 @@
             <ToggleSwitch IsChecked="{Binding AutoUpdate}" IsEnabled="{Binding CheckForUpdates}"
                           OnContent="Install updates automatically" OffContent="Install updates automatically" />
             <TextBlock Classes="meta" TextWrapping="Wrap"
-                       Text="New versions download in the background and install when you quit the launcher, or right away with Restart to update." />
+                       Text="Updates download in the background and install when you quit, or now with Restart to update." />
           </StackPanel>
           <TextBlock Classes="meta" TextWrapping="Wrap" IsVisible="{Binding !Updates.CanUpdateItself}"
                      Text="This build runs from a folder that isn't a release, so it can't update itself. New versions are on the releases page." />
@@ -349,6 +397,58 @@
             <Button Classes="link" Content="Data folder" Command="{Binding OpenDataCommand}" />
           </StackPanel>
           <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding LogsPath}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" DataContext="{Binding Maintenance}" x:DataType="vm:MaintenanceViewModel">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="heading" Text="MAINTENANCE" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Check the game" Command="{Binding CheckCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="ghost" Content="Find files to clean" Command="{Binding ScanCommand}" IsEnabled="{Binding !Busy}" />
+          </StackPanel>
+          <ProgressBar Height="3" MinHeight="3" IsIndeterminate="{Binding Busy}" IsVisible="{Binding Busy}" />
+
+          <ItemsControl ItemsSource="{Binding Health}" IsVisible="{Binding HasHealth}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HealthRow">
+                <Grid ColumnDefinitions="Auto,150,*" ColumnSpacing="10">
+                  <Panel Width="10" Height="10" VerticalAlignment="Top" Margin="0,5,0,0">
+                    <Ellipse Fill="{DynamicResource PositiveBrush}" IsVisible="{Binding Good}" />
+                    <Ellipse Fill="{DynamicResource WarningBrush}" IsVisible="{Binding Warning}" />
+                    <Ellipse Fill="{DynamicResource DangerBrush}" IsVisible="{Binding Problem}" />
+                  </Panel>
+                  <TextBlock Grid.Column="1" Text="{Binding Item.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="muted" FontSize="13" Text="{Binding Item.Detail}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel Spacing="10" IsVisible="{Binding HasCleanup}">
+            <ItemsControl ItemsSource="{Binding Cleanup}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CleanupRow">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <CheckBox IsChecked="{Binding Checked}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Classes="meta" Text="{Binding Summary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Size}" FontFamily="{DynamicResource DisplayFont}" FontSize="18" FontWeight="Bold" VerticalAlignment="Top" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="primary" Content="Move to trash" Command="{Binding CleanCommand}" IsEnabled="{Binding !Busy}" HorizontalAlignment="Left" />
+          </StackPanel>
+          <TextBlock Classes="meta" Text="{Binding CleanupNote}" IsVisible="{Binding CleanupNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
       </Border>
 

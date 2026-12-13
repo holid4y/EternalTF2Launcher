@@ -79,7 +79,7 @@ public static class SteamLocator
 
     public static string? FindTf2() => FindGame(Games.GameCatalog.Tf2);
 
-    /// <summary>The folder holding <paramref name="game"/>'s gameinfo.txt in any Steam library, or null when it isn't installed.</summary>
+    // The folder holding game's gameinfo.txt in any Steam library, or null when it isn't installed.
     public static string? FindGame(Games.GameDefinition game) => FindGame(game, FindRoots());
 
     internal static string? FindGame(Games.GameDefinition game, IEnumerable<string> roots)

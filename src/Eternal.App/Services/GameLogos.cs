@@ -5,10 +5,8 @@ using Eternal.Core.Logging;
 
 namespace Eternal.App.Services;
 
-/// <summary>
-/// Each game's real icon: the game.ico it ships in its own folder, or, for a game
-/// that isn't installed, the icon Steam shows for it. Loaded once per run.
-/// </summary>
+// Each game's real icon: the game.ico it ships in its own folder, or, for a game that isn't installed, the icon
+// Steam shows for it. Loaded once per run.
 public static class GameLogos
 {
     private const int DecodeWidth = 96;

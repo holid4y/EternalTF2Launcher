@@ -3,16 +3,13 @@ using System.Text.RegularExpressions;
 
 namespace Eternal.Core.Settings;
 
-/// <summary>Minimal reader for Source engine cfg syntax.</summary>
 public static partial class CfgText
 {
     [GeneratedRegex("^[A-Za-z_][A-Za-z0-9_]*$")]
     private static partial Regex Identifier();
 
-    /// <summary>
-    /// Splits cfg text into commands (by line and by ';' outside quotes),
-    /// dropping // comments, and tokenizes each one.
-    /// </summary>
+    // Splits cfg text into commands (by line and by ';' outside quotes), dropping // comments, and tokenizes each
+    // one.
     public static IEnumerable<IReadOnlyList<string>> Commands(string text)
     {
         foreach (var rawLine in text.Split('\n'))
@@ -64,7 +61,7 @@ public static partial class CfgText
         }
     }
 
-    /// <summary>"name value" assignments, last one wins, keyed case-insensitively.</summary>
+    // "name value" assignments, last one wins, keyed case-insensitively.
     public static Dictionary<string, string> Assignments(string text)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -83,7 +80,7 @@ public static partial class CfgText
         || word.Equals("echo", StringComparison.OrdinalIgnoreCase)
         || word.Equals("unbind", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Key → command for every bind in the text.</summary>
+    // Key → command for every bind in the text.
     public static Dictionary<string, string> Binds(string text)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

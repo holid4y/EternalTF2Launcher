@@ -46,7 +46,8 @@ public sealed partial class SoundRowViewModel : ObservableObject
     }
 }
 
-/// <summary>Config, Hit and Kill Sounds: the player's own audio files, converted and packed as a mod only this page can switch.</summary>
+// Config, Hit and Kill Sounds: the player's own audio files, converted and packed as a mod only this page can
+// switch.
 public sealed partial class HitKillSoundsViewModel : ObservableObject
 {
     private static readonly TimeSpan RebuildDelay = TimeSpan.FromMilliseconds(500);
@@ -63,12 +64,12 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
         _notify = notify;
         _enabled = services.CustomSounds.Enabled;
         Reload();
-        PreviewPlayer.Changed += OnPreviewChanged;
+        _services.Previews.Changed += OnPreviewChanged;
     }
 
     private void OnPreviewChanged() => Dispatcher.UIThread.Post(RefreshPlaying);
 
-    public void Close() => PreviewPlayer.Changed -= OnPreviewChanged;
+    public void Close() => _services.Previews.Changed -= OnPreviewChanged;
 
     public ObservableCollection<SoundRowViewModel> HitSounds { get; } = [];
     public ObservableCollection<SoundRowViewModel> KillSounds { get; } = [];
@@ -107,10 +108,10 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
         Changed?.Invoke();
     }
 
-    /// <summary>Raised when what plays for hits or kills may have changed.</summary>
     public event Action? Changed;
 
-    /// <summary>What plays from the default hit or kill slot instead of the game's own ding, or null when none of the player's sounds do.</summary>
+    // What plays from the default hit or kill slot instead of the game's own ding, or null when none of the
+    // player's sounds do.
     public string? OwnSoundLabel(SoundKind kind)
     {
         if (!Enabled)
@@ -209,14 +210,14 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
         if (row is null)
             return;
         var path = _services.CustomSounds.WavPath(row.Sound);
-        if (PreviewPlayer.PlayingUrl == path)
+        if (_services.Previews.PlayingUrl == path)
         {
-            PreviewPlayer.Stop();
+            _services.Previews.Stop();
             return;
         }
         try
         {
-            PreviewPlayer.Toggle(path, CustomSoundStore.MatchedGain(WaveFile.Read(path).Pcm) * row.Volume / 100);
+            _services.Previews.Toggle(path, CustomSoundStore.MatchedGain(WaveFile.Read(path).Pcm) * row.Volume / 100);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -231,7 +232,7 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
         if (row is null)
             return;
         if (row.Playing)
-            PreviewPlayer.Stop();
+            _services.Previews.Stop();
         _services.CustomSounds.Remove(row.Sound.Id);
         Reload();
         ScheduleRebuild();
@@ -243,7 +244,7 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
         var list = Shown.ToList();
         if (list.Count == 0 || !await _dialogs.ConfirmAsync("Remove these sounds", $"Remove all {list.Count} from this list? Your original files aren't touched.", "Remove all", danger: true))
             return;
-        PreviewPlayer.Stop();
+        _services.Previews.Stop();
         foreach (var row in list)
             _services.CustomSounds.Remove(row.Sound.Id);
         Reload();
@@ -282,12 +283,12 @@ public sealed partial class HitKillSoundsViewModel : ObservableObject
 
     private void RefreshPlaying()
     {
-        var playing = PreviewPlayer.PlayingUrl;
+        var playing = _services.Previews.PlayingUrl;
         foreach (var row in Shown)
             row.Playing = playing is not null && playing == _services.CustomSounds.WavPath(row.Sound);
     }
 
-    /// <summary>A custom sound only plays when TF2's own switch is on and its style is the default slot.</summary>
+    // A custom sound only plays when TF2's own switch is on and its style is the default slot.
     private void MatchGameSettings()
     {
         var settings = _services.Game.Settings;

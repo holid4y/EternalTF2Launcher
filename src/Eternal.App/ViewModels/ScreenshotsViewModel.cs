@@ -48,7 +48,7 @@ public sealed partial class ShotItem(SteamScreenshot shot) : ObservableObject
         }
     }
 
-    /// <summary>Frees the picture once its card has scrolled away, so a big library doesn't sit in memory.</summary>
+    // Frees the picture once its card has scrolled away, so a big library doesn't sit in memory.
     public void ReleaseThumbnail()
     {
         _wanted = false;

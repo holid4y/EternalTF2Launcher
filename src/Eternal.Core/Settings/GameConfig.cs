@@ -13,11 +13,8 @@ public sealed class KeyBind
     public KeyBind Clone() => new() { Key = Key, Command = Command, Label = Label };
 }
 
-/// <summary>
-/// Persisted TF2 configuration. A setting is "touched" when it has an entry in
-/// <see cref="Values"/>: only touched settings are written to autoexec.cfg or
-/// the launch line, so anything the player never changed stays under TF2's control.
-/// </summary>
+// Persisted TF2 configuration. A setting is "touched" when it has an entry in Values: only touched settings are
+// written to autoexec.cfg or the launch line, so anything the player never changed stays under TF2's control.
 public sealed class GameConfig : IJsonOnDeserialized
 {
     public const int CurrentVersion = 2;
@@ -26,7 +23,7 @@ public sealed class GameConfig : IJsonOnDeserialized
     public Dictionary<string, JsonNode?> Values { get; set; } = new(StringComparer.Ordinal);
     public List<KeyBind> Binds { get; set; } = [];
 
-    /// <summary>The player's own launch options, minus anything the launcher manages.</summary>
+    // The player's own launch options, minus anything the launcher manages.
     public string ExtraLaunchArgs { get; set; } = "";
 
     void IJsonOnDeserialized.OnDeserialized() => JsonChecks.NoEmptyEntries(Binds, "binds");
@@ -40,11 +37,8 @@ public sealed class GameConfig : IJsonOnDeserialized
     };
 }
 
-/// <summary>
-/// Effective value of each setting: the stored value when touched, else what
-/// TF2's own config files say, else the default. Thread-safe; every change goes
-/// through here so a save can take a consistent snapshot.
-/// </summary>
+// Effective value of each setting: the stored value when touched, else what TF2's own config files say, else the
+// default. Thread-safe. Every change goes through here so a save can take a consistent snapshot.
 public sealed class GameSettings
 {
     public const string AllChanged = "*";
@@ -65,7 +59,7 @@ public sealed class GameSettings
 
     public bool Supports(SettingDefinition setting) => Game.Supports(setting);
 
-    /// <summary>Raised with the setting id, or <see cref="AllChanged"/> for bulk changes.</summary>
+    // Raised with the setting id, or AllChanged for bulk changes.
     public event Action<string>? Changed;
 
     public GameConfig Snapshot()
@@ -74,7 +68,7 @@ public sealed class GameSettings
             return _config.Clone();
     }
 
-    /// <summary>Only a touched setting is written, so one the game doesn't have never counts as touched.</summary>
+    // Only a touched setting is written, so one the game doesn't have never counts as touched.
     public bool IsTouched(SettingDefinition setting)
     {
         if (!Supports(setting))
@@ -160,12 +154,8 @@ public sealed class GameSettings
         }
     }
 
-    /// <summary>
-    /// Applies many values with one change notification. With
-    /// <paramref name="complete"/>, settings missing from <paramref name="values"/>
-    /// are reset too: cvars to their default (still written, so values TF2
-    /// archived in config.cfg are overridden) and launch options to untouched.
-    /// </summary>
+    // One change notification for many values. With complete, missing settings are reset too (cvars still get
+    // written so they beat config.cfg).
     public void Apply(IReadOnlyDictionary<string, JsonNode?> values, bool complete = false)
     {
         lock (_gate)
@@ -189,10 +179,8 @@ public sealed class GameSettings
         Changed?.Invoke(AllChanged);
     }
 
-    /// <summary>
-    /// Everything needed to restore the current state later: the effective
-    /// value of every cvar plus the launch options the player actually set.
-    /// </summary>
+    // Everything needed to restore the current state later: the effective value of every cvar plus the launch
+    // options the player actually set.
     public Dictionary<string, JsonNode?> CaptureValues()
     {
         var values = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);

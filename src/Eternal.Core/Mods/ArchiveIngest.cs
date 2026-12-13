@@ -8,11 +8,8 @@ namespace Eternal.Core.Mods;
 
 public sealed class ArchiveException(string message) : Exception(message);
 
-/// <summary>
-/// Unpacks ZIP, RAR and 7z downloads into a staging folder named after the
-/// archive, which the engine then imports as one unit. Every entry is checked
-/// before anything is written: sizes, counts and that it stays inside the folder.
-/// </summary>
+// Unpacks a download into one staging folder for the engine. Sizes, counts and paths are checked before anything
+// is written.
 public static class ArchiveIngest
 {
     public const long MaxTotalBytes = 8L * 1024 * 1024 * 1024;
@@ -21,7 +18,7 @@ public static class ArchiveIngest
 
     public static bool IsArchive(string path) => Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-    /// <returns>The folder holding the archive's contents (named after the archive).</returns>
+    // Returns the folder holding the archive's contents, named after the archive.
     public static string Extract(string archivePath, string stagingRoot, IProgress<double>? progress = null,
         CancellationToken cancellation = default, long maxBytes = MaxTotalBytes)
     {
@@ -83,7 +80,7 @@ public static class ArchiveIngest
                 targets[entry.Key] = ResolveTarget(destination, entry.Key);
             }
 
-            // Some zip tools store a folder as an empty file; anything with files inside it is a folder.
+            // Some zip tools store a folder as an empty file. Anything with files inside it is a folder.
             var folders = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
             foreach (var target in targets.Values)
             {
@@ -93,8 +90,8 @@ public static class ArchiveIngest
             foreach (var key in targets.Where(t => folders.Contains(t.Value)).Select(t => t.Key).ToList())
                 targets.Remove(key);
 
-            // Solid RAR/7z archives decompress in one pass; random access would
-            // re-read the whole stream for every file.
+            // Solid RAR/7z archives decompress in one pass. Random access would re-read the whole stream for every
+            // file.
             long written = 0;
             void Write(string? key, long size, Action<Stream> copy)
             {
@@ -137,7 +134,7 @@ public static class ArchiveIngest
         }
     }
 
-    /// <summary>What may still be written for one download, counted as it is written: an archive's own size fields can lie.</summary>
+    // What may still be written for one download, counted as it is written: an archive's own size fields can lie.
     internal sealed class Budget(long limit, string label)
     {
         private long _used;

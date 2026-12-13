@@ -8,11 +8,16 @@ instead.
 Upstream also runs studiomdl through a shell on Linux and reports success when
 compiles fail; here the compiler gets an argument list, Wine runs in a prefix of
 the launcher's own without opening windows, and failures become a build warning.
+
+What studiomdl writes depends only on the list of models, and each compile under
+Wine takes seconds, so a build for the same list is kept and copied back.
 """
 
+import hashlib
 import logging
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -35,6 +40,7 @@ skipped: dict[str, str] = {}
 # What went wrong while compiling during the last install.
 failed: list[str] = []
 _installed = False
+_CACHE_KEEP = 3
 
 
 def reset() -> None:
@@ -179,6 +185,52 @@ def _make_model(self, qc_file: Path) -> bool:
     return True
 
 
+def cache_dir() -> Path:
+    from core.config import config
+
+    return config.project_dir / "precache_cache"
+
+
+def cache_key(models: set[str]) -> str:
+    return hashlib.sha256("\n".join(sorted(models)).encode()).hexdigest()
+
+
+def _outputs(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.glob("precache*.mdl") if p.name == "precache.mdl" or p.name.startswith("precache_"))
+
+
+def restore(key: str, models: Path) -> int | None:
+    """Copies a kept build into tf/models and returns how many sub-models it has, or None without one."""
+    kept = cache_dir() / key
+    files = _outputs(kept) if kept.is_dir() else []
+    if not any(f.name == "precache.mdl" for f in files):
+        return None
+    models.mkdir(parents=True, exist_ok=True)
+    for file in files:
+        shutil.copyfile(file, models / file.name)
+    os.utime(kept)
+    return len(files) - 1
+
+
+def store(key: str, models: Path) -> None:
+    root = cache_dir()
+    staging, kept = root / f".{key}.tmp", root / key
+    try:
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir(parents=True)
+        for file in _outputs(models):
+            shutil.copyfile(file, staging / file.name)
+        shutil.rmtree(kept, ignore_errors=True)
+        staging.rename(kept)
+        builds = sorted((d for d in root.iterdir() if d.is_dir() and not d.name.startswith(".")),
+                        key=lambda d: d.stat().st_mtime, reverse=True)
+        for old in builds[_CACHE_KEEP:]:
+            shutil.rmtree(old, ignore_errors=True)
+    except OSError as exc:
+        log.warning("could not keep the QuickPrecache build: %s", exc)
+        shutil.rmtree(staging, ignore_errors=True)
+
+
 def install() -> None:
     """make_precache_list and QuickPrecache look these up at call time, so replacing them is enough."""
     global _installed
@@ -214,4 +266,27 @@ def install() -> None:
         return ok
 
     QuickPrecache.run = checked_run
+
+    sub_list, list_file = QuickPrecache.make_precache_sub_list, QuickPrecache.make_precache_list_file
+
+    def cached_sub_list(self, strings: set[str]) -> None:
+        self.eternal_key = cache_key(strings)
+        restored = restore(self.eternal_key, self.game_path / "tf" / "models")
+        self.eternal_cached = restored is not None
+        if self.eternal_cached:
+            log.info("QuickPrecache reused the build for the same %d models", len(strings))
+            self.builder_index += restored
+            return
+        sub_list(self, strings)
+
+    def cached_list_file(self) -> bool:
+        if getattr(self, "eternal_cached", False):
+            return True
+        ok = list_file(self)
+        if ok and not self.failed_compiles and not failed and getattr(self, "eternal_key", None):
+            store(self.eternal_key, self.game_path / "tf" / "models")
+        return ok
+
+    QuickPrecache.make_precache_sub_list = cached_sub_list
+    QuickPrecache.make_precache_list_file = cached_list_file
     _installed = True

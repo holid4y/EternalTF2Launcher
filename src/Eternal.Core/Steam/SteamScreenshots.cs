@@ -31,10 +31,11 @@ public static partial class SteamScreenshots
     [GeneratedRegex(@"^(?<app>[1-9][0-9]{0,9})/screenshots/[A-Za-z0-9_\-]{1,80}\.(?:jpg|jpeg|png)$", RegexOptions.IgnoreCase)]
     private static partial Regex RecordedPattern();
 
-    /// <summary>A screenshot of one of the launcher's games, by the name Steam records for it.</summary>
+    // A screenshot of one of the launcher's games, by the name Steam records for it.
     public static bool IsRecordedName(string? name) => AppOf(name) is not null;
 
-    /// <summary>The app a recorded name belongs to, the key Steam files it under in screenshots.vdf; null for anything but the launcher's games.</summary>
+    // The app a recorded name belongs to, the key Steam files it under in screenshots.vdf. Null for anything but
+    // the launcher's games.
     public static string? AppOf(string? name) =>
         name is not null && RecordedPattern().Match(name) is { Success: true } m
         && Games.GameCatalog.All.Any(g => g.AppId.ToString(CultureInfo.InvariantCulture) == m.Groups["app"].Value)

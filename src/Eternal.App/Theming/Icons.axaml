@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StreamGeometry x:Key="IconPlay">M7,4 L20,12 L7,20 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconPause">M6,4 H10 V20 H6 Z M14,4 H18 V20 H14 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconStop">M6,6 H18 V18 H6 Z</StreamGeometry>
   <StreamGeometry x:Key="IconPlus">M11,4 H13 V11 H20 V13 H13 V20 H11 V13 H4 V11 H11 Z</StreamGeometry>
   <StreamGeometry x:Key="IconUp">M6,15 L12,9 L18,15 L16.6,16.4 L12,11.8 L7.4,16.4 Z</StreamGeometry>
   <StreamGeometry x:Key="IconDown">M6,9 L7.4,7.6 L12,12.2 L16.6,7.6 L18,9 L12,15 Z</StreamGeometry>

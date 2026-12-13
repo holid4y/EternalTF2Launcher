@@ -4,10 +4,8 @@ using System.Text.Json.Nodes;
 
 namespace Eternal.Core.Settings;
 
-/// <summary>
-/// Builds the TF2 launch line from settings instead of patching a string in
-/// place, so the result is the same no matter how many times it is rebuilt.
-/// </summary>
+// Builds the TF2 launch line from settings instead of patching a string in place, so the result is the same no
+// matter how many times it is rebuilt.
 public static class LaunchOptions
 {
     public const string PreloadExec = "w/config.cfg";
@@ -23,7 +21,7 @@ public static class LaunchOptions
         "-w", "-width", "-h", "-height", "-freq", "-refresh", "-dxlevel",
     };
 
-    /// <summary>Splits like a shell: whitespace separates, double quotes group.</summary>
+    // Splits like a shell: whitespace separates, double quotes group.
     public static List<string> Tokenize(string? args)
     {
         var tokens = new List<string>();
@@ -69,11 +67,8 @@ public static class LaunchOptions
         && i + 1 < tokens.Count
         && tokens[i + 1].Equals(file, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Removes flags the launcher writes itself, plus +exec autoexec.cfg (TF2
-    /// already runs it from valve.rc, so passing it again runs it twice) and
-    /// the preloader exec, which is added only while a preload is installed.
-    /// </summary>
+    // Removes flags the launcher writes itself, plus +exec autoexec.cfg (TF2 already runs it from valve.rc, so
+    // passing it again runs it twice) and the preloader exec, which is added only while a preload is installed.
     public static List<string> StripManaged(IEnumerable<string> input, List<string>? removed = null)
     {
         var tokens = input.ToList();
@@ -123,10 +118,8 @@ public static class LaunchOptions
         return tokens;
     }
 
-    /// <summary>
-    /// Converts a 1.x launch string into setting values plus the leftover
-    /// arguments that the player typed themselves.
-    /// </summary>
+    // Converts a 1.x launch string into setting values plus the leftover arguments that the player typed
+    // themselves.
     public static (Dictionary<string, JsonNode> Values, string Extra) FromLegacy(string? legacy)
     {
         var values = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
@@ -187,7 +180,7 @@ public static class LaunchOptions
         return (values, Join(extra));
     }
 
-    /// <summary>Managed flags the player typed into their own options, for a UI hint.</summary>
+    // Managed flags the player typed into their own options, for a UI hint.
     public static List<string> ManagedFlagsIn(string? extra)
     {
         var removed = new List<string>();

@@ -77,7 +77,7 @@ public sealed class ArchiveAndEngineTests : IDisposable
     {
         var dark = MakeZip("Dark.zip", ("materials/hud/dark.vmt", "dark"));
         var light = MakeZip("Light.zip", ("materials/hud/light.vmt", "light"));
-        var pack = Path.Combine(_dir, "Hud Colours.zip");
+        var pack = Path.Combine(_dir, "Hud Colors.zip");
         using (var zip = ZipFile.Open(pack, ZipArchiveMode.Create))
         {
             zip.CreateEntryFromFile(dark, "Variants/Dark.zip");

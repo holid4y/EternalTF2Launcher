@@ -12,10 +12,8 @@ namespace Eternal.App.ViewModels;
 
 public enum UpdateStep { Idle, Checking, UpToDate, Available, Downloading, Ready, Failed }
 
-/// <summary>
-/// Finds, downloads and installs launcher updates. A ready update installs when the
-/// launcher closes; Restart now closes it straight away and opens the new version.
-/// </summary>
+// Finds, downloads and installs launcher updates. A ready update installs when the launcher closes. Restart now
+// closes it straight away and opens the new version.
 public sealed partial class UpdateViewModel : ObservableObject, IHoldable
 {
     private static readonly TimeSpan CheckEvery = TimeSpan.FromHours(6);
@@ -139,7 +137,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IHoldable
     partial void OnProblemChanged(string? value) => OnPropertyChanged(nameof(Status));
     partial void OnCheckedAtChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(Checked));
 
-    /// <summary>Updates belong to the launcher, not to a game: a check or download carries on when the game changes.</summary>
+    // Updates belong to the launcher, not to a game: a check or download carries on when the game changes.
     public void Attach(MainViewModel main, LauncherSettingsStore launcher)
     {
         _main = main;
@@ -161,7 +159,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IHoldable
             OnPropertyChanged(nameof(Status));
     }
 
-    /// <summary>Runs the check or download the new settings allow.</summary>
+    // Runs the check or download the new settings allow.
     public void SettingsChanged()
     {
         OnPropertyChanged(nameof(Status));
@@ -288,7 +286,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IHoldable
     [RelayCommand]
     private void OpenPage() => Shell.OpenUrl(Release?.PageUrl ?? UpdateClient.ReleasesPage);
 
-    /// <summary>Called as the launcher closes. If the script can't start, the download is still there for the next start.</summary>
+    // Called as the launcher closes. If the script can't start, the download is still there for the next start.
     public void FinishOnExit()
     {
         _schedule.Stop();

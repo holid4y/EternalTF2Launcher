@@ -5,10 +5,10 @@ namespace Eternal.Core.Platform;
 
 public static class Shell
 {
-    /// <summary>Opens a web page. Links from feeds and mod pages come through here, so nothing but http and https gets past.</summary>
+    // Opens a web page. Links from feeds and mod pages come through here, so nothing but http and https gets past.
     public static bool OpenUrl(string? url, string? logAs = null) => Open(url, logAs, Uri.UriSchemeHttp, Uri.UriSchemeHttps);
 
-    /// <summary>Hands a steam:// link the launcher built itself to the Steam client.</summary>
+    // Hands a steam:// link the launcher built itself to the Steam client.
     public static bool OpenSteam(string url, string? logAs = null) => Open(url, logAs, "steam");
 
     private static bool Open(string? url, string? logAs, params string[] schemes)

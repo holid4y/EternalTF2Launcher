@@ -227,7 +227,7 @@ public sealed partial class ScreenshotEditorViewModel : ObservableObject, IDispo
         Place(new Mark(k, shape, Color.Color));
     }
 
-    /// <summary>Adds the mark, selects it and goes back to the pointer, so it can be dragged straight away.</summary>
+    // Adds the mark, selects it and goes back to the pointer, so it can be dragged straight away.
     private void Place(Mark mark)
     {
         Change(Edit with { Marks = Edit.Marks.Add(mark) });
@@ -341,7 +341,7 @@ public sealed partial class ScreenshotEditorViewModel : ObservableObject, IDispo
 
     public void SelectMark(int index) => SelectedMark = index >= 0 && index < Edit.Marks.Count ? index : -1;
 
-    /// <summary>A drag changes the picture live and counts as one undo step when it ends.</summary>
+    // A drag changes the picture live and counts as one undo step when it ends.
     public void BeginTransform() => _transformBase = Edit;
 
     public void UpdateTransform(int index, Mark mark)

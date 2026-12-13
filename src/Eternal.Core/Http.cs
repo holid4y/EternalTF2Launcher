@@ -12,17 +12,12 @@ public static class Http
 
     public static HttpClient NoRedirects { get; } = Create(DecompressionMethods.All, redirects: false);
 
-    /// <summary>
-    /// For files: no overall time limit, since a large mod on a slow line can take minutes.
-    /// Callers stop a download that stops moving, and check what arrives byte for byte.
-    /// </summary>
+    // For files: no overall time limit, since a large mod on a slow line can take minutes. Callers stop a download
+    // that stops moving, and check what arrives byte for byte.
     public static HttpClient Downloads { get; } = Create(DecompressionMethods.None, redirects: false, timeout: Timeout.InfiniteTimeSpan);
 
-    /// <summary>
-    /// Connects to the first of <paramref name="addresses"/> that answers, starting the next one
-    /// every 1.5 s. On its own .NET spends the whole connect timeout on the first address, so one
-    /// dead server among the many GameBanana's file host lists failed every download.
-    /// </summary>
+    // Happy-eyeballs style connect, next address every 1.5 s. .NET alone waits out the whole timeout on a dead
+    // first address.
     internal static async Task<Socket> ConnectAsync(string host, IReadOnlyList<IPAddress> addresses, int port, CancellationToken cancellation)
     {
         if (addresses.Count == 0)

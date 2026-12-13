@@ -146,6 +146,45 @@ public static class SettingsCatalog
                 Emitter = NullMovement.Emit,
             }),
 
+        Category("crosshair", "Crosshair", "Shape, size and color of the crosshair the game draws.",
+            new ToggleSetting
+            {
+                Id = "CrosshairVisible", Title = "Show crosshair", Cvar = "crosshair", Default = true,
+                Summary = "Turn off when your HUD draws a crosshair of its own.", Keywords = ["hud", "aim"],
+            },
+            new ChoiceSetting
+            {
+                Id = "CrosshairFile", Title = "Crosshair", Cvar = "cl_crosshair_file",
+                Summary = "Weapon default lets each weapon use its own.",
+                Options =
+                [
+                    new("Weapon default", ""), new("Default", "default"),
+                    new("Crosshair 1", "crosshair1"), new("Crosshair 2", "crosshair2"), new("Crosshair 3", "crosshair3"),
+                    new("Crosshair 4", "crosshair4"), new("Crosshair 5", "crosshair5"), new("Crosshair 6", "crosshair6"),
+                    new("Crosshair 7", "crosshair7"),
+                ],
+                Default = "",
+                Emitter = option => [$"cl_crosshair_file \"{option.Value}\""],
+                Keywords = ["aim", "reticle"],
+            },
+            new SliderSetting
+            {
+                Id = "CrosshairScale", Title = "Size", Cvar = "cl_crosshair_scale",
+                Summary = "Size in pixels at 1080p.", Min = 8, Max = 64, Default = 32, Unit = "px", Keywords = ["aim", "reticle"],
+            },
+            new SliderSetting
+            {
+                Id = "CrosshairRed", Title = "Red", Cvar = "cl_crosshair_red", Summary = "Mixed with the other two into the crosshair color.", Min = 0, Max = 255, Default = 200, Keywords = ["color"],
+            },
+            new SliderSetting
+            {
+                Id = "CrosshairGreen", Title = "Green", Cvar = "cl_crosshair_green", Summary = "Mixed with the other two into the crosshair color.", Min = 0, Max = 255, Default = 200, Keywords = ["color"],
+            },
+            new SliderSetting
+            {
+                Id = "CrosshairBlue", Title = "Blue", Cvar = "cl_crosshair_blue", Summary = "Mixed with the other two into the crosshair color.", Min = 0, Max = 255, Default = 200, Keywords = ["color"],
+            }),
+
         Category("feedback", "Combat Feedback", "Damage numbers and the sounds that confirm a hit.",
             new ToggleSetting
             {
@@ -542,7 +581,7 @@ public static class SettingsCatalog
             new ToggleSetting
             {
                 Id = "HighPriority", Title = "High process priority", Cvar = "-high", Tags = Launch | SettingTags.WindowsOnly,
-                Summary = "Asks Windows to favour the game over background apps.",
+                Summary = "Asks Windows to favor the game over background apps.",
             }),
     ];
 }

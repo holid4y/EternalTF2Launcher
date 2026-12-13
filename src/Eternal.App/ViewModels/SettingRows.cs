@@ -4,7 +4,6 @@ using Eternal.Core.Settings;
 
 namespace Eternal.App.ViewModels;
 
-/// <summary>One row in Config: plain title and explanation, impact tags, a control and a reset.</summary>
 public abstract partial class SettingRowViewModel : ObservableObject
 {
     protected SettingRowViewModel(SettingDefinition definition, GameSettings settings)
@@ -61,7 +60,7 @@ public sealed class ToggleRowViewModel(ToggleSetting definition, GameSettings se
 {
     private ToggleSetting Toggle => (ToggleSetting)Definition;
 
-    /// <summary>What the switch shows: always "feature on", even for inverted legacy ids.</summary>
+    // What the switch shows: always "feature on", even for inverted legacy ids.
     public bool Value
     {
         get => Settings.Get(Toggle) ^ Toggle.Inverted;
@@ -112,7 +111,7 @@ public sealed class ChoiceRowViewModel(ChoiceSetting definition, GameSettings se
     private ChoiceSetting Choice => (ChoiceSetting)Definition;
     private ChoiceOption? _ownDefault;
 
-    /// <summary>The player's own sound plays from the game's default slot, so that slot is shown under its name.</summary>
+    // The player's own sound plays from the game's default slot, so that slot is shown under its name.
     public void ShowOwnDefault(string? label)
     {
         _ownDefault = label is null ? null : new ChoiceOption(label, "0", "Your own sound from Hit & Kill Sounds plays in this slot.");
@@ -165,6 +164,9 @@ public sealed partial class SettingCategoryViewModel(string id, string title, st
     [ObservableProperty] private int _advancedHidden;
 
     public string AdvancedHiddenText => AdvancedHidden > 0 ? $"+{AdvancedHidden} advanced" : "";
+    public bool NothingShown => VisibleRows.Count == 0;
+
+    partial void OnVisibleRowsChanged(IReadOnlyList<SettingRowViewModel> value) => OnPropertyChanged(nameof(NothingShown));
 
     partial void OnAdvancedHiddenChanged(int value) => OnPropertyChanged(nameof(AdvancedHiddenText));
 

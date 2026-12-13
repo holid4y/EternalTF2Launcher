@@ -42,7 +42,8 @@ public sealed partial class FoundRowViewModel : ObservableObject
 
 public sealed record GameFolderChoices(IReadOnlyList<FoundRowViewModel> Rows, bool ManageAutoexec, bool ReadAutoexec);
 
-/// <summary>Shows what is already in the game's custom and cfg folders and asks what to do with it before the launcher writes anything.</summary>
+// Shows what is already in the game's custom and cfg folders and asks what to do with it before the launcher
+// writes anything.
 public sealed partial class GameFolderReviewViewModel : ObservableObject
 {
     private readonly TaskCompletionSource<GameFolderChoices> _result = new();

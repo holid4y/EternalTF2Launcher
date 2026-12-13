@@ -1,6 +1,6 @@
 namespace Eternal.Core.GameBanana;
 
-/// <summary>GameBanana keeps mods and sounds as separate submission types, each with its own ids and categories.</summary>
+// GameBanana keeps mods and sounds as separate submission types, each with its own ids and categories.
 public enum Section { Mods, Sounds }
 
 public enum BrowseSort { MostDownloaded, MostLiked, MostViewed, RecentlyUpdated, Newest, Name }
@@ -28,7 +28,7 @@ public sealed record Submission(
 {
     public string Url => $"https://gamebanana.com/{(Section == Section.Sounds ? "sounds" : "mods")}/{Id}";
 
-    /// <summary>What <see cref="Mods.ModEntry.Source"/> records for mods installed from this submission.</summary>
+    // What Source records for mods installed from this submission.
     public string SourcePrefix => Section == Section.Sounds ? $"gamebanana-sound:{Id}:" : $"gamebanana:{Id}:";
 }
 
@@ -52,6 +52,22 @@ public sealed record SubmissionDetails(
 }
 
 public enum FileScan { Clean, Pending, Flagged }
+
+public static class SubmissionFiles
+{
+    // The file the launcher installs when nobody picked one: the newest it may download.
+    public static SubmissionFile? Newest(this IEnumerable<SubmissionFile> files) => files.Where(f => f.CanInstall).MaxBy(f => f.Added);
+}
+
+public sealed record Collection(long Id, string Name, string Author, string? Thumbnail, int ItemCount, int Likes, DateTimeOffset Updated)
+{
+    public string Url => $"https://gamebanana.com/collections/{Id}";
+}
+
+public sealed record CollectionPage(IReadOnlyList<Collection> Items, int Total, int Page, int PageCount);
+
+// A collection's description and the mods and sounds in it. Other kinds of submission are left out.
+public sealed record CollectionContents(string Text, IReadOnlyList<Submission> Items, int Total);
 
 public sealed record SubmissionFile(long Id, string Name, long Size, string? Description, DateTimeOffset Added, int Downloads, string? Md5, FileScan Scan)
 {

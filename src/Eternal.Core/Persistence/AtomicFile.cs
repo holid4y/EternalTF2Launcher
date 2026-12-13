@@ -2,11 +2,8 @@ using System.Text;
 
 namespace Eternal.Core.Persistence;
 
-/// <summary>
-/// Writes to a temporary sibling, flushes it and renames it over the target,
-/// so a crash leaves either the old file or the new one. Sharing violations
-/// (antivirus, indexers, the game) are retried briefly.
-/// </summary>
+// Writes to a temporary sibling, flushes it and renames it over the target, so a crash leaves either the old file
+// or the new one. Sharing violations (antivirus, indexers, the game) are retried briefly.
 public static class AtomicFile
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -43,7 +40,7 @@ public static class AtomicFile
         }
     }
 
-    /// <summary>Reads a file, retrying transient locks. Missing files return null.</summary>
+    // Reads a file, retrying transient locks. Missing files return null.
     public static string? ReadAllTextOrNull(string path)
     {
         try
@@ -54,7 +51,7 @@ public static class AtomicFile
         catch (DirectoryNotFoundException) { return null; }
     }
 
-    /// <summary>Reads a file, retrying transient locks. Missing files return null.</summary>
+    // Reads a file, retrying transient locks. Missing files return null.
     public static byte[]? ReadAllBytesOrNull(string path)
     {
         try
@@ -85,8 +82,8 @@ public static class AtomicFile
     private static bool IsTransient(Exception ex) => ex switch
     {
         FileNotFoundException or DirectoryNotFoundException or PathTooLongException => false,
-        // Windows reports sharing violations (32), lock violations (33) and
-        // scanner-held handles as access denied; none of these exist on Linux.
+        // Windows reports sharing violations (32), lock violations (33) and scanner-held handles as access denied.
+        // None of these exist on Linux.
         UnauthorizedAccessException => OperatingSystem.IsWindows(),
         IOException io => OperatingSystem.IsWindows() && (io.HResult & 0xFFFF) is 32 or 33,
         _ => false,

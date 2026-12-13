@@ -1,16 +1,11 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
-using System.Net.Sockets;
-using System.Text.RegularExpressions;
-using System.Threading.Channels;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Eternal.App.Services;
-using Eternal.Core;
 using Eternal.Core.Games;
-using Eternal.Core.Logging;
 using Eternal.Core.Servers;
 
 namespace Eternal.App.ViewModels;
@@ -40,6 +35,7 @@ public sealed partial class ServersViewModel : PageViewModel
     {
         _services = services;
         _main = main;
+        Quickplay = new QuickplayViewModel(this, main);
         Regions = [new("auto", "Near me"), .. Eternal.Core.Servers.Regions.Choices.Select(r => new RegionChoice(r.ToString(), Eternal.Core.Servers.Regions.Name(r))), new("all", "Everywhere")];
         Modes = ["All game modes", .. GameModes.All, "Other"];
         PingLimits = ["Any ping", "Under 50", "Under 100", "Under 150", "Under 250"];
@@ -74,6 +70,7 @@ public sealed partial class ServersViewModel : PageViewModel
     public IReadOnlyList<string> Modes { get; }
     public string[] PingLimits { get; }
     public BulkCollection<ServerRow> Visible { get; } = [];
+    public QuickplayViewModel Quickplay { get; }
     public BulkCollection<PlayerRow> SelectedPlayers { get; } = [];
     public BulkCollection<RuleRow> SelectedRules { get; } = [];
 
@@ -262,204 +259,6 @@ public sealed partial class ServersViewModel : PageViewModel
     [RelayCommand]
     private void Refresh() => Load(force: true);
 
-    private void Load(bool force)
-    {
-        if (Tab == ServerTab.Internet && !force && DateTime.UtcNow - _lastInternet < MinRefreshGap && _rows.Values.Any(r => r.Listed))
-        {
-            Refilter();
-            return;
-        }
-        _refresh?.Cancel();
-        var cts = _refresh = new CancellationTokenSource();
-        Error = null;
-        Loading = true;
-
-        List<ServerRow> targets;
-        if (Tab == ServerTab.Internet)
-        {
-            _lastInternet = DateTime.UtcNow;
-            foreach (var row in _rows.Values)
-                row.Listed = false;
-            targets = [];
-            _ = RunAsync(cts.Token, ListAsync);
-        }
-        else
-        {
-            var entries = Tab == ServerTab.Favorites ? _services.Servers.Favorites() : _services.Servers.Recent();
-            targets = entries.Select(e =>
-            {
-                var row = RowFor(e.Address, e.Address.Port);
-                if (!row.Answered && e.Name.Length > 0)
-                    row.Name = e.Name;
-                row.LastPlayed = e.At;
-                return row;
-            }).ToList();
-            _ = RunAsync(cts.Token, (writer, token) => ProduceAsync(targets, writer, token));
-        }
-        MarkFavorites();
-        Refilter();
-    }
-
-    private static async Task ProduceAsync(IEnumerable<ServerRow> rows, ChannelWriter<ServerRow> writer, CancellationToken cancellation)
-    {
-        foreach (var row in rows)
-            await writer.WriteAsync(row, cancellation).ConfigureAwait(false);
-    }
-
-    private async Task RunAsync(CancellationToken cancellation, Func<ChannelWriter<ServerRow>, CancellationToken, Task> produce)
-    {
-        var channel = Channel.CreateUnbounded<ServerRow>(new UnboundedChannelOptions { SingleReader = false, SingleWriter = false });
-        var seen = new ConcurrentDictionary<ServerAddress, byte>();
-        var producer = Task.Run(async () =>
-        {
-            try
-            {
-                await produce(channel.Writer, cancellation).ConfigureAwait(false);
-            }
-            finally
-            {
-                channel.Writer.TryComplete();
-            }
-        }, cancellation);
-
-        try
-        {
-            await System.Threading.Tasks.Parallel.ForEachAsync(channel.Reader.ReadAllAsync(cancellation),
-                new ParallelOptions { MaxDegreeOfParallelism = Parallel, CancellationToken = cancellation },
-                async (row, token) =>
-                {
-                    if (seen.TryAdd(row.Address, 0))
-                        await ProbeAsync(row, token).ConfigureAwait(false);
-                }).ConfigureAwait(false);
-            await producer.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-        {
-            return;
-        }
-        _updates.Enqueue(() =>
-        {
-            if (cancellation.IsCancellationRequested)
-                return;
-            Loading = false;
-            DetectRegion();
-            _dirty = true;
-        });
-    }
-
-    private async Task ListAsync(ChannelWriter<ServerRow> writer, CancellationToken cancellation)
-    {
-        var country = UserCountry();
-        var errors = new ConcurrentBag<string>();
-        var game = _services.GameInfo;
-        var sources = new List<Task>
-        {
-            ReadAsync(new GameMonitoringSource(Http.NoRedirects, game.AppId).ListAsync(country, 8, cancellation), writer, errors, cancellation),
-        };
-        if (game == GameCatalog.Tf2)
-            sources.Add(ReadAsync(new MasterServerSource().ListAsync(250, cancellation), writer, errors, cancellation));
-        if (game == GameCatalog.Tf2 && _services.Launcher.Settings.TeamworkKey is { } key)
-            sources.Add(ReadAsync(new TeamworkSource(Http.NoRedirects, key).ListAsync(cancellation), writer, errors, cancellation));
-        foreach (var favorite in _services.Servers.Favorites())
-            await writer.WriteAsync(OnUi(() => RowFor(favorite.Address, favorite.Address.Port)), cancellation).ConfigureAwait(false);
-        await Task.WhenAll(sources).ConfigureAwait(false);
-        Log.Info($"Server list: {_rows.Count} known servers, {errors.Count} source(s) failed");
-        if (!errors.IsEmpty)
-            _updates.Enqueue(() => Error = string.Join(" ", errors.Distinct()));
-    }
-
-    private static string? UserCountry()
-    {
-        try
-        {
-            return CultureInfo.CurrentCulture.IsNeutralCulture || CultureInfo.CurrentCulture.Name.Length == 0
-                ? null
-                : new RegionInfo(CultureInfo.CurrentCulture.Name).TwoLetterISORegionName;
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
-    }
-
-    private async Task ReadAsync(IAsyncEnumerable<IReadOnlyList<ListedServer>> pages, ChannelWriter<ServerRow> writer, ConcurrentBag<string> errors, CancellationToken cancellation)
-    {
-        try
-        {
-            await foreach (var page in pages.WithCancellation(cancellation).ConfigureAwait(false))
-            {
-                var rows = OnUi(() =>
-                {
-                    _dirty = true;
-                    return page.Select(listed =>
-                    {
-                        var row = RowFor(listed.Address, listed.QueryPort);
-                        row.Apply(listed);
-                        return row;
-                    }).ToList();
-                });
-                foreach (var row in rows)
-                    await writer.WriteAsync(row, cancellation).ConfigureAwait(false);
-            }
-        }
-        catch (ServerListException ex)
-        {
-            Log.Info($"Server list: {ex.Message}");
-            errors.Add(ex.Message);
-        }
-    }
-
-    private static T OnUi<T>(Func<T> work) => Dispatcher.UIThread.Invoke(work);
-
-    private async Task ProbeAsync(ServerRow row, CancellationToken cancellation)
-    {
-        var endpoint = new IPEndPoint(row.Address.Ip, row.QueryPort);
-        var answer = await SourceQuery.InfoAsync(endpoint, QueryTimeout, cancellation).ConfigureAwait(false)
-                     ?? await SourceQuery.InfoAsync(endpoint, QueryTimeout, cancellation).ConfigureAwait(false);
-        if (answer is not { } a)
-        {
-            _updates.Enqueue(row.NoAnswer);
-            return;
-        }
-        var fake = false;
-        if (a.Info.Players >= 4)
-        {
-            var players = await SourceQuery.PlayersAsync(endpoint, QueryTimeout, cancellation).ConfigureAwait(false);
-            fake = ServerChecks.LooksFake(a.Info.Players, players);
-        }
-        _updates.Enqueue(() =>
-        {
-            row.Apply(a.Info, a.Ping);
-            row.Fake = fake;
-            row.RelayFloor = Eternal.Core.Servers.Regions.IsRelayed(DetectedRegion, row.Region, a.Ping)
-                ? Eternal.Core.Servers.Regions.MinimumPing(DetectedRegion, row.Region)
-                : 0;
-            _services.Servers.Rename(row.Address, row.Name);
-        });
-    }
-
-    private ServerRow RowFor(ServerAddress address, int queryPort)
-    {
-        if (!_rows.TryGetValue(address, out var row))
-            _rows[address] = row = new ServerRow(address, queryPort);
-        return row;
-    }
-
-    private void Flush()
-    {
-        var any = false;
-        while (_updates.TryDequeue(out var update))
-        {
-            update();
-            any = true;
-        }
-        if (any || _dirty)
-        {
-            _dirty = false;
-            Refilter();
-        }
-    }
-
     private void Refilter()
     {
         var favorites = Tab == ServerTab.Favorites ? _services.Servers.Favorites().Select(f => f.Address).ToHashSet() : null;
@@ -599,96 +398,6 @@ public sealed partial class ServersViewModel : PageViewModel
         var rules = await SourceQuery.RulesAsync(new IPEndPoint(row.Address.Ip, row.QueryPort), QueryTimeout, _details?.Token ?? default);
         if (Selected == row && rules is not null)
             SelectedRules.ReplaceAll(rules.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase).Select(r => new RuleRow(r.Key, r.Value)).ToList());
-    }
-
-    [RelayCommand]
-    private async Task JoinAsync(ServerRow? row)
-    {
-        if ((row ?? Selected) is not { } target)
-            return;
-        string? password = null;
-        if (target.Password && (password = await AskPasswordAsync(target)) is null)
-            return;
-        Log.Info($"Joining server {target.Address} on {target.Map}");
-        if (await _main.JoinServerAsync(target.Address, target.Name, password))
-            _main.Notify($"Joining {target.Name}.");
-    }
-
-    private async Task<string?> AskPasswordAsync(ServerRow row)
-    {
-        var password = await _main.PromptAsync("Server password", $"{row.Name} needs a password.", confirm: "Join", secret: true);
-        return string.IsNullOrEmpty(password) ? null : password;
-    }
-
-    [RelayCommand]
-    private void ToggleFavorite(ServerRow? row)
-    {
-        if ((row ?? Selected) is not { } target)
-            return;
-        if (target.Favorite)
-            _services.Servers.RemoveFavorite(target.Address);
-        else
-            _services.Servers.AddFavorite(target.Address, target.Name);
-        if (Tab == ServerTab.Favorites)
-            Refilter();
-    }
-
-    [RelayCommand]
-    private async Task CopyAddressAsync()
-    {
-        if (Selected is { } row)
-        {
-            await Pickers.CopyAsync(row.AddressText);
-            _main.Notify($"Copied {row.AddressText}.");
-        }
-    }
-
-    [RelayCommand]
-    private async Task AddServerAsync()
-    {
-        var text = await _main.PromptAsync("Add a server", "Its address, like 203.0.113.7:27015, or a host name like tf2.example.com:27015.", confirm: "Add");
-        if (string.IsNullOrWhiteSpace(text))
-            return;
-        var address = await ResolveAsync(text);
-        if (address is not { } target)
-        {
-            await _main.AlertAsync("Couldn't add that server", $"That isn't a server address the launcher can use. {_services.GameInfo.ShortName} servers have an IPv4 address and a port, like 203.0.113.7:27015.");
-            return;
-        }
-        var row = RowFor(target, target.Port);
-        var answer = await SourceQuery.InfoAsync(target.EndPoint, TimeSpan.FromSeconds(4));
-        if (answer is { } a)
-            row.Apply(a.Info, a.Ping);
-        else if (!await _main.ConfirmAsync("No answer", $"{target} didn't answer. It may be offline or not a {_services.GameInfo.ShortName} server. Add it anyway?", "Add anyway"))
-            return;
-        _services.Servers.AddFavorite(target, row.Name);
-        Tab = ServerTab.Favorites;
-        Selected = row;
-    }
-
-    [GeneratedRegex(@"^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")]
-    private static partial Regex HostName();
-
-    internal static async Task<ServerAddress?> ResolveAsync(string text)
-    {
-        text = text.Trim();
-        if (ServerAddress.TryParse(text, out var direct))
-            return direct;
-        var colon = text.LastIndexOf(':');
-        var host = colon < 0 ? text : text[..colon];
-        var port = ServerAddress.DefaultPort;
-        if ((colon >= 0 && !ServerAddress.TryPort(text[(colon + 1)..], out port)) || !HostName().IsMatch(host))
-            return null;
-        try
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            var addresses = await Dns.GetHostAddressesAsync(host, AddressFamily.InterNetwork, timeout.Token);
-            return addresses.Select(ip => ServerAddress.From(ip.ToString(), port)).FirstOrDefault(a => a is not null);
-        }
-        catch (Exception ex) when (ex is SocketException or OperationCanceledException or ArgumentException)
-        {
-            return null;
-        }
     }
 
     [RelayCommand]

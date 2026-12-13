@@ -26,12 +26,32 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="Padding" Value="10,6" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="ToggleButton.filter:checked /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.mode">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Padding" Value="11,5" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="ToggleButton.mode:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource GroundBrush}" />
     </Style>
     <Style Selector="Button.star">
       <Setter Property="Background" Value="Transparent" />
@@ -55,7 +75,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
 
     <Grid ColumnDefinitions="*,Auto">
       <StackPanel Spacing="6">
@@ -82,9 +102,37 @@
       </StackPanel>
     </Grid>
 
-    <StackPanel Grid.Row="1" Spacing="8">
+    <Border Grid.Row="1" Classes="card" Padding="16,12" IsVisible="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ShowingInternet}" DataContext="{Binding Quickplay}"
+            x:DataType="vm:QuickplayViewModel">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="8">
+        <ItemsControl ItemsSource="{Binding Modes}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuickplayMode">
+              <ToggleButton Classes="mode" Content="{Binding Name}" IsChecked="{Binding On}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <CheckBox Content="No bots" IsChecked="{Binding NoBots}" />
+          <Button Classes="ghost" Content="Roll another" Command="{Binding RollCommand}" IsEnabled="{Binding CanRoll}"
+                  ToolTip.Tip="Join the next best server" />
+          <Button Classes="primary" Padding="22,9" Command="{Binding PlayCommand}" ToolTip.Tip="Join the best server for these modes">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconPlay}" Width="13" Height="13" />
+              <TextBlock Text="Quickplay" FontWeight="Bold" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <TextBlock Grid.Row="1" Classes="meta" Text="{Binding Status}" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <StackPanel Grid.Row="2" Spacing="8">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-        <TextBox Watermark="Search by name, map, tag or address" Text="{Binding Search}" MaxLength="80" AutomationProperties.Name="Search servers">
+        <TextBox PlaceholderText="Search by name, map, tag or address" Text="{Binding Search}" MaxLength="80" AutomationProperties.Name="Search servers">
           <TextBox.InnerLeftContent>
             <PathIcon Data="{StaticResource IconSearch}" Margin="10,0,0,0" Width="14" Height="14" Foreground="{DynamicResource FaintBrush}" />
           </TextBox.InnerLeftContent>
@@ -102,13 +150,13 @@
           <ToggleButton Classes="filter" IsChecked="{Binding NotFull}" Content="Not full" />
           <ToggleButton Classes="filter" IsChecked="{Binding NoPassword}" Content="No password" />
           <ToggleButton Classes="filter" IsChecked="{Binding HideFake}" Content="Hide fake players"
-                        ToolTip.Tip="Hides servers that claim more players than their own player list shows" />
+                        ToolTip.Tip="Hide servers with fake player counts" />
         </StackPanel>
         <TextBlock Grid.Column="1" Classes="meta" Text="{Binding RegionLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
       </Grid>
     </StackPanel>
 
-    <StackPanel Grid.Row="2" Spacing="8">
+    <StackPanel Grid.Row="3" Spacing="8">
       <Border Classes="notice" IsVisible="{Binding SteamFiles.HasWaiting}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Margin="12,0,0,0" Content="Restart Steam now" Command="{Binding SteamFiles.RestartSteamCommand}"
@@ -133,7 +181,7 @@
       <ProgressBar Classes="thin" IsIndeterminate="{Binding Loading}" IsVisible="{Binding Loading}" />
     </StackPanel>
 
-    <Grid Grid.Row="3" ColumnDefinitions="*,340" ColumnSpacing="20">
+    <Grid Grid.Row="4" ColumnDefinitions="*,340" ColumnSpacing="20">
       <DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="22,22,*,150,76,50,30" ColumnSpacing="8" Margin="12,0,14,6">
           <PathIcon Data="{StaticResource IconLock}" Width="11" Height="11" Foreground="{DynamicResource FaintBrush}" ToolTip.Tip="Password" />
@@ -164,7 +212,7 @@
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
                   <DockPanel>
                     <Border DockPanel.Dock="Left" Classes="pill warning" Margin="0,0,8,0" IsVisible="{Binding Fake}"
-                            ToolTip.Tip="Claims more players than its player list shows">
+                            ToolTip.Tip="Fake player count">
                       <TextBlock Text="Fake players" />
                     </Border>
                     <TextBlock Classes="title" FontSize="14" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
@@ -260,7 +308,7 @@
                           Content="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).FavoriteLabel}"
                           Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}" />
                   <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Join when free"
-                          ToolTip.Tip="Keeps checking for 10 minutes and joins as soon as a slot opens"
+                          ToolTip.Tip="Join when a slot opens (10 min)"
                           IsEnabled="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).CanWatch}"
                           Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).WatchCommand}" />
                 </Grid>

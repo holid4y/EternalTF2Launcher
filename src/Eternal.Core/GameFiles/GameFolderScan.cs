@@ -6,13 +6,12 @@ namespace Eternal.Core.GameFiles;
 
 public enum FoundKind { Mod, Hud, Sounds, Config, Mastercomfig, OldPreloader, Other }
 
-/// <summary>Something the player already has in the game folder. <see cref="Files"/> holds everything that belongs to it.</summary>
+// Something the player already has in the game folder. Files holds everything that belongs to it.
 public sealed record FoundItem(string Name, FoundKind Kind, long Size, string Area, IReadOnlyList<string> Files, bool IsFolder, string ImportPath)
 {
     public bool CanImport => Kind is FoundKind.Mod or FoundKind.Hud or FoundKind.Sounds;
 }
 
-/// <summary>Reads what is in tf/custom and tf/cfg before the launcher writes anything there.</summary>
 public static partial class GameFolderScan
 {
     private static readonly HashSet<string> IgnoredCustom = new(StringComparer.OrdinalIgnoreCase) { "workshop", "readme.txt", ".DS_Store", "desktop.ini" };
@@ -30,7 +29,7 @@ public static partial class GameFolderScan
     [GeneratedRegex(@"^(?<base>.+)_(?<part>dir|\d{3})$", RegexOptions.IgnoreCase)]
     private static partial Regex SplitVpk();
 
-    /// <summary>Training, matchmaking server presets (TF2 adds some with updates) and the chapter stubs.</summary>
+    // Training, matchmaking server presets (TF2 adds some with updates) and the chapter stubs.
     [GeneratedRegex(@"^(tr_|server_|chapter\d+\.cfg$)", RegexOptions.IgnoreCase)]
     private static partial Regex ShippedConfig();
 
@@ -119,7 +118,7 @@ public static partial class GameFolderScan
         }
     }
 
-    /// <summary>A file the launcher can't read counts as written by the player, so it still gets asked about.</summary>
+    // A file the launcher can't read counts as written by the player, so it still gets asked about.
     private static bool HasSettings(string file)
     {
         try
@@ -167,7 +166,8 @@ public static partial class GameFolderScan
         }
     }
 
-    /// <summary>Moves an item out of the game into <paramref name="asideRoot"/>. Only paths inside the game folder are touched, and an earlier copy is never overwritten.</summary>
+    // Moves an item out of the game into asideRoot. Only paths inside the game folder are touched, and an earlier
+    // copy is never overwritten.
     public static void SetAside(FoundItem item, string tfPath, string asideRoot)
     {
         foreach (var source in item.Files)

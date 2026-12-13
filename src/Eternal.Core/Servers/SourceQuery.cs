@@ -305,7 +305,8 @@ public static class SourceQuery
         }
     }
 
-    /// <summary>Block characters server names pad themselves with, private-use glyphs no font has, and bytes that weren't valid text.</summary>
+    // Block characters server names pad themselves with, private-use glyphs no font has, and bytes that weren't
+    // valid text.
     private static bool IsDecoration(char c) => c is >= '\u2580' and <= '\u259f' or >= '\ue000' and <= '\uf8ff' or '\ufffd';
 
     internal static string Clean(string text)

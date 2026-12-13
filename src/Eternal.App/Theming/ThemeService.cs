@@ -9,14 +9,13 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Eternal.Core;
 using Eternal.Core.Logging;
+using Eternal.Core.Profiles;
 using SkiaSharp;
 
 namespace Eternal.App.Theming;
 
-/// <summary>
-/// Applies the chosen palette, accent, density, scale and background. Every
-/// colour in the UI resolves through these resources, so switching is live.
-/// </summary>
+// Applies the chosen palette, accent, fonts, corners, density, scale and background. Every color in the UI
+// resolves through these resources, so switching is live.
 public sealed partial class ThemeService : ObservableObject
 {
     private readonly Application _app;
@@ -44,7 +43,7 @@ public sealed partial class ThemeService : ObservableObject
 
     public void Apply(LauncherSettings settings)
     {
-        var theme = Theme.Find(settings.Game.ThemeId);
+        var theme = Customized(Theme.Find(settings.Game.ThemeId), settings.Game);
         var accent = settings.Game.AccentOverride is { } hex && Color.TryParse(hex, out var custom) ? custom : theme.Accent;
         Current = theme;
         Accent = accent;
@@ -56,8 +55,9 @@ public sealed partial class ThemeService : ObservableObject
         void Brush(string key, Color color) => r[key] = new SolidColorBrush(color);
 
         Brush("GroundBrush", theme.Ground);
-        Brush("SurfaceBrush", theme.Surface);
-        Brush("RaisedBrush", theme.Raised);
+        var opacity = (byte)Math.Round(Math.Clamp(settings.SurfaceOpacity, ThemeLook.MinOpacity, 1) * 255);
+        Brush("SurfaceBrush", WithAlpha(theme.Surface, opacity));
+        Brush("RaisedBrush", WithAlpha(theme.Raised, opacity));
         Brush("LineBrush", theme.Line);
         Brush("InkBrush", theme.Ink);
         Brush("MutedBrush", theme.Muted);
@@ -71,8 +71,11 @@ public sealed partial class ThemeService : ObservableObject
         Brush("WarningSoftBrush", WithAlpha(Theme.Warning, 0x26));
         Brush("DangerSoftBrush", WithAlpha(Theme.Danger, 0x26));
         Brush("ScrimBrush", WithAlpha(theme.Ground, (byte)(BackgroundDim * 255)));
-        r["ControlCornerRadius"] = new CornerRadius(3);
-        r["OverlayCornerRadius"] = new CornerRadius(4);
+        var corner = Math.Clamp(settings.CornerRadius, ThemeLook.MinCorner, ThemeLook.MaxCorner);
+        r["ControlCornerRadius"] = new CornerRadius(corner);
+        r["OverlayCornerRadius"] = new CornerRadius(corner + 1);
+        r["UiFont"] = Font(settings.UiFont, DefaultUiFont);
+        r["DisplayFont"] = Font(settings.DisplayFont, DefaultDisplayFont);
 
         var compact = settings.Density == UiDensity.Compact;
         r["RowPadding"] = compact ? new Thickness(14, 8) : new Thickness(18, 13);
@@ -100,6 +103,32 @@ public sealed partial class ThemeService : ObservableObject
         };
         _ = UpdateBackgroundAsync(source, settings.BackgroundBlur);
         StartRotation(settings);
+    }
+
+    private const string DefaultUiFont = "avares://EternalLauncher/Assets/Fonts#Barlow";
+    private const string DefaultDisplayFont = "avares://EternalLauncher/Assets/Fonts#Barlow Condensed";
+
+    public static IReadOnlyList<string> SystemFonts() =>
+        FontManager.Current.SystemFonts.Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    private static FontFamily Font(string? name, string fallback) =>
+        new(string.IsNullOrWhiteSpace(name) ? fallback : $"{name}, {fallback}");
+
+    // The theme with the player's own ground, surface and ink. The in-between shades follow from those.
+    public static Theme Customized(Theme theme, GamePreferences game)
+    {
+        Color? Parse(string? hex) => ThemeLook.IsColor(hex) ? Color.Parse(hex!) : null;
+        var (ground, surface, ink) = (Parse(game.GroundOverride), Parse(game.SurfaceOverride), Parse(game.InkOverride));
+        if (ground is null && surface is null && ink is null)
+            return theme;
+        var g = ground ?? theme.Ground;
+        var s = surface ?? theme.Surface;
+        var i = ink ?? theme.Ink;
+        return theme with
+        {
+            Ground = g, Surface = s, Ink = i,
+            Raised = Mix(s, i, 0.06), Line = Mix(s, i, 0.14), Muted = Mix(i, g, 0.3), Faint = Mix(i, g, 0.45),
+        };
     }
 
     private static readonly TimeSpan BackgroundSettle = TimeSpan.FromMilliseconds(120);
@@ -130,7 +159,7 @@ public sealed partial class ThemeService : ObservableObject
         _rotate.Start();
     }
 
-    /// <summary>The top hat in the accent colour, so a custom accent reaches the window and tray icons too.</summary>
+    // The top hat in the accent color, so a custom accent reaches the window and tray icons too.
     private static Bitmap? Hat(Color color)
     {
         try
@@ -155,7 +184,7 @@ public sealed partial class ThemeService : ObservableObject
         }
     }
 
-    /// <summary>TF2 screenshots found in Steam's userdata, listed once per session.</summary>
+    // TF2 screenshots found in Steam's userdata, listed once per session.
     public IReadOnlyList<string> Screenshots => _screenshots ??= Eternal.Core.Steam.SteamLocator.Screenshots();
 
     private string? CurrentScreenshot()
@@ -165,7 +194,6 @@ public sealed partial class ThemeService : ObservableObject
         return _screenshot;
     }
 
-    /// <summary>Shows a different screenshot (picked among the 40 most recent).</summary>
     public void NextScreenshot(LauncherSettings settings)
     {
         var pool = Screenshots.Take(40).Where(s => s != _screenshot).ToList();
@@ -186,11 +214,8 @@ public sealed partial class ThemeService : ObservableObject
             brush.Color = color(theme);
     }
 
-    /// <summary>
-    /// Fluent copies most palette colours into its brushes once, the first time each is
-    /// read, so a later palette never reaches them. Reading them all while the palette
-    /// holds marker colours shows which theme colour each brush stands for.
-    /// </summary>
+    // Fluent copies palette colors into its brushes the first time each is read. Marker colors show which brush
+    // maps to which theme color.
     private List<(SolidColorBrush Brush, Func<Theme, Color> Color)> FindFluentBrushes(FluentTheme fluent)
     {
         FillPalette(fluent, ThemeVariant.Dark, Markers);
@@ -247,7 +272,7 @@ public sealed partial class ThemeService : ObservableObject
             fluent.Palettes[variant] = palette = new ColorPaletteResources();
 
         // Fluent paints toggles, sliders and selection with its accent. That
-        // stays the ink colour: the theme accent is kept for Play and data.
+        // stays the ink color: the theme accent is kept for Play and data.
         palette.Accent = theme.Ink;
         palette.RegionColor = theme.Ground;
         palette.AltHigh = theme.Ground;
@@ -272,14 +297,14 @@ public sealed partial class ThemeService : ObservableObject
         palette.ChromeLow = theme.Surface;
         palette.ChromeMedium = theme.Raised;
         palette.ChromeMediumLow = theme.Surface;
-        // Toggle knobs sit on the ink-coloured track when on; they need the ground colour to show.
+        // Toggle knobs sit on the ink-colored track when on. They need the ground color to show.
         palette.ChromeWhite = theme.Ground;
         palette.ListLow = theme.Raised;
         palette.ListMedium = theme.Line;
         palette.ErrorText = Theme.Danger;
     }
 
-    /// <summary>Blurs the picture once, off the UI thread, so the window never pays for it per frame.</summary>
+    // Blurs the picture once, off the UI thread, so the window never pays for it per frame.
     private async Task UpdateBackgroundAsync(string? path, double blur)
     {
         if (path == _backgroundSource && Math.Abs(blur - _backgroundBlur) < 0.1)
@@ -294,7 +319,7 @@ public sealed partial class ThemeService : ObservableObject
         }
         try
         {
-            // The blur slider asks for a new picture on every tick; only the last one is worth making.
+            // The blur slider asks for a new picture on every tick. Only the last one is worth making.
             await Task.Delay(BackgroundSettle).ConfigureAwait(true);
             if (version != _backgroundVersion)
                 return;
@@ -329,9 +354,9 @@ public sealed partial class ThemeService : ObservableObject
         using var paint = new SKPaint
         {
             ImageFilter = blur > 0 ? SKImageFilter.CreateBlur(blur, blur, SKShaderTileMode.Clamp) : null,
-            FilterQuality = SKFilterQuality.Medium,
         };
-        surface.Canvas.DrawBitmap(original, new SKRect(0, 0, info.Width, info.Height), paint);
+        using var whole = SKImage.FromBitmap(original);
+        surface.Canvas.DrawImage(whole, new SKRect(0, 0, info.Width, info.Height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Jpeg, 88);
         using var stream = new MemoryStream(data.ToArray());

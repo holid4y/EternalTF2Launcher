@@ -17,7 +17,6 @@ public sealed partial class PartChoice(ImportPart part, string alternatives, boo
     [ObservableProperty] private bool _picked = picked;
 }
 
-/// <summary>Asks which parts of a download to install when it holds more than one mod.</summary>
 public sealed partial class ImportChoiceViewModel : ObservableObject
 {
     private readonly TaskCompletionSource<IReadOnlyList<string>?> _result = new();
@@ -33,7 +32,7 @@ public sealed partial class ImportChoiceViewModel : ObservableObject
             part.PropertyChanged += (_, _) => OnPropertyChanged(nameof(CanInstall));
         Title = $"What to install from {Path.GetFileName(plan.Source)}";
         Message = Parts.Any(p => p.HasAlternatives)
-            ? $"It holds {Parts.Count} mods. Some change the same files, so only one of those can show in game; the biggest of each is picked."
+            ? $"It holds {Parts.Count} mods. Some change the same files, so only one of those can show in game. The biggest of each is picked."
             : $"It holds {Parts.Count} mods. Untick any you don't want.";
     }
 

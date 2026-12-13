@@ -27,7 +27,7 @@ public sealed class ImportPlanTests
     [Fact]
     public void Alternatives_are_grouped_through_each_other()
     {
-        // The HUD overlaps both customisations, which don't overlap each other.
+        // The HUD overlaps both customizations, which don't overlap each other.
         var parts = new[] { Part("4:3 fix", 3, "eve-hud"), Part("eve-hud", 900, "4:3 fix", "24p scoreboard"), Part("24p scoreboard", 2, "eve-hud") };
 
         Assert.Equal(["eve-hud"], ImportPlan.DefaultChoice(parts));

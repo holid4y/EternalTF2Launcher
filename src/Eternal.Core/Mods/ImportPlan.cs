@@ -2,28 +2,22 @@ using Eternal.Core.Engine;
 
 namespace Eternal.Core.Mods;
 
-/// <summary>
-/// A download or folder looked at before anything reaches the library: what
-/// parts it holds and which of them change the same files. Archives stay
-/// unpacked in staging until the plan is disposed.
-/// </summary>
+// A download or folder looked at before anything reaches the library: what parts it holds and which of them change
+// the same files. Archives stay unpacked in staging until the plan is disposed.
 public sealed class ImportPlan(string source, string path, string? staging, Inspection inspection) : IDisposable
 {
-    /// <summary>What the player picked, for messages.</summary>
+    // What the player picked, for messages.
     public string Source { get; } = source;
 
-    /// <summary>What the engine imports: the file or folder itself, or where an archive was unpacked.</summary>
+    // What the engine imports: the file or folder itself, or where an archive was unpacked.
     public string Path { get; } = path;
 
     public bool Unpacked => staging is not null;
     public Inspection Inspection { get; } = inspection;
     public IReadOnlyList<ImportPart> Parts => Inspection.Parts;
 
-    /// <summary>
-    /// Parts that change the same files are alternatives, directly or through
-    /// each other; of each such group the part with the most files is picked.
-    /// Everything else is picked. Order follows <paramref name="parts"/>.
-    /// </summary>
+    // Parts that change the same files are alternatives, directly or through each other. Of each such group the
+    // part with the most files is picked. Everything else is picked. Order follows parts.
     public static IReadOnlyList<string> DefaultChoice(IReadOnlyList<ImportPart> parts)
     {
         var bySource = parts.GroupBy(p => p.Source).ToDictionary(g => g.Key, g => g.First());

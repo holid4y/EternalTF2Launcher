@@ -8,7 +8,7 @@
   <UserControl.Styles>
     <Style Selector="Border.file">
       <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
       <Setter Property="Padding" Value="12,10" />
     </Style>
     <Style Selector="Border.file.picked">
@@ -68,13 +68,6 @@
         <Panel IsVisible="{Binding CanListen}" Margin="0,0,8,0">
           <views:PreviewVolume DataContext="{Binding $parent[views:GameBananaView].DataContext}" />
         </Panel>
-        <Button Classes="ghost" Command="{Binding ListenCommand}" IsVisible="{Binding CanListen}" ToolTip.Tip="Plays GameBanana's preview right here">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <PathIcon Data="{StaticResource IconSound}" Width="14" Height="14" />
-            <TextBlock Text="Play" IsVisible="{Binding !PreviewPlaying}" />
-            <TextBlock Text="Stop" IsVisible="{Binding PreviewPlaying}" />
-          </StackPanel>
-        </Button>
         <Button Classes="ghost" Command="{Binding OpenPageCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <PathIcon Data="{StaticResource IconLink}" Width="14" Height="14" />
@@ -89,7 +82,7 @@
       <WrapPanel ItemSpacing="10" LineSpacing="4">
         <TextBlock Classes="muted" Text="{Binding Author}" VerticalAlignment="Center" />
         <TextBlock Classes="meta" Text="{Binding Category}" VerticalAlignment="Center" />
-        <Border Classes="badge" IsVisible="{Binding CasualReady}" VerticalAlignment="Center" ToolTip.Tip="Its author says it works in Casual">
+        <Border Classes="badge" IsVisible="{Binding CasualReady}" VerticalAlignment="Center" ToolTip.Tip="Casual-compatible">
           <TextBlock Text="Casual" />
         </Border>
         <Border Classes="badge" IsVisible="{Binding Obsolete}" VerticalAlignment="Center"><TextBlock Text="Obsolete" /></Border>
@@ -100,7 +93,8 @@
 
       <ScrollViewer>
         <StackPanel Spacing="12" Margin="0,0,10,12">
-          <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="3" Height="300" ClipToBounds="True"
+          <views:AudioPlayerCard DataContext="{Binding Player}" IsVisible="{Binding $parent[UserControl].((vm:SubmissionViewModel)DataContext).CanListen}" />
+          <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Height="300" ClipToBounds="True"
                   IsVisible="{Binding Shown, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Panel>
               <Border Classes="picture" Classes.video="{Binding Shown.IsVideo}">
@@ -171,7 +165,7 @@
             <TextBlock Classes="heading" Text="FILES" />
             <TextBlock Classes="meta" Text="{Binding FilesHint}" TextWrapping="Wrap"
                        IsVisible="{Binding FilesHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <TextBlock Classes="muted" Text="There's nothing to download here." IsVisible="{Binding NoFiles}" />
+            <TextBlock Classes="muted" Text="No files available." IsVisible="{Binding NoFiles}" />
             <ItemsControl ItemsSource="{Binding Files}" IsEnabled="{Binding !Installing}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:FileRow">

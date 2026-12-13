@@ -11,7 +11,7 @@
     </Style>
     <Style Selector="Border.modcard">
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
       <Setter Property="ClipToBounds" Value="True" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -25,6 +25,12 @@
     </Style>
     <Style Selector="Border.modcard:focus-visible">
       <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.badge.update">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.badge.update > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
     </Style>
     <Style Selector="Border.badge.rank > TextBlock">
       <Setter Property="FontSize" Value="12" />
@@ -43,11 +49,19 @@
               <TextBlock Classes="meta" Text="{Binding Summary}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
+          <Button Classes="tab" Classes.on="{Binding ShowingPacks}" Command="{Binding ShowModpacksCommand}" Content="Modpacks" />
           <Button Classes="tab" Classes.on="{Binding Browsing}" Command="{Binding ShowGameBananaCommand}" Content="GameBanana" />
         </StackPanel>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" IsEnabled="{Binding EngineReady}"
                   IsVisible="{Binding ShowingLibrary}">
+        <Button Classes="ghost" Command="{Binding Updates.CheckCommand}" IsEnabled="{Binding !Updates.Checking}"
+                ToolTip.Tip="Check GameBanana for newer files">
+          <Panel>
+            <TextBlock Text="Check updates" IsVisible="{Binding !Updates.Checking}" />
+            <TextBlock Text="Checking…" IsVisible="{Binding Updates.Checking}" />
+          </Panel>
+        </Button>
         <Button Classes="ghost" Command="{Binding ImportFolderCommand}" Content="Import folder" />
         <Button Classes="primary" Command="{Binding ImportFilesCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
@@ -70,6 +84,19 @@
           </StackPanel>
         </DockPanel>
       </Border>
+      <Border Classes="notice" Background="{DynamicResource SurfaceBrush}" Padding="16,10">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="Updates.Any" />
+            <Binding Path="ShowingLibrary" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Grid.Column="1" Text="{Binding Updates.CountText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="2" Classes="primary" Content="Update all" Command="{Binding Updates.UpdateAllCommand}" />
+        </Grid>
+      </Border>
       <Border Classes="notice" IsVisible="{Binding HasWarnings}">
         <StackPanel Spacing="4">
           <TextBlock Classes="warning" FontWeight="SemiBold" Text="The last build finished with warnings" />
@@ -91,6 +118,7 @@
     </StackPanel>
 
     <views:GameBananaView Grid.Row="2" DataContext="{Binding GameBanana}" IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).Browsing}" />
+    <views:ModpacksView Grid.Row="2" DataContext="{Binding Packs}" IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).ShowingPacks}" />
 
     <Panel Grid.Row="2" IsVisible="{Binding ShowingLibrary}">
       <Border Classes="card" VerticalAlignment="Top" IsVisible="{Binding !EngineReady}">
@@ -111,15 +139,27 @@
 
       <Grid ColumnDefinitions="*,340" ColumnSpacing="24" IsVisible="{Binding EngineReady}">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
-            <TextBox Watermark="Search mods" Text="{Binding Search}" MaxLength="80" VerticalAlignment="Center" AutomationProperties.Name="Search mods">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+            <TextBox PlaceholderText="Search mods" Text="{Binding Search}" MaxLength="80" VerticalAlignment="Center" AutomationProperties.Name="Search mods">
               <TextBox.InnerLeftContent>
                 <PathIcon Data="{StaticResource IconSearch}" Margin="10,0,0,0" Width="14" Height="14" Foreground="{DynamicResource FaintBrush}" />
               </TextBox.InnerLeftContent>
             </TextBox>
             <ComboBox Grid.Column="1" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" VerticalAlignment="Center" AutomationProperties.Name="Show" />
             <views:ViewSwitch Grid.Column="2" DataContext="{Binding View}" VerticalAlignment="Center" Margin="6,0,0,0" />
+            <Button Grid.Column="3" Classes="ghost" Content="{Binding Selection.ToggleLabel}" Command="{Binding Selection.ToggleCommand}"
+                    VerticalAlignment="Center" ToolTip.Tip="Select several mods" />
           </Grid>
+          <Border DockPanel.Dock="Top" Classes="card" Padding="12,8" Margin="0,0,0,10" IsVisible="{Binding Selection.Active}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+              <TextBlock Classes="muted" Text="{Binding Selection.CountText}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="ghost" Content="Select all" Command="{Binding Selection.AllCommand}" />
+              <Button Grid.Column="2" Classes="ghost" Content="Clear" Command="{Binding Selection.ClearCommand}" IsEnabled="{Binding Selection.Any}" />
+              <Button Grid.Column="3" Classes="ghost" Content="Enable" Command="{Binding Selection.EnableCommand}" IsEnabled="{Binding Selection.Any}" />
+              <Button Grid.Column="4" Classes="ghost" Content="Disable" Command="{Binding Selection.DisableCommand}" IsEnabled="{Binding Selection.Any}" />
+              <Button Grid.Column="5" Classes="danger" Content="{Binding Selection.DeleteLabel}" Command="{Binding Selection.DeleteCommand}" IsEnabled="{Binding Selection.Any}" />
+            </Grid>
+          </Border>
           <TextBlock DockPanel.Dock="Top" Classes="meta" Margin="2,0,0,8" TextWrapping="Wrap"
                      Text="When two mods change the same file, the one higher up wins. Drag to reorder." />
 
@@ -131,7 +171,7 @@
             <StackPanel Spacing="8">
               <TextBlock Classes="title" Text="Your library is empty" />
               <TextBlock Classes="muted" TextWrapping="Wrap"
-                         Text="Drop a VPK, a folder or a ZIP/RAR/7z download anywhere on this window, or use Import mods. Fresh mods from GameBanana can be imported from the Home tab." />
+                         Text="Drop a VPK, a folder or a ZIP/RAR/7z on this window, or use Import mods." />
             </StackPanel>
           </Border>
 
@@ -141,9 +181,12 @@
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="vm:ModRowViewModel">
                   <Grid ColumnDefinitions="30,28,Auto,*,Auto,Auto" ColumnSpacing="10" Height="66" Margin="4,0,14,0" Background="Transparent">
-                    <Border Name="Grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="Drag to change priority">
+                    <Border Name="Grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="Drag to change priority"
+                            IsVisible="{Binding !$parent[UserControl].((vm:ModsViewModel)DataContext).Selection.Active}">
                       <PathIcon Data="{StaticResource IconGrip}" Foreground="{DynamicResource FaintBrush}" Width="14" Height="14" />
                     </Border>
+                    <CheckBox IsChecked="{Binding Checked}" IsEnabled="{Binding CanSwitch}" MinWidth="0" Padding="0"
+                              IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).Selection.Active}" AutomationProperties.Name="{Binding DisplayName}" />
                     <TextBlock Grid.Column="1" Classes="figure meta" Text="{Binding Rank}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="14" />
                     <Border Grid.Column="2" Width="88" Height="50" Background="{DynamicResource GroundBrush}" CornerRadius="2" ClipToBounds="True"
                             Classes.off="{Binding !Enabled}">
@@ -155,7 +198,12 @@
                       </Panel>
                     </Border>
                     <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="3" Classes.off="{Binding !Enabled}">
-                      <TextBlock Classes="title" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="title" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
+                        <Border Classes="badge update" IsVisible="{Binding HasUpdate}" VerticalAlignment="Center" ToolTip.Tip="Update available">
+                          <TextBlock Text="Update" />
+                        </Border>
+                      </StackPanel>
                       <TextBlock Classes="meta" Text="{Binding ConflictSummary}" IsVisible="{Binding HasConflicts}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Classes="meta" Text="{Binding Meta}" IsVisible="{Binding !HasConflicts}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
@@ -185,9 +233,17 @@
                                      HorizontalAlignment="Center" VerticalAlignment="Center"
                                      IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}" />
                         </Panel>
+                        <CheckBox Margin="8,4" HorizontalAlignment="Left" VerticalAlignment="Top" MinWidth="0" Padding="0"
+                                  IsChecked="{Binding Checked}" IsEnabled="{Binding CanSwitch}" IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).Selection.Active}"
+                                  AutomationProperties.Name="{Binding DisplayName}" />
                         <Border Classes="badge rank" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                IsVisible="{Binding Rank, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                ToolTip.Tip="Priority: higher wins when two mods change the same file">
+                                ToolTip.Tip="Priority (higher wins)">
+                          <Border.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                              <Binding Path="Rank" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                              <Binding Path="$parent[UserControl].((vm:ModsViewModel)DataContext).Selection.Active" Converter="{x:Static BoolConverters.Not}" />
+                            </MultiBinding>
+                          </Border.IsVisible>
                           <TextBlock Classes="figure" Text="{Binding Rank}" />
                         </Border>
                         <Border Classes="badge" Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding HasIssues}"
@@ -268,6 +324,8 @@
                           IsVisible="{Binding HasCustomPicture}"
                           Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).RemoveThumbnailCommand}" CommandParameter="{Binding}" />
                 </StackPanel>
+                <Button Classes="primary" Content="Update to the newest file" IsVisible="{Binding HasUpdate}"
+                        Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).Updates.UpdateCommand}" CommandParameter="{Binding}" />
                 <Button Classes="danger" Content="Remove from library" IsVisible="{Binding CanSwitch}"
                         Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}" />
               </StackPanel>
@@ -279,14 +337,14 @@
                 <StackPanel Spacing="12" IsVisible="{Binding HasBuildOptions}">
                   <ToggleSwitch IsChecked="{Binding ShowConsole}" OnContent="Open the console on game start" OffContent="Open the console on game start" />
                   <ToggleSwitch IsChecked="{Binding FixModelPaths}" OnContent="Fix model material paths" OffContent="Fix model material paths" />
-                  <ToggleSwitch IsChecked="{Binding DisablePaintColors}" OnContent="Hide paint colours" OffContent="Hide paint colours" />
+                  <ToggleSwitch IsChecked="{Binding DisablePaintColors}" OnContent="Hide paint colors" OffContent="Hide paint colors" />
                   <ToggleSwitch IsChecked="{Binding SkipQuickPrecache}" OnContent="Skip QuickPrecache" OffContent="Skip QuickPrecache" />
                   <TextBlock Classes="meta" TextWrapping="Wrap"
                              Text="QuickPrecache keeps custom models loaded on map props. Skipping it builds faster." />
                 </StackPanel>
                 <Border Classes="notice" IsVisible="{Binding WineMissing}">
                   <TextBlock TextWrapping="Wrap" FontSize="13"
-                             Text="Wine isn't installed, so QuickPrecache is skipped on Linux. Install wine with your package manager to enable it." />
+                             Text="Wine isn't installed, so QuickPrecache is skipped. Install wine from your package manager to turn it on." />
                 </Border>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <Button Content="Restore vanilla" Command="{Binding RestoreVanillaCommand}" />

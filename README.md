@@ -10,16 +10,19 @@ For TF2 Casual, mod support is powered by [casual-pre-loader](https://github.com
 
 ## What you can do
 
-- **Switch between three games:** TF2, TF2 Classified and TF2: Gold Rush. Each has its own mods, settings, profiles, servers and theme.
-- **Keep your mods in order:** add a VPK, folder, ZIP, RAR or 7z archive. When mods change the same file, the one higher in your list takes priority.
-- **Browse GameBanana:** search and install mods and sounds for the game you have selected.
-- **Set hit and kill sounds:** use your own audio files in TF2 Casual. Eternal matches them to TF2's volume; each sound has its own slider, and its preview uses the level you'll hear in game.
-- **Make settings your own:** get plain-language descriptions, performance notes, key binding and shareable setups.
-- **Find a server:** browse community servers, check their map, players and ping, then join from the list.
-- **Check your TF2 backpack:** see your public inventory with community and Steam Market prices.
-- **Edit Steam screenshots:** crop, blur, annotate and upload screenshots for the selected game.
-- **Change the look:** choose from eight themes, set an accent color and use your screenshots as the background.
-- **Stay up to date:** Eternal downloads updates in the background and installs them when you quit or choose Restart to update.
+- Switch between TF2, TF2 Classified and TF2: Gold Rush. Each game has its own mods, settings, profiles, servers and theme.
+- Add mods as a VPK, a folder or a ZIP, RAR or 7z download. When two mods change the same file, the one higher in your list wins.
+- Search GameBanana for mods and sounds, and listen to sound previews before you install them.
+- Install a whole GameBanana collection at once, or pack your own mods into a code a friend can paste.
+- Get told when a mod you installed from GameBanana has a newer file. Nothing is replaced until you say so.
+- Use your own audio files as hit and kill sounds in Casual. Eternal brings them to TF2's volume, and each one has its own slider.
+- Change settings with plain descriptions next to them, bind keys, pick a crosshair and share your whole setup.
+- Browse community servers by map, players and ping, or press Quickplay and let Eternal pick one for the modes you like.
+- Look through your backpack with community and Steam Market prices.
+- Crop, blur, draw on and upload your Steam screenshots.
+- Pick one of eight themes, or make your own with an accent, a palette, fonts and rounder or sharper corners, and send it to someone as a theme code. Your screenshots can be the background.
+- Check the game folder for problems and send old downloads, caches and logs to the trash.
+- Updates download in the background and install when you quit.
 
 ## Supported games
 
@@ -60,6 +63,13 @@ Valve's Casual whitelist still applies. Many visual mods can appear in Casual, i
 A mod that includes particles alongside models, sounds or scripts can appear as two entries. The preloader handles particle files separately, so you can enable those parts independently.
 
 You can also start a game from Steam. Copy the launch line shown in Config → Launch Options into that game's Steam launch options. **Restore vanilla** removes Eternal's changes from the game and keeps your library ready for next time.
+
+### What it changes in the game folder
+
+- `tf/custom/`: the VPKs built from your enabled mods.
+- `tf/tf2_misc_dir.vpk` and `tf/gameinfo.txt`: patched by the preloader so Casual loads those mods. **Restore vanilla** puts the originals back.
+- `tf/cfg/autoexec.cfg`: one marked block at the end, only after you change a setting in Config.
+- Steam's `screenshots.vdf` and `serverbrowser_hist.vdf`: when you edit or delete a screenshot, or add a favorite server.
 
 ## Your files and settings
 
@@ -121,7 +131,7 @@ Never edit `engine/vendor` by hand. To update it, run `python scripts/sync-prelo
 - Valve for TF2 and the Steam APIs used for news, inventories and Market prices.
 - [Deadlock Mod Manager](https://github.com/deadlock-mod-manager/deadlock-mod-manager) for ideas on recovery and file conflicts.
 - Jeremy Tribby and the Barlow Project Authors for the [Barlow](https://github.com/jpt/barlow) typeface.
-- Built with [Avalonia](https://avaloniaui.net), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [SharpCompress](https://github.com/adamhathcock/sharpcompress), [valve-parsers](https://pypi.org/project/valve-parsers/) and [PyInstaller](https://pyinstaller.org).
+- Built with [Avalonia](https://avaloniaui.net), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [SharpCompress](https://github.com/adamhathcock/sharpcompress), [SoundFlow](https://github.com/LSXPrime/SoundFlow), [FFmpeg](https://ffmpeg.org), [valve-parsers](https://pypi.org/project/valve-parsers/) and [PyInstaller](https://pyinstaller.org).
 
 ## License
 

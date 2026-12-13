@@ -5,10 +5,7 @@ using Eternal.Core.Persistence;
 
 namespace Eternal.Core.Settings;
 
-/// <summary>
-/// Values TF2 wrote to config.cfg and video.txt, for settings the player
-/// never changed in the launcher.
-/// </summary>
+// Values TF2 wrote to config.cfg and video.txt, for settings the player never changed in the launcher.
 public static partial class ObservedSettings
 {
     [GeneratedRegex("\"setting\\.([A-Za-z0-9_]+)\"\\s+\"([^\"]*)\"")]
@@ -53,10 +50,8 @@ public static partial class ObservedSettings
         return result;
     }
 
-    /// <summary>
-    /// First run: known cvars from a hand-written autoexec become touched
-    /// values, so the managed block keeps the player's numbers.
-    /// </summary>
+    // First run: known cvars from a hand-written autoexec become touched values, so the managed block keeps the
+    // player's numbers.
     public static Dictionary<string, JsonNode> ImportFromAutoexec(string text)
     {
         var result = new Dictionary<string, JsonNode>(StringComparer.Ordinal);

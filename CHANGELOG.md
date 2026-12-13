@@ -3,6 +3,26 @@
 All notable changes to Eternal TF2 Launcher are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] - 2026-12-12
+
+### Added
+- Modpacks: install a GameBanana collection in one go, or make your own pack from your library and share it as a code or a file. A pack can be removed as a whole.
+- Mod updates: the Mods tab checks GameBanana every few hours (or when you press Check updates) and offers newer files for mods you installed from there.
+- Select several mods in the library to turn them on, off or delete them together. The game folder is rebuilt once.
+- Sound previews have a player with pause and a seek bar, and downloaded previews are kept in a cache.
+- Crosshair page in Config with the game's own crosshairs, size and color, a preview over light and dark backgrounds, and a note when your HUD draws a crosshair of its own.
+- "Only changed" filter in Config.
+- Quickplay in Servers: pick game modes and join the busiest nearby server that still has room, or roll another.
+- Maintenance in the Launcher tab: a health check of the game folder and the preloader, and a cleaner that sends downloaded server files, sound caches, old logs and image caches to the trash.
+- Your own palette, fonts, corner size and panel opacity, shareable as a theme code.
+- QuickPrecache reuses its last build when the list of models hasn't changed, which saves several Wine compiles per build on Linux.
+- Releases include a `SHA256SUMS.txt`.
+
+### Changed
+- Avalonia 12 and SkiaSharp 3.
+- The license is plain MIT, without the extra clause about launcher patchers.
+- Shorter texts in a few places, and American spelling throughout.
+
 ## [2.4.5] - 2026-12-08
 
 ### Changed
@@ -11,10 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Updated `xunit.v3` to `4.0.4` and `pyinstaller-hooks-contrib` to `2026.11`.
 
 ### Fixed
-- **Windows ZIP auto-updater:** unpacked Windows release archives (`EternalLauncher-*-win-x64.zip`) with the frozen mod engine (`engine/eternal-engine.exe`) were detected as unmanaged instead of `WindowsLoose`, preventing self-updates. They are now recognized and update normally.
-- **Update version ordering:** pending update folders and install results are now ordered by parsed version rather than lexicographical folder name (preventing `2.9.x` from sorting ahead of `2.10.x`).
-- **Download cleanup error masking:** failed cleanup of temporary `.part` files during update or GameBanana downloads no longer hides the underlying download error.
-- **Linux XDG path consistency:** `UpdateInstaller.Detect` now ignores relative `XDG_DATA_HOME` values, matching `AppPaths.Detect`.
+- Unpacked Windows release archives (`EternalLauncher-*-win-x64.zip`) with the frozen mod engine (`engine/eternal-engine.exe`) were detected as unmanaged instead of `WindowsLoose`, preventing self-updates. They are now recognized and update normally.
+- Pending update folders and install results are now ordered by parsed version rather than lexicographical folder name (preventing `2.9.x` from sorting ahead of `2.10.x`).
+- A failed cleanup of temporary `.part` files during update or GameBanana downloads no longer hides the underlying download error.
+- `UpdateInstaller.Detect` now ignores relative `XDG_DATA_HOME` values, matching `AppPaths.Detect`.
 
 ## [2.4.4] - 2026-11-29
 
@@ -68,6 +88,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 For releases before `2.4.0`, see the [GitHub Releases](https://github.com/holid4y/EternalTF2Launcher/releases) page.
 
+[2.5.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.5...v2.5.0
 [2.4.5]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.4...v2.4.5
 [2.4.4]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.3...v2.4.4
 [2.4.3]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.2...v2.4.3

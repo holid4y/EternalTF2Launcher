@@ -33,13 +33,11 @@ public sealed class CustomSoundSet : IJsonOnDeserialized
 [JsonSerializable(typeof(CustomSoundSet))]
 internal sealed partial class CustomSoundJson : JsonSerializerContext;
 
-/// <summary>
-/// The player's converted hit and kill sounds, kept in the launcher's data folder.
-/// Each list can hold many: TF2 plays one at random through a soundscript entry.
-/// </summary>
+// The player's converted hit and kill sounds, kept in the launcher's data folder. Each list can hold many: TF2
+// plays one at random through a soundscript entry.
 public sealed class CustomSoundStore
 {
-    /// <summary>TF2's largest stock random list has 185 sounds and its scripts already precache about 11,000.</summary>
+    // TF2's largest stock random list has 185 sounds and its scripts already precache about 11,000.
     public const int MaxSounds = 2000;
     private const long MaxLibraryBytes = 1L << 30;
     private const int MaxNameLength = 80;
@@ -136,7 +134,8 @@ public sealed class CustomSoundStore
         }
     }
 
-    /// <summary>Lays out the mod the preloader picks up, or removes it when no sound is left. The old folder stays until the new one is complete.</summary>
+    // Lays out the mod the preloader picks up, or removes it when no sound is left. The old folder stays until the
+    // new one is complete.
     public void WriteMod(string addonsDir, string stagingDir)
     {
         var target = Path.Combine(addonsDir, CustomSoundMod.Folder);
@@ -173,7 +172,7 @@ public sealed class CustomSoundStore
         }
     }
 
-    /// <summary>TF2's own hit and kill sounds average about -17 dBFS with peaks at full scale.</summary>
+    // TF2's own hit and kill sounds average about -17 dBFS with peaks at full scale.
     private const double TargetRms = 0.1429;
     private const double PeakCeiling = 0.966;
 
@@ -186,10 +185,8 @@ public sealed class CustomSoundStore
         WaveFile.Write(destination, pcm, channels);
     }
 
-    /// <summary>
-    /// The gain that brings a sound to the loudness of TF2's own hit and kill sounds, as far as its
-    /// peak allows. The sound's volume slider applies on top, so 100% means as loud as TF2's.
-    /// </summary>
+    // The gain that brings a sound to the loudness of TF2's own hit and kill sounds, as far as its peak allows.
+    // The sound's volume slider applies on top, so 100% means as loud as TF2's.
     public static double MatchedGain(short[] pcm)
     {
         double sum = 0;
@@ -226,7 +223,8 @@ public sealed class CustomSoundStore
     }
 }
 
-/// <summary>Where sounds go in the generated mod. File names never come from the player's files, so nothing odd reaches a soundscript.</summary>
+// Where sounds go in the generated mod. File names never come from the player's files, so nothing odd reaches a
+// soundscript.
 public static class CustomSoundMod
 {
     public const string Folder = "eternal-hit-kill-sounds";
@@ -241,7 +239,8 @@ public static class CustomSoundMod
 
         """;
 
-    /// <summary>A lone sound takes the stock file's place. Several go under sound/ui, which Casual still reads, for the engine to list in a soundscript.</summary>
+    // A lone sound takes the stock file's place. Several go under sound/ui, which Casual still reads, for the
+    // engine to list in a soundscript.
     public static string FileFor(SoundKind kind, int index, int count)
     {
         var stem = kind == SoundKind.Hit ? "hit" : "kill";
