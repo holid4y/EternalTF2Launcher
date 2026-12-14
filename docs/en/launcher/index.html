@@ -7,16 +7,11 @@
 <title>Launcher | Rede Eternal | Your TF2 setup in one place</title>
 <meta name="description" content="Eternal brings Team Fortress 2, TF2 Classified and TF2: Gold Rush together with their own settings, mods and servers, plus GameBanana, screenshots and more. Free for Windows and Linux.">
 <link rel="icon" type="image/png" href="../../assets/logos/mann-co.png">
-<link rel="preload" href="../../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../../assets/fonts/TF2Build.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="pt-BR" href="../../launcher/">
 <link rel="stylesheet" href="../../site.css">
 <script>
   document.documentElement.classList.add("js");
-  try {
-    var saved = localStorage.getItem("eternal-theme");
-    if (saved === "midnight") saved = "unusual";
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (e) {}
 </script>
 <script src="../../site.js" defer></script>
 </head>
@@ -53,19 +48,19 @@
 
   <section id="games" class="screens" aria-labelledby="games-title">
     <div class="screens-text">
-      <h2 id="games-title" data-reveal>Three games, each with its own setup</h2>
-      <p data-reveal>Choose Team Fortress 2, TF2 Classified or TF2: Gold Rush from the menu at the lower left. The window follows your choice: mods, GameBanana, settings, profiles, servers, screenshots and news all belong to that game, along with its saved theme.</p>
-      <p data-reveal>Your games stay separate, and each one only shows settings its own files support. If a game isn't installed yet, the menu links to its Steam page. Backpack prices, hit and kill sounds, and see-through weapons are available for TF2 only.</p>
+      <h2 id="games-title">Three games, each with its own setup</h2>
+      <p>Choose Team Fortress 2, TF2 Classified or TF2: Gold Rush from the menu at the lower left. The window follows your choice: mods, GameBanana, settings, profiles, servers, screenshots and news all belong to that game, along with its saved theme.</p>
+      <p>Your games stay separate, and each one only shows settings its own files support. If a game isn't installed yet, the menu links to its Steam page. Backpack prices, hit and kill sounds, and see-through weapons are available for TF2 only.</p>
     </div>
-    <figure class="screens-shot" data-reveal>
+    <figure class="screens-shot">
       <a class="shot" href="../../assets/screens/games-2x.webp"><img src="../../assets/screens/games-1x.webp" srcset="../../assets/screens/games-1x.webp 1366w, ../../assets/screens/games-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The game menu open above the bottom bar, listing Team Fortress 2, Team Fortress 2 Classified and Team Fortress 2: Gold Rush with their icons." loading="lazy"></a>
     </figure>
   </section>
 
   <section id="mods" class="mods" aria-labelledby="mods-title">
     <div class="section-head">
-      <h2 id="mods-title" data-reveal>Mods that load in Casual</h2>
-      <p class="statement" data-reveal>Many custom files won't load in TF2 Casual on their own. Eternal includes cueki's casual-pre-loader to prepare supported mods before launch, though Valve's whitelist still decides what appears in a match.</p>
+      <h2 id="mods-title">Mods that load in Casual</h2>
+      <p class="statement">Many custom files won't load in TF2 Casual on their own. Eternal includes cueki's casual-pre-loader to prepare supported mods before launch, though Valve's whitelist still decides what appears in a match.</p>
     </div>
     <div class="story">
       <div class="story-stage" aria-hidden="true">
@@ -101,37 +96,37 @@
 
   <section id="gamebanana" class="gamebanana" aria-labelledby="gamebanana-title">
     <div class="section-head">
-      <h2 id="gamebanana-title" data-reveal>Browse GameBanana without leaving Eternal</h2>
-      <p class="statement" data-reveal>Search mods and sounds for the selected game and pick what to install. Sound previews play right in the list.</p>
+      <h2 id="gamebanana-title">Browse GameBanana without leaving Eternal</h2>
+      <p class="statement">Search mods and sounds for the selected game and pick what to install. Sound previews play right in the list.</p>
     </div>
     <div class="gb-browse">
-      <figure class="gb-shot" data-reveal>
+      <figure class="gb-shot">
         <a class="shot" href="../../assets/screens/browse-2x.webp"><img src="../../assets/screens/browse-1x.webp" srcset="../../assets/screens/browse-1x.webp 1366w, ../../assets/screens/browse-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="The GameBanana tab shows categories, search and sort controls, and a grid of TF2 mods with thumbnails and community stats" loading="lazy"></a>
       </figure>
       <dl class="points">
-        <div data-reveal><dt>Choose what to download</dt><dd>Some uploads offer separate files, such as standard and high-quality versions. Pick the ones you want before the download starts.</dd></div>
-        <div data-reveal><dt>Checked before download</dt><dd>Downloads come from gamebanana.com. Eternal checks the listed size and checksum, and skips files GameBanana flagged or hasn't finished scanning.</dd></div>
-        <div data-reveal><dt>Pick a version</dt><dd>An archive may include alternatives, like 54 and 70 FOV builds. Choose what you want. Eternal flags versions that replace the same files.</dd></div>
-        <div data-reveal><dt>18+ uploads stay hidden</dt><dd>Turn on the 18+ setting to see adult-marked submissions. They'll carry an 18+ badge.</dd></div>
-        <div data-reveal><dt>Listen or watch</dt><dd>Sound previews play in Eternal with a seek bar and pause. Video links open in your browser.</dd></div>
-        <div data-reveal><dt>Updates for what you installed</dt><dd>When a GameBanana mod in your library gets a newer file, the Mods tab says so. Update one or all of them.</dd></div>
+        <div><dt>Choose what to download</dt><dd>Some uploads offer separate files, such as standard and high-quality versions. Pick the ones you want before the download starts.</dd></div>
+        <div><dt>Checked before download</dt><dd>Downloads come from gamebanana.com. Eternal checks the listed size and checksum, and skips files GameBanana flagged or hasn't finished scanning.</dd></div>
+        <div><dt>Pick a version</dt><dd>An archive may include alternatives, like 54 and 70 FOV builds. Choose what you want. Eternal flags versions that replace the same files.</dd></div>
+        <div><dt>18+ uploads stay hidden</dt><dd>Turn on the 18+ setting to see adult-marked submissions. They'll carry an 18+ badge.</dd></div>
+        <div><dt>Listen or watch</dt><dd>Sound previews play in Eternal with a seek bar and pause. Video links open in your browser.</dd></div>
+        <div><dt>Updates for what you installed</dt><dd>When a GameBanana mod in your library gets a newer file, the Mods tab says so. Update one or all of them.</dd></div>
       </dl>
     </div>
     <div class="gb-pair">
-      <figure data-reveal>
+      <figure>
         <a class="shot" href="../../assets/screens/details-2x.webp"><img src="../../assets/screens/details-1x.webp" srcset="../../assets/screens/details-1x.webp 1366w, ../../assets/screens/details-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 48vw" width="1366" height="820" alt="The tr_walkway map page with its trailer, download and like counts, and its one file marked as installed" loading="lazy"></a>
         <figcaption>A mod page. Files you already have are marked.</figcaption>
       </figure>
-      <figure data-reveal>
+      <figure>
         <a class="shot" href="../../assets/screens/parts-2x.webp"><img src="../../assets/screens/parts-1x.webp" srcset="../../assets/screens/parts-1x.webp 1366w, ../../assets/screens/parts-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 48vw" width="1366" height="820" alt="Choose between 54 and 70 FOV Scout animations. The dialog notes that both versions change the same files" loading="lazy"></a>
         <figcaption>Two animation versions that change the same files.</figcaption>
       </figure>
     </div>
-    <figure class="gb-wide" data-reveal>
+    <figure class="gb-wide">
       <a class="shot" href="../../assets/screens/modpacks-2x.webp"><img src="../../assets/screens/modpacks-1x.webp" srcset="../../assets/screens/modpacks-1x.webp 1366w, ../../assets/screens/modpacks-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="The Modpacks tab lists GameBanana collections with their pictures, item counts and likes" loading="lazy"></a>
       <figcaption>Install a GameBanana collection in one go, or keep your own packs and share them as a code.</figcaption>
     </figure>
-    <figure class="gb-wide" data-reveal>
+    <figure class="gb-wide">
       <a class="shot" href="../../assets/screens/grid-2x.webp"><img src="../../assets/screens/grid-1x.webp" srcset="../../assets/screens/grid-1x.webp 1366w, ../../assets/screens/grid-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="The mod library in grid view, with GameBanana images, load order, enable switches and a card-size slider" loading="lazy"></a>
       <figcaption>Switch between a list and a grid, adjust the card size, and keep GameBanana's pictures with the mods you install.</figcaption>
     </figure>
@@ -139,52 +134,52 @@
 
   <section id="servers" class="servers" aria-labelledby="servers-title">
     <div class="section-head">
-      <h2 id="servers-title" data-reveal>Find and join a server</h2>
-      <p class="statement" data-reveal>Browse community servers for the selected game, with map, players and ping. Double-click to join. If the game isn't running, Eternal starts it with your setup and joins for you.</p>
+      <h2 id="servers-title">Find and join a server</h2>
+      <p class="statement">Browse community servers for the selected game, with map, players and ping. Double-click to join. If the game isn't running, Eternal starts it with your setup and joins for you.</p>
     </div>
     <div class="gb-browse">
-      <figure class="gb-shot" data-reveal>
+      <figure class="gb-shot">
       <a class="shot" href="../../assets/screens/servers-2x.webp"><img src="../../assets/screens/servers-1x.webp" srcset="../../assets/screens/servers-1x.webp 1366w, ../../assets/screens/servers-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="The Servers tab with Quickplay mode tiles above the list of community servers, their ping, map and player count" loading="lazy"></a>
       </figure>
       <dl class="points">
-        <div data-reveal><dt>Quickplay</dt><dd>Tick the modes you like and press Quickplay. Eternal joins a server with real players, a free slot and a low ping. Roll another if you don't like the map.</dd></div>
-        <div data-reveal><dt>Pre-download</dt><dd>Servers with the Pre-download badge, like the Eternal network's, stay at the top of the list. Before you join, Eternal downloads their maps, models and sounds, so the game loads straight in with no download screen on every map change.</dd></div>
-        <div data-reveal><dt>Spot fake player counts</dt><dd>Some servers show more players than their own list contains. Eternal flags them and hides them unless you choose to see them.</dd></div>
-        <div data-reveal><dt>A more useful ping</dt><dd>Some servers reply through a nearby relay. Eternal estimates the ping from the relay's distance instead of showing its artificially low number.</dd></div>
-        <div data-reveal><dt>Favorites stay with the game</dt><dd>Each game keeps its own favorites and history, just as it does in Steam.</dd></div>
-        <div data-reveal><dt>Wait for a free slot</dt><dd>If a server is full, Eternal can keep checking for up to ten minutes and join when a slot opens.</dd></div>
-        <div data-reveal><dt>Nearby or worldwide</dt><dd>Choose Near me for local servers or Everywhere to search across regions.</dd></div>
+        <div><dt>Quickplay</dt><dd>Tick the modes you like and press Quickplay. Eternal joins a server with real players, a free slot and a low ping. Roll another if you don't like the map.</dd></div>
+        <div><dt>Pre-download</dt><dd>Servers with the Pre-download badge, like the Eternal network's, stay at the top of the list. Before you join, Eternal downloads their maps, models and sounds, so the game loads straight in with no download screen on every map change.</dd></div>
+        <div><dt>Spot fake player counts</dt><dd>Some servers show more players than their own list contains. Eternal flags them and hides them unless you choose to see them.</dd></div>
+        <div><dt>A more useful ping</dt><dd>Some servers reply through a nearby relay. Eternal estimates the ping from the relay's distance instead of showing its artificially low number.</dd></div>
+        <div><dt>Favorites stay with the game</dt><dd>Each game keeps its own favorites and history, just as it does in Steam.</dd></div>
+        <div><dt>Wait for a free slot</dt><dd>If a server is full, Eternal can keep checking for up to ten minutes and join when a slot opens.</dd></div>
+        <div><dt>Nearby or worldwide</dt><dd>Choose Near me for local servers or Everywhere to search across regions.</dd></div>
       </dl>
     </div>
-    <p class="source-note" data-reveal>Eternal combines GameMonitoring's listings with Steam's server list for TF2. Add a teamwork.tf API key in Settings to include its community lists.</p>
+    <p class="source-note">Eternal combines GameMonitoring's listings with Steam's server list for TF2. Add a teamwork.tf API key in Settings to include its community lists.</p>
   </section>
 
   <section id="config" class="config" aria-labelledby="config-title">
     <div class="config-text">
-      <h2 id="config-title" data-reveal>Settings in plain words</h2>
-      <p class="statement" data-reveal>Each setting explains what it changes, its default and any effect on frame rate. Leave it alone and the game keeps its own value.</p>
+      <h2 id="config-title">Settings in plain words</h2>
+      <p class="statement">Each setting explains what it changes, its default and any effect on frame rate. Leave it alone and the game keeps its own value.</p>
       <dl class="points">
-        <div data-reveal><dt>See your crosshair</dt><dd>Pick a crosshair, size and color and see it over a dark and a light background before you launch. If your HUD draws its own, Eternal tells you.</dd></div>
-        <div data-reveal><dt>Only what you changed</dt><dd>One switch hides everything still at the game's default.</dd></div>
-        <div data-reveal><dt>Set a bind by pressing a key</dt><dd>Choose a bind, press a key, mouse button or scroll wheel, then enter the command.</dd></div>
-        <div data-reveal><dt>Start with a profile</dt><dd>Choose Competitive, Max Performance, Max Quality or Balanced, then adjust it or make your own.</dd></div>
-        <div data-reveal><dt>Share your setup</dt><dd>Send a short code or a file. Before import, review its launch options and binds. Shared autoexec lines replace yours only if you agree. A file can also include mods that aren't on GameBanana.</dd></div>
-        <div data-reveal><dt>See-through weapons</dt><dd>In TF2, make viewmodels transparent with one switch. Eternal adds what it needs alongside your HUD without editing it.</dd></div>
-        <div data-reveal><dt>Search by name or cvar</dt><dd>“field of view” and “viewmodel_fov” find the same setting.</dd></div>
+        <div><dt>See your crosshair</dt><dd>Pick a crosshair, size and color and see it over a dark and a light background before you launch. If your HUD draws its own, Eternal tells you.</dd></div>
+        <div><dt>Only what you changed</dt><dd>One switch hides everything still at the game's default.</dd></div>
+        <div><dt>Set a bind by pressing a key</dt><dd>Choose a bind, press a key, mouse button or scroll wheel, then enter the command.</dd></div>
+        <div><dt>Start with a profile</dt><dd>Choose Competitive, Max Performance, Max Quality or Balanced, then adjust it or make your own.</dd></div>
+        <div><dt>Share your setup</dt><dd>Send a short code or a file. Before import, review its launch options and binds. Shared autoexec lines replace yours only if you agree. A file can also include mods that aren't on GameBanana.</dd></div>
+        <div><dt>See-through weapons</dt><dd>In TF2, make viewmodels transparent with one switch. Eternal adds what it needs alongside your HUD without editing it.</dd></div>
+        <div><dt>Search by name or cvar</dt><dd>“field of view” and “viewmodel_fov” find the same setting.</dd></div>
       </dl>
     </div>
-    <figure class="config-shot" data-reveal>
+    <figure class="config-shot">
       <a class="shot" href="../../assets/screens/config-2x.webp"><img src="../../assets/screens/config-1x.webp" srcset="../../assets/screens/config-1x.webp 1366w, ../../assets/screens/config-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The Crosshair settings show the chosen crosshair at twice its size over a dark and a light background" loading="lazy"></a>
     </figure>
   </section>
 
   <section class="autoexec" aria-labelledby="autoexec-title">
     <div class="autoexec-text">
-      <h2 id="autoexec-title" data-reveal>One block in your autoexec</h2>
-      <p data-reveal>Eternal writes only the settings you change, in one marked block at the end of autoexec.cfg. The rest stays as you wrote it, and a backup is kept. If you leave every setting alone, Eternal doesn't write to the file.</p>
-      <p data-reveal>Here's what that block can look like after changing a few settings and adding a voice bind:</p>
+      <h2 id="autoexec-title">One block in your autoexec</h2>
+      <p>Eternal writes only the settings you change, in one marked block at the end of autoexec.cfg. The rest stays as you wrote it, and a backup is kept. If you leave every setting alone, Eternal doesn't write to the file.</p>
+      <p>Here's what that block can look like after changing a few settings and adding a voice bind:</p>
     </div>
-    <div class="slip slip-code" data-reveal>
+    <div class="slip slip-code">
       <pre><code>// === ETERNAL LAUNCHER MANAGED BLOCK — do not edit between these markers ===
 // Gameplay
 fov_desired 90
@@ -203,102 +198,102 @@ bind "f" "voicemenu 0 0"
   </section>
 
   <section class="backpack" aria-labelledby="keep-title">
-    <figure class="backpack-shot" data-reveal>
+    <figure class="backpack-shot">
       <a class="shot" href="../../assets/screens/review-2x.webp"><img src="../../assets/screens/review-1x.webp" srcset="../../assets/screens/review-1x.webp 1366w, ../../assets/screens/review-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The first-run review shows files already in a game folder and lets you choose what to keep, import or move to a backup" loading="lazy"></a>
     </figure>
     <div class="backpack-text">
-      <h2 id="keep-title" data-reveal>It asks before touching your files</h2>
-      <p data-reveal>The first time you open a game, Eternal checks its custom and cfg folders and shows you the files it finds, from VPKs and HUDs to mastercomfig and your own configs. Nothing changes until you choose what to do.</p>
-      <p data-reveal>Keep files where they are, import a mod into your library or move it to a backup folder. Eternal doesn't delete them.</p>
-      <p data-reveal>Later, the Launcher tab can check the game folder for you: missing files, a read-only custom folder, mods that fight over the same files. It also finds old server downloads, sound caches and logs, and moves the ones you pick to the trash.</p>
+      <h2 id="keep-title">It asks before touching your files</h2>
+      <p>The first time you open a game, Eternal checks its custom and cfg folders and shows you the files it finds, from VPKs and HUDs to mastercomfig and your own configs. Nothing changes until you choose what to do.</p>
+      <p>Keep files where they are, import a mod into your library or move it to a backup folder. Eternal doesn't delete them.</p>
+      <p>Later, the Launcher tab can check the game folder for you: missing files, a read-only custom folder, mods that fight over the same files. It also finds old server downloads, sound caches and logs, and moves the ones you pick to the trash.</p>
     </div>
   </section>
 
   <section id="sounds" class="screens" aria-labelledby="sounds-title">
     <div class="screens-text">
-      <h2 id="sounds-title" data-reveal>Hit and kill sounds from your own files</h2>
-      <p data-reveal>Choose an audio file or a folder of sounds. Eternal converts them to TF2's format, trims silence at the start and prepares them for Casual.</p>
-      <p data-reveal>Add several and TF2 picks one at random for each hit or kill. Eternal matches each sound to TF2's usual volume. Adjust it with its own slider, and preview it at the same level you'll hear in game.</p>
+      <h2 id="sounds-title">Hit and kill sounds from your own files</h2>
+      <p>Choose an audio file or a folder of sounds. Eternal converts them to TF2's format, trims silence at the start and prepares them for Casual.</p>
+      <p>Add several and TF2 picks one at random for each hit or kill. Eternal matches each sound to TF2's usual volume. Adjust it with its own slider, and preview it at the same level you'll hear in game.</p>
     </div>
-    <figure class="screens-shot" data-reveal>
+    <figure class="screens-shot">
       <a class="shot" href="../../assets/screens/sounds-2x.webp"><img src="../../assets/screens/sounds-1x.webp" srcset="../../assets/screens/sounds-1x.webp 1366w, ../../assets/screens/sounds-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The Hit and Kill Sounds settings show sound previews, volume sliders and on/off switches" loading="lazy"></a>
     </figure>
   </section>
 
   <section id="backpack" class="backpack" aria-labelledby="backpack-title">
-    <figure class="backpack-shot" data-reveal>
+    <figure class="backpack-shot">
       <a class="shot" href="../../assets/screens/backpack-2x.webp"><img src="../../assets/screens/backpack-1x.webp" srcset="../../assets/screens/backpack-1x.webp 1366w, ../../assets/screens/backpack-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The Backpack tab shows item names and prices, with buy and sell details for the selected item" loading="lazy"></a>
     </figure>
     <div class="backpack-text">
-      <h2 id="backpack-title" data-reveal>Know what your backpack is worth</h2>
-      <p data-reveal>See your public TF2 inventory with backpack.tf prices from pricedb.io, shown in keys and refined.</p>
-      <p data-reveal>Select an item to compare seller prices, buyer offers and its Steam Market price in your currency. Sort by value or filter by quality, class and tradability.</p>
-      <p data-reveal>Renamed items show their new name, original name and custom description. Add your Steam Web API key to see decals on items that have them.</p>
+      <h2 id="backpack-title">Know what your backpack is worth</h2>
+      <p>See your public TF2 inventory with backpack.tf prices from pricedb.io, shown in keys and refined.</p>
+      <p>Select an item to compare seller prices, buyer offers and its Steam Market price in your currency. Sort by value or filter by quality, class and tradability.</p>
+      <p>Renamed items show their new name, original name and custom description. Add your Steam Web API key to see decals on items that have them.</p>
     </div>
   </section>
 
   <section id="screenshots" class="screens" aria-labelledby="screens-title">
     <div class="screens-text">
-      <h2 id="screens-title" data-reveal>Your screenshots</h2>
-      <p data-reveal>Browse the screenshots Steam saves for each game. Crop or rotate one, blur names, adjust the light, add text, arrows or another picture, then copy it or post it to your Steam profile.</p>
-      <p data-reveal>Move, resize and rotate anything you add, or set its exact values in the side panel. You can also use a screenshot as Eternal's background.</p>
-      <p data-reveal>Save your edits over the screenshot Steam uses for uploads. The original stays available with Revert. Once Steam uploads it, use Copy link to open its Steam Community page.</p>
+      <h2 id="screens-title">Your screenshots</h2>
+      <p>Browse the screenshots Steam saves for each game. Crop or rotate one, blur names, adjust the light, add text, arrows or another picture, then copy it or post it to your Steam profile.</p>
+      <p>Move, resize and rotate anything you add, or set its exact values in the side panel. You can also use a screenshot as Eternal's background.</p>
+      <p>Save your edits over the screenshot Steam uses for uploads. The original stays available with Revert. Once Steam uploads it, use Copy link to open its Steam Community page.</p>
     </div>
-    <figure class="screens-shot" data-reveal>
+    <figure class="screens-shot">
       <a class="shot" href="../../assets/screens/editor-2x.webp"><img src="../../assets/screens/editor-1x.webp" srcset="../../assets/screens/editor-1x.webp 1366w, ../../assets/screens/editor-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The screenshot editor has a box, arrow and text on a TF2 map. The text is selected, with its position, size, rotation and opacity in the side panel" loading="lazy"></a>
     </figure>
   </section>
 
   <section id="themes" class="themes" aria-labelledby="themes-title">
     <div class="themes-head">
-      <h2 id="themes-title" data-reveal>Themes, colors and fonts</h2>
-      <p id="themes-note" data-reveal>Choose from eight themes and set an accent color. The hat icon follows it. Use TF2 screenshots as a background: choose one, let Eternal pick at random or start a slideshow. Your own palette, fonts and corners work too, and the whole look fits in a code you can send to a friend.</p>
+      <h2 id="themes-title">Themes, colors and fonts</h2>
+      <p id="themes-note">Choose from eight themes and set an accent color. The hat icon follows it. Use TF2 screenshots as a background: choose one, let Eternal pick at random or start a slideshow. Your own palette, fonts and corners work too, and the whole look fits in a code you can send to a friend.</p>
     </div>
-    <div class="tiles" role="group" aria-labelledby="themes-note">
-      <button type="button" class="tile" data-pick="mann-co" aria-pressed="true">
+    <div class="tiles">
+      <figure class="tile">
         <img src="../../assets/screens/themes/mann-co-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-mann-co"><img src="../../assets/logos/mann-co.png" alt="" width="28" height="28"><span>Mann Co.</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="red" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/red-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-red"><img src="../../assets/logos/red.png" alt="" width="28" height="28"><span>RED</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="blu" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/blu-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-blu"><img src="../../assets/logos/blu.png" alt="" width="28" height="28"><span>BLU</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="australium" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/australium-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-australium"><img src="../../assets/logos/australium.png" alt="" width="28" height="28"><span>Australium</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="carbon" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/carbon-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-carbon"><img src="../../assets/logos/carbon.png" alt="" width="28" height="28"><span>Carbon</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="toxic" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/toxic-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-toxic"><img src="../../assets/logos/toxic.png" alt="" width="28" height="28"><span>Toxic</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="unusual" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/unusual-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-unusual"><img src="../../assets/logos/unusual.png" alt="" width="28" height="28"><span>Unusual</span><span>Dark</span></span>
-      </button>
-      <button type="button" class="tile" data-pick="minimal" aria-pressed="false">
+      </figure>
+      <figure class="tile">
         <img src="../../assets/screens/themes/minimal-1x.webp" width="1366" height="820" alt="" loading="lazy">
         <span class="strip strip-minimal"><img src="../../assets/logos/minimal.png" alt="" width="28" height="28"><span>Minimal</span><span>Light</span></span>
-      </button>
+      </figure>
     </div>
   </section>
 
   <section id="install" class="install" aria-labelledby="install-title">
     <div class="install-text">
-      <h2 id="install-title" data-reveal>Install Eternal</h2>
-      <p data-reveal>The Windows and Linux downloads include what they need. You don't have to install .NET or Python first.</p>
-      <p data-reveal>Upgrading from version 1? Your settings, profiles and mod library carry over the first time you open Eternal.</p>
-      <p data-reveal>Eternal downloads updates in the background and installs them when you quit. Choose Restart to update if you want to install one right away, or turn automatic updates off in Settings.</p>
-      <a class="button" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest" data-reveal>Download 2.5.0</a>
+      <h2 id="install-title">Install Eternal</h2>
+      <p>The Windows and Linux downloads include what they need. You don't have to install .NET or Python first.</p>
+      <p>Upgrading from version 1? Your settings, profiles and mod library carry over the first time you open Eternal.</p>
+      <p>Eternal downloads updates in the background and installs them when you quit. Choose Restart to update if you want to install one right away, or turn automatic updates off in Settings.</p>
+      <a class="button" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Download 2.5.0</a>
     </div>
-    <div class="slip slip-steps" data-reveal>
+    <div class="slip slip-steps">
       <h3>Windows</h3>
       <ul>
         <li><span>Run EternalLauncher-2.5.0-win-x64-setup.exe</span><span>no admin rights needed</span></li>
@@ -316,34 +311,33 @@ bind "f" "voicemenu 0 0"
   </section>
 
   <section id="faq" class="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title" data-reveal>Questions</h2>
+    <h2 id="faq-title">Questions</h2>
     <div class="answers">
-      <p data-reveal><strong>Which games can I use?</strong> Team Fortress 2, TF2 Classified and TF2: Gold Rush. Switch games from the lower-left menu. Each keeps its own mods, settings, profiles and servers. Backpack prices, hit and kill sounds, and see-through weapons are TF2-only.</p>
-      <p data-reveal><strong>Will my mods show up in Casual?</strong> Many visual mods work, including particles, skins, war paints, map textures, props and HUDs, but Valve's whitelist still applies. Full player-model replacements may be reset by the server. Eternal flags known problem models before you launch.</p>
-      <p data-reveal><strong>Are GameBanana downloads checked?</strong> Eternal only downloads from gamebanana.com, checks each file's size and checksum, and requires a passed GameBanana virus scan. These are still community uploads, so choose what you trust.</p>
-      <p data-reveal><strong>Does Eternal patch the game?</strong> No. It doesn't change the game's code or memory. It prepares mod files in the selected game's custom folder and writes only its own marked block to autoexec.cfg.</p>
-      <p data-reveal><strong>Can I start a game from Steam?</strong> Yes. Copy the launch line shown in Config → Launch Options into Steam's launch options for that game.</p>
-      <p data-reveal><strong>Where are my mods stored?</strong> Your library stays in Eternal's data folder. Enabled mods are packed into the game's custom folder before launch. Restore vanilla removes those game files but keeps your library.</p>
-      <p data-reveal><strong>Is Eternal free?</strong> Yes. It's free, open source under the MIT license, and doesn't need an account.</p>
-      <p data-reveal><strong>Need a hand?</strong> Visit the <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord server</a> for help and release news.</p>
-      <p data-reveal><strong>Found a bug?</strong> <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/issues">Open an issue on GitHub</a> and attach your logs. On Linux, find them in <code>~/.local/share/eternal-launcher/logs</code>. On Windows, look in <code>%LOCALAPPDATA%\Eternal TF2 Launcher\logs</code>.</p>
+      <p><strong>Which games can I use?</strong> Team Fortress 2, TF2 Classified and TF2: Gold Rush. Switch games from the lower-left menu. Each keeps its own mods, settings, profiles and servers. Backpack prices, hit and kill sounds, and see-through weapons are TF2-only.</p>
+      <p><strong>Will my mods show up in Casual?</strong> Many visual mods work, including particles, skins, war paints, map textures, props and HUDs, but Valve's whitelist still applies. Full player-model replacements may be reset by the server. Eternal flags known problem models before you launch.</p>
+      <p><strong>Are GameBanana downloads checked?</strong> Eternal only downloads from gamebanana.com, checks each file's size and checksum, and requires a passed GameBanana virus scan. These are still community uploads, so choose what you trust.</p>
+      <p><strong>Does Eternal patch the game?</strong> No. It doesn't change the game's code or memory. It prepares mod files in the selected game's custom folder and writes only its own marked block to autoexec.cfg.</p>
+      <p><strong>Can I start a game from Steam?</strong> Yes. Copy the launch line shown in Config → Launch Options into Steam's launch options for that game.</p>
+      <p><strong>Where are my mods stored?</strong> Your library stays in Eternal's data folder. Enabled mods are packed into the game's custom folder before launch. Restore vanilla removes those game files but keeps your library.</p>
+      <p><strong>Is Eternal free?</strong> Yes. It's free, open source under the MIT license, and doesn't need an account.</p>
+      <p><strong>Need a hand?</strong> Visit the <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord server</a> for help and release news.</p>
+      <p><strong>Found a bug?</strong> <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/issues">Open an issue on GitHub</a> and attach your logs. On Linux, find them in <code>~/.local/share/eternal-launcher/logs</code>. On Windows, look in <code>%LOCALAPPDATA%\Eternal TF2 Launcher\logs</code>.</p>
     </div>
   </section>
 
   <section class="credits" aria-labelledby="credits-title">
     <img class="credits-hat" data-logo src="../../assets/logos/mann-co.png" alt="The Eternal top hat" width="376" height="376" loading="lazy">
     <div class="credits-text">
-      <h2 id="credits-title" data-reveal>Casual mod support, thanks to cueki</h2>
-      <p data-reveal>TF2 Casual mod support comes from cueki's casual-pre-loader, which Eternal bundles unchanged. Eternal brings it together with your settings, servers, GameBanana and the rest of your setup. If you only need the preloader, get it from the original project.</p>
-      <p data-reveal>Thanks to backpack.tf and pricedb.io for prices, GameBanana and its creators for their work, Deadlock Mod Manager for ideas on recovery and file conflicts, and Jeremy Tribby for the Barlow typeface.</p>
-      <a class="button button-ink" href="https://github.com/cueki/casual-pre-loader" data-reveal>casual-pre-loader on GitHub</a>
+      <h2 id="credits-title">Casual mod support, thanks to cueki</h2>
+      <p>TF2 Casual mod support comes from cueki's casual-pre-loader, which Eternal bundles unchanged. Eternal brings it together with your settings, servers, GameBanana and the rest of your setup. If you only need the preloader, get it from the original project.</p>
+      <p>Thanks to backpack.tf and pricedb.io for prices, GameBanana and its creators for their work, Deadlock Mod Manager for ideas on recovery and file conflicts, and Jeremy Tribby for the Barlow typeface.</p>
+      <a class="button button-ink" href="https://github.com/cueki/casual-pre-loader">casual-pre-loader on GitHub</a>
     </div>
   </section>
 
 </main>
 
 <footer class="foot">
-  <p class="foot-name" aria-hidden="true">Eternal</p>
   <div class="foot-links">
     <ul>
       <li><a href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Download</a></li>
@@ -351,7 +345,7 @@ bind "f" "voicemenu 0 0"
       <li><a href="https://discord.gg/CD8mUDDuHr">Discord</a></li>
       <li><a href="https://github.com/holid4y/EternalTF2Launcher/issues">Report a problem</a></li>
     </ul>
-    <p>Eternal 2.5.0 for Windows and Linux. Free and open source under the MIT license. Set in Barlow, SIL Open Font License.</p>
+    <p>Eternal 2.5.0 for Windows and Linux. Free and open source under the MIT license.</p>
   </div>
   <div class="foot-legal">
     <p>Not affiliated with Valve. Team Fortress 2 is a trademark of Valve Corporation.</p>

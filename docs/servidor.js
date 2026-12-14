@@ -1,4 +1,4 @@
-// Servidor tab: mode tabs, the join console and the map pictures. site.js handles the rest.
+// Servidor tab: mode tabs and the map pictures. site.js handles the rest.
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -74,26 +74,6 @@ if (modeName && tablist) {
     history.replaceState(null, "", location.pathname);
   }).observe(modeName, { childList: true, characterData: true, subtree: true });
 }
-
-// The join console plays once when it scrolls into view.
-const screen = document.querySelector("[data-console]");
-if (screen) {
-  const lines = [...screen.querySelectorAll("[data-line]")];
-  const play = () => {
-    if (still.matches) { lines.forEach((l) => l.classList.add("is-on")); return; }
-    let t = 0;
-    for (const line of lines) {
-      setTimeout(() => line.classList.add("is-on"), t);
-      t += line.classList.contains("sv-dl") ? 1000 : 520;
-    }
-  };
-  new IntersectionObserver((entries, obs) => {
-    if (!entries[0].isIntersecting) return;
-    obs.disconnect();
-    play();
-  }, { threshold: 0.35 }).observe(screen);
-}
-
 
 // Map preview: one card follows whichever map is under the mouse or has keyboard focus.
 const peek = document.querySelector("[data-peek-card]");

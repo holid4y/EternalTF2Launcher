@@ -7,16 +7,11 @@
 <title>Servidor | Rede Eternal</title>
 <meta name="description" content="RedeEternalBR, servidor brasileiro de Team Fortress 2 com Vanilla+, Mann vs. Machine, Saxton Hale, Zombie e Medieval. Mapas, modelos e sons chegam sozinhos quando você entra.">
 <link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
-<link rel="preload" href="../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../assets/fonts/TF2Build.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../servidor.css">
 <script>
   document.documentElement.classList.add("js");
-  try {
-    var saved = localStorage.getItem("eternal-theme");
-    if (saved === "midnight") saved = "unusual";
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (e) {}
 </script>
 <script src="../site.js" defer></script>
 <script src="../servidor.js" defer></script>
@@ -37,16 +32,16 @@
 <main id="top">
 
   <section class="hero sv-hero" aria-labelledby="title">
-    <h1 id="title" class="sv-title"><span>RedeEternal</span><span>BR</span></h1>
+    <h1 id="title">O servidor</h1>
     <div class="hero-text">
-      <p class="lead sv-rise" style="--i:2">Servidor brasileiro de Team Fortress 2 com cinco modos de jogo. Mapas, modelos e sons novos chegam no seu jogo sozinhos quando você entra.</p>
-      <div class="hero-actions sv-rise" style="--i:3">
-        <a class="button button-ink" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Entrar no servidor</a>
-        <a class="link" href="#entrar">Como entrar</a>
+      <p class="lead">Tudo o que o RedeEternalBR tem: os cinco modos, cada mapa da rotação, os comandos e as regras.</p>
+      <div class="hero-actions">
+        <a class="button" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Entrar no servidor</a>
+        <a class="link" href="../#entrar">Como entrar</a>
         <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord</a>
       </div>
     </div>
-    <figure class="live hero-live sv-rise" style="--i:3" data-live aria-live="polite">
+    <figure class="live hero-live" data-live aria-live="polite">
       <div class="live-shot" data-live-shot></div>
       <div class="live-body">
         <p class="live-state" data-live-state>Servidor</p>
@@ -63,35 +58,15 @@
   </section>
 
   <section class="sv-atlas" aria-labelledby="atlas-title">
-    <div class="sv-atlas-text">
-      <h2 id="atlas-title" data-reveal>Você só precisa do TF2</h2>
-      <p data-reveal style="--i:1">Mapas, modelos e sons do servidor chegam pelo próprio jogo quando você conecta. O download acontece uma vez, e o que já foi baixado fica guardado. Não tem pacote para baixar no site nem pasta <code>custom</code> para arrumar.</p>
-      <p data-reveal style="--i:2">Com o Eternal Launcher, tudo isso é baixado antes de você entrar, e o jogo carrega direto.</p>
-      <dl class="sv-facts">
-        <div data-reveal style="--i:3"><dt>91</dt><dd>mapas além dos oficiais. Só o mapa da vez é baixado.</dd></div>
-        <div data-reveal style="--i:4"><dt>19</dt><dd>modelos de personagem, com pelo menos um para cada classe.</dd></div>
-        <div data-reveal style="--i:5"><dt>0</dt><dd>arquivos para instalar manualmente.</dd></div>
-      </dl>
-    </div>
-    <figure class="sv-console" data-console>
-      <div class="sv-console-screen" aria-hidden="true">
-        <p class="sv-line" data-line>] connect jogar.redeeternal.com.br:5358</p>
-        <p class="sv-line" data-line>Conectando a jogar.redeeternal.com.br:5358...</p>
-        <p class="sv-line sv-dl" data-line><span>maps/cp_granary_pro_rc8.bsp</span><span>13,9 MB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>models/eternal/soldier_eagle/soldier.vvd</span><span>709 KB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>materials/eternal/soldier_eagle/…/eagle_solly_red.vtf</span><span>2,7 MB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>sound/vsh_rewrite/seeman/theme.mp3</span><span>2,1 MB</span><i style="--w:1"></i></p>
-        <p class="sv-line" data-line>Enviando informações do cliente...</p>
-        <p class="sv-line sv-done" data-line>Você entrou no RedeEternalBR.</p>
-      </div>
-      <figcaption>Mais ou menos o que aparece no console na primeira vez que você entra.</figcaption>
-    </figure>
+    <h2 id="atlas-title">Você só precisa do TF2</h2>
+    <p>São 91 mapas além dos oficiais e 19 modelos de personagem, e nada disso precisa ser instalado. O jogo baixa o que faltar quando você conecta, só o mapa da vez, e guarda para a próxima. Nada de pacote no site nem de pasta <code>custom</code>.</p>
+    <p>Quem usa o <a class="link" href="../launcher/">Eternal Launcher</a> já entra com tudo baixado.</p>
   </section>
 
   <section id="modos" class="sv-modes" aria-labelledby="modos-title">
     <div class="section-head">
-      <h2 id="modos-title" data-reveal>Modos e mapas</h2>
-      <p class="statement" data-reveal style="--i:1">A cada 30 minutos o servidor abre uma votação para trocar de modo. Para votar antes disso, digite <code>!modo</code> no chat.</p>
+      <h2 id="modos-title">Modos e mapas</h2>
+      <p class="statement">A cada meia hora abre uma votação de modo. Quer trocar antes? Digite <code>!modo</code> no chat.</p>
     </div>
 
     <div class="sv-tabs" role="tablist" aria-label="Modos de jogo" data-tabs>
@@ -167,52 +142,19 @@
   </section>
 
   <section class="sv-extras" aria-labelledby="extras-title">
-    <h2 id="extras-title" data-reveal>O que tem de diferente</h2>
-    <dl class="sv-extra-list">
-      <div data-reveal>
-        <dt>Qualquer item</dt>
-        <dd><code>!itens</code> equipa qualquer arma ou cosmético do jogo, salvo por classe. Australium em dourado, rosa, lima, violeta e turquesa, que aparece até em primeira pessoa.</dd>
-      </div>
-      <div data-reveal>
-        <dt>Modelos novos</dt>
-        <dd><code>!modelo</code> troca o modelo da sua classe. Os chapéus se ajustam ao corpo novo ou somem, para não atravessar o modelo, e quem não escolheu nada continua com o jogo normal.</dd>
-      </div>
-      <div data-reveal>
-        <dt>Bots que jogam</dt>
-        <dd>Os bots ocupam as vagas vazias, vão atrás do inimigo, avisam quando veem um spy e saem quando entra gente. Sempre tem partida, até de madrugada.</dd>
-      </div>
-      <div data-reveal>
-        <dt>Cheater vira sapo</dt>
-        <dd>Cheater conhecido entra congelado, e quem está jogando vota entre kick e sapo. O sapo não morre e não causa dano. Depois de 12 horas ele fica travado no spawn até sair, e se voltar tem votação de novo.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section id="entrar" class="install" aria-labelledby="entrar-title">
-    <div class="install-text">
-      <h2 id="entrar-title" data-reveal>Como entrar</h2>
-      <p data-reveal style="--i:1">O botão Entrar abre o TF2 pela Steam e já conecta. Também dá para achar o servidor no navegador de servidores do jogo, na aba Internet, buscando por RedeEternalBR.</p>
-      <a class="button" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358" data-reveal style="--i:2">Entrar no servidor</a>
-    </div>
-    <div class="slip slip-steps" data-reveal style="--i:1">
-      <h3>Pelo console</h3>
-      <ol>
-        <li><span>Ative o console</span><span>Opções, Avançado</span></li>
-        <li><span>Aperte <code>'</code> dentro do jogo</span></li>
-        <li><code>connect jogar.redeeternal.com.br:5358</code></li>
-      </ol>
-      <h3>Se o download travar</h3>
-      <ol>
-        <li><span><code>cl_downloadfilter all</code> e entre de novo</span></li>
-      </ol>
-      <p class="slip-end">Lá dentro, !comandos mostra o resto</p>
+    <h2 id="extras-title">O que tem de diferente</h2>
+    <div class="sv-extra-text">
+      <p><b>Qualquer item.</b> O <code>!itens</code> equipa qualquer arma ou cosmético do jogo, inclusive as versões Australium, e guarda a escolha por classe.</p>
+      <p><b>Modelos novos.</b> O <code>!modelo</code> troca o modelo da sua classe. Chapéu que não encaixa no corpo novo some em vez de atravessar, e quem não escolheu nada vê o jogo normal.</p>
+      <p><b>Bots.</b> Eles ocupam as vagas vazias, vão atrás do inimigo, avisam quando veem spy e saem quando entra gente. É por isso que tem partida até de madrugada.</p>
+      <p><b>Cheater vira sapo.</b> Cheater conhecido entra congelado e quem está jogando vota: kick ou sapo. O sapo não morre e não dá dano. Depois de 12 horas ele fica preso no spawn até sair, e se voltar tem votação de novo.</p>
     </div>
   </section>
 
-  <section class="commands" aria-labelledby="comandos-title">
+  <section id="comandos" class="commands" aria-labelledby="comandos-title">
     <div class="commands-text">
-      <h2 id="comandos-title" data-reveal>Comandos</h2>
-      <p data-reveal style="--i:1">Digite no chat. Todos têm nome em português, e os nomes em inglês também funcionam.</p>
+      <h2 id="comandos-title">Comandos</h2>
+      <p>Digite no chat. Todos têm nome em português, e os nomes em inglês também funcionam.</p>
     </div>
     <dl>
       <dt>!itens</dt><dd>Qualquer arma ou cosmético, salvo por classe.</dd>
@@ -228,18 +170,18 @@
 
   <section class="sv-house" aria-labelledby="casa-title">
     <div class="sv-house-rules">
-      <h2 id="casa-title" data-reveal>Regras da casa</h2>
+      <h2 id="casa-title">Regras da casa</h2>
       <dl>
-        <div data-reveal style="--i:1"><dt>Respeito</dt><dd>Zoeira pode, perseguir os outros não.</dd></div>
-        <div data-reveal style="--i:2"><dt>Sem cheat</dt><dd>Quem for pego entra congelado, e os jogadores votam entre kick e sapo.</dd></div>
-        <div data-reveal style="--i:3"><dt>Sprays liberados</dt><dd>Sprays e Conscientious Objectors com conteúdo adulto são permitidos. Para não ver sprays, digite <code>cl_spraydisable 1</code> no console. Mire num spray para ver de quem é.</dd></div>
+        <div><dt>Respeito</dt><dd>Zoeira pode, perseguir os outros não.</dd></div>
+        <div><dt>Sem cheat</dt><dd>Quem for pego entra congelado, e os jogadores votam entre kick e sapo.</dd></div>
+        <div><dt>Sprays liberados</dt><dd>Sprays e Conscientious Objectors com conteúdo adulto são permitidos. Para não ver sprays, digite <code>cl_spraydisable 1</code> no console. Mire num spray para ver de quem é.</dd></div>
       </dl>
     </div>
     <div class="sv-house-inside">
-      <h2 data-reveal>Por dentro</h2>
-      <p data-reveal style="--i:1">O RedeEternalBR roda num servidor Linux próprio. A conexão passa por um túnel do playit.gg e os downloads vêm da Cloudflare.</p>
-      <p data-reveal style="--i:2">Os plugins principais são próprios, feitos em cima do SourceMod e de vários plugins da comunidade. O código está no GitHub, com os créditos de cada um.</p>
-      <a class="link" href="https://github.com/holid4y/EternalSBR" data-reveal style="--i:3">Ver o código do servidor</a>
+      <h2>Por dentro</h2>
+      <p>O RedeEternalBR roda num servidor Linux próprio. A conexão passa por um túnel do playit.gg e os downloads vêm da Cloudflare.</p>
+      <p>Os plugins principais são próprios, feitos em cima do SourceMod e de vários plugins da comunidade. O código está no GitHub, com os créditos de cada um.</p>
+      <a class="link" href="https://github.com/holid4y/EternalSBR">Ver o código do servidor</a>
     </div>
   </section>
 
@@ -251,7 +193,6 @@
 </figure>
 
 <footer class="foot">
-  <p class="foot-name" aria-hidden="true">Eternal</p>
   <div class="foot-links">
     <ul>
       <li><a href="../">Início</a></li>

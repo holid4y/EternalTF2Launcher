@@ -4,50 +4,6 @@ if (location.hostname.endsWith("github.io")) {
   location.replace("https://www.redeeternal.com.br" + path + location.search + location.hash);
 }
 
-const root = document.documentElement;
-const logos = document.querySelectorAll("[data-logo]");
-const favicon = document.querySelector('link[rel="icon"]');
-const tiles = document.querySelectorAll("[data-pick]");
-const heroShot = document.querySelector("[data-shot]");
-// Pages sit at different depths, so paths are resolved from the stylesheet, which is at the root.
-const base = document.querySelector('link[rel="stylesheet"]').href;
-const at = (path) => new URL(path, base).href;
-
-function showTheme(id) {
-  root.dataset.theme = id;
-  for (const tile of tiles) tile.setAttribute("aria-pressed", String(tile.dataset.pick === id));
-  const logo = at(`assets/logos/${id}.png`);
-  for (const img of logos) img.src = logo;
-  favicon.href = logo;
-  if (!heroShot) return;
-  const shot = at(`assets/screens/themes/${id}`);
-  heroShot.srcset = `${shot}-1x.webp 1366w, ${shot}-2x.webp 2732w`;
-  heroShot.src = `${shot}-1x.webp`;
-  const full = heroShot.closest("a");
-  if (full) full.href = `${shot}-2x.webp`;
-}
-
-function pick(tile) {
-  showTheme(tile.dataset.pick);
-  try {
-    localStorage.setItem("eternal-theme", tile.dataset.pick);
-  } catch {
-    // Private windows can refuse storage. The theme still applies for this visit.
-  }
-}
-
-for (const tile of tiles) tile.addEventListener("click", () => pick(tile));
-showTheme(root.dataset.theme || "mann-co");
-
-const reveal = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add("is-in");
-    reveal.unobserve(entry.target);
-  }
-}, { rootMargin: "100000px 0px -10% 0px" });
-document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
-
 const stage = document.querySelectorAll(".story-stage img");
 const steps = document.querySelectorAll(".step");
 const follow = new IntersectionObserver((entries) => {

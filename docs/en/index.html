@@ -8,15 +8,10 @@
 <meta name="description" content="RedeEternalBR, a Brazilian Team Fortress 2 server: Vanilla+, Mann vs. Machine, Saxton Hale, Zombie and Medieval in one place, with bots when it is quiet. And Eternal, a mod launcher for TF2.">
 <link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
 <link rel="alternate" hreflang="pt-BR" href="../">
-<link rel="preload" href="../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../assets/fonts/TF2Build.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <script>
   document.documentElement.classList.add("js");
-  try {
-    var saved = localStorage.getItem("eternal-theme");
-    if (saved === "midnight") saved = "unusual";
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (e) {}
 </script>
 <script src="../site.js" defer></script>
 </head>
@@ -36,11 +31,11 @@
 <main id="top">
 
   <section class="hero" aria-labelledby="title">
-    <h1 id="title">Official Eternal <br class="phone-break">Server</h1>
+    <h1 id="title">RedeEternalBR</h1>
     <div class="hero-text">
-      <p class="lead">RedeEternalBR runs Vanilla+, Mann vs. Machine, Saxton Hale, Zombie and Medieval on one server, and the people playing pick the next one. When it is quiet, bots fill the teams. Chat and menus are in Portuguese.</p>
+      <p class="lead">A Brazilian TF2 server. It runs Vanilla+, Mann vs. Machine, Saxton Hale, Zombie and Medieval, and whoever is playing votes on the next mode. Late at night, when nobody is on, bots keep the match going. Chat and menus are in Portuguese.</p>
       <div class="hero-actions">
-        <a class="button button-ink" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Join the server</a>
+        <a class="button" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Join the server</a>
         <a class="link" href="#entrar">How to join</a>
         <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord</a>
       </div>
@@ -63,11 +58,11 @@
 
   <section id="entrar" class="install" aria-labelledby="entrar-title">
     <div class="install-text">
-      <h2 id="entrar-title" data-reveal>How to join</h2>
-      <p data-reveal>The Join button opens TF2 through Steam and connects. You can also find the server in the game's server browser, on the Internet tab, by searching for RedeEternalBR.</p>
-      <p data-reveal>Maps, models and sounds download on your first visit. Nothing to install first.</p>
+      <h2 id="entrar-title">How to join</h2>
+      <p>The Join button opens TF2 through Steam and connects. You can also find the server in the game's server browser, on the Internet tab, by searching for RedeEternalBR.</p>
+      <p>Maps, models and sounds download on your first visit. Nothing to install first.</p>
     </div>
-    <div class="slip slip-steps" data-reveal>
+    <div class="slip slip-steps">
       <h3>From the console</h3>
       <ul>
         <li><span>Turn the console on in Options → Advanced</span></li>
@@ -83,107 +78,41 @@
   </section>
 
   <section id="modos" class="modes" aria-labelledby="modos-title">
-    <div class="section-head">
-      <h2 id="modos-title" data-reveal>The modes</h2>
-      <p class="statement" data-reveal>Every so often the server holds a vote to change modes. To vote sooner, type !mode.</p>
-    </div>
-    <ol class="mode-rows">
-      <li class="mode-row" data-reveal>
-        <figure class="mode-shot"><img src="../assets/maps/pl_upward.webp" alt="" width="960" height="540" loading="lazy"></figure>
-        <div class="mode-text">
-          <h3>Vanilla+</h3>
-          <p>Regular TF2 on official and community maps, Payload Race included. Bots fill the teams and leave as people join. Lopsided teams? !scramble.</p>
-          <a class="link" href="server/#vanilla">See the maps</a>
-        </div>
-      </li>
-      <li class="mode-row" data-reveal>
-        <figure class="mode-shot"><img src="../assets/maps/mvm_mannworks.webp" alt="" width="960" height="540" loading="lazy"></figure>
-        <div class="mode-text">
-          <h3>Mann vs. Machine</h3>
-          <p>Everyone against waves of robots. The wave starts once half the team presses F4, so nobody waits on whoever is still loading. RED full? Type !robot and play as a robot.</p>
-          <a class="link" href="server/#mvm">See the maps</a>
-        </div>
-      </li>
-      <li class="mode-row" data-reveal>
-        <figure class="mode-shot"><img src="../assets/maps/vsh_manncohq_v16.webp" alt="" width="960" height="540" loading="lazy"></figure>
-        <div class="mode-text">
-          <h3>Saxton Hale</h3>
-          <p>One player becomes the boss and everyone else tries to take them down. !fila shows who is next, and !chefe opens the boss and class menu.</p>
-          <a class="link" href="server/#vsh">See the maps</a>
-        </div>
-      </li>
-      <li class="mode-row" data-reveal>
-        <figure class="mode-shot"><img src="../assets/maps/zi_sanitarium.webp" alt="" width="960" height="540" loading="lazy"></figure>
-        <div class="mode-text">
-          <h3>Zombie</h3>
-          <p>Die on RED and you come back as a zombie. Survivors hold out until time runs out, and the zombies hunt the last one standing.</p>
-          <a class="link" href="server/#zombie">See the maps</a>
-        </div>
-      </li>
-      <li class="mode-row" data-reveal>
-        <figure class="mode-shot"><img src="../assets/maps/cp_degrootkeep.webp" alt="" width="960" height="540" loading="lazy"></figure>
-        <div class="mode-text">
-          <h3>Medieval</h3>
-          <p>Melee weapons, bows and shields only, on castle maps.</p>
-          <a class="link" href="server/#medieval">See the maps</a>
-        </div>
-      </li>
+    <h2 id="modos-title">The modes</h2>
+    <p class="modes-note">Every half hour there is a mode vote. Want to switch sooner? Type !mode in chat.</p>
+    <ol class="mode-list">
+      <li><a href="server/#vanilla"><img src="../assets/maps/pl_upward.webp" alt="" width="960" height="540" loading="lazy"><b>Vanilla+</b><span>Regular TF2 on official and community maps, Payload Race included. Lopsided teams? !scramble.</span><em>91 maps</em></a></li>
+      <li><a href="server/#mvm"><img src="../assets/maps/mvm_mannworks.webp" alt="" width="960" height="540" loading="lazy"><b>Mann vs. Machine</b><span>Robot waves, with community missions. A wave starts once half the team is ready (F4). RED full? !robot puts you on the robots' side.</span><em>17 maps</em></a></li>
+      <li><a href="server/#vsh"><img src="../assets/maps/vsh_manncohq_v16.webp" alt="" width="960" height="540" loading="lazy"><b>Saxton Hale</b><span>One player is the boss, everyone else tries to take them down. !fila shows who is next and !chefe picks the boss.</span><em>12 maps</em></a></li>
+      <li><a href="server/#zombie"><img src="../assets/maps/zi_sanitarium.webp" alt="" width="960" height="540" loading="lazy"><b>Zombie</b><span>Die on RED and you come back as a zombie. Whoever is left holds out until time runs out.</span><em>10 maps</em></a></li>
+      <li><a href="server/#medieval"><img src="../assets/maps/cp_degrootkeep.webp" alt="" width="960" height="540" loading="lazy"><b>Medieval</b><span>Melee, bows and shields only, on castle maps.</span><em>10 maps</em></a></li>
     </ol>
-  </section>
-
-  <section class="perks" aria-labelledby="perks-title">
-    <div class="section-head">
-      <h2 id="perks-title" data-reveal>What is different here</h2>
-    </div>
-    <dl class="perk-list">
-      <div data-reveal><dt>Any item</dt><dd>!items equips any weapon or cosmetic in the game, saved per class. Australium in gold, pink, lime, violet and turquoise, shown in first person too.</dd></div>
-      <div data-reveal><dt>Character models</dt><dd>!mm swaps your class model for one of the server models. It downloads on your first visit.</dd></div>
-      <div data-reveal><dt>Bots that play</dt><dd>Bots take the empty slots, go after the enemy and leave as people join. There is always a game, even late at night.</dd></div>
-      <div data-reveal><dt>Cheaters become frogs</dt><dd>Known cheaters join frozen, and the players vote: kick or frog. A frog can't die and can't deal damage. After 12 hours it gets stuck in spawn until it leaves, and coming back means a new vote.</dd></div>
-    </dl>
-  </section>
-
-  <section id="comandos" class="commands" aria-labelledby="comandos-title">
-    <div class="commands-text">
-      <h2 id="comandos-title" data-reveal>Commands</h2>
-      <p data-reveal>Type them in chat. Each has a Portuguese name, and the English ones work too.</p>
-    </div>
-    <dl data-reveal>
-      <dt>!items</dt><dd>Any weapon or cosmetic, saved per class.</dd>
-      <dt>!mm</dt><dd>Swaps your class model.</dd>
-      <dt>!mode</dt><dd>Starts a vote to change modes.</dd>
-      <dt>!rtv</dt><dd>Vote to change the map. !nominate suggests one.</dd>
-      <dt>!nextmap</dt><dd>Shows the next map. !timeleft shows the time left.</dd>
-      <dt>!scramble</dt><dd>In Vanilla+ and Medieval, vote to shuffle the teams.</dd>
-      <dt>!fila</dt><dd>In Saxton Hale, shows who is the next boss.</dd>
-      <dt>!commands</dt><dd>All of the above in one menu.</dd>
-    </dl>
+    <p class="modes-more">Commands, items, models and what happens to cheaters: <a class="link" href="server/">server page</a>.</p>
   </section>
 
   <section id="regras" class="rules" aria-labelledby="regras-title">
-    <h2 id="regras-title" data-reveal>House rules</h2>
+    <h2 id="regras-title">House rules</h2>
     <ol>
-      <li data-reveal><h3>Respect</h3><p>Banter is fine, going after people is not.</p></li>
-      <li data-reveal><h3>No cheats</h3><p>Anyone caught joins frozen, and the players vote: kick or frog.</p></li>
-      <li data-reveal><h3>Sprays allowed</h3><p>Sprays and Conscientious Objectors with adult content are allowed. To hide sprays, type <code>cl_spraydisable 1</code> in the console.</p></li>
+      <li><h3>Respect</h3><p>Banter is fine, going after people is not.</p></li>
+      <li><h3>No cheats</h3><p>Anyone caught joins frozen, and the players vote: kick or frog.</p></li>
+      <li><h3>Sprays allowed</h3><p>Sprays and Conscientious Objectors with adult content are allowed. To hide sprays, type <code>cl_spraydisable 1</code> in the console.</p></li>
     </ol>
   </section>
 
   <section class="launcher-band" aria-labelledby="launcher-title">
-    <figure class="launcher-band-shot" data-reveal>
+    <figure class="launcher-band-shot">
       <img data-shot src="../assets/screens/themes/mann-co-1x.webp" srcset="../assets/screens/themes/mann-co-1x.webp 1366w, ../assets/screens/themes/mann-co-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="Eternal open on the GameBanana tab, with a grid of TF2 mods" loading="lazy">
     </figure>
     <div class="launcher-band-text">
-      <h2 id="launcher-title" data-reveal>Eternal, the launcher</h2>
-      <p data-reveal>Mods that load in Casual, GameBanana inside the app, settings in plain words and one server list. For TF2, TF2 Classified and Gold Rush, on Windows and Linux, free.</p>
-      <a class="button" href="launcher/" data-reveal>See what Eternal does</a>
+      <h2 id="launcher-title">Eternal, the launcher</h2>
+      <p>Mods that load in Casual, GameBanana inside the app, settings in plain words and one server list. For TF2, TF2 Classified and Gold Rush, on Windows and Linux, free.</p>
+      <a class="button" href="launcher/">See what Eternal does</a>
     </div>
   </section>
 
 </main>
 
 <footer class="foot">
-  <p class="foot-name" aria-hidden="true">Eternal</p>
   <div class="foot-links">
     <ul>
       <li><a href="server/">Server</a></li>
