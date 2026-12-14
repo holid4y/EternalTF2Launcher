@@ -4,6 +4,11 @@ if (location.hostname.endsWith("github.io")) {
   location.replace("https://www.redeeternal.com.br" + path + location.search + location.hash);
 }
 
+const root = document.documentElement;
+// Pages sit at different depths, so paths are resolved from the stylesheet, which is at the root.
+const base = document.querySelector('link[rel="stylesheet"]').href;
+const at = (path) => new URL(path, base).href;
+
 const stage = document.querySelectorAll(".story-stage img");
 const steps = document.querySelectorAll(".step");
 const follow = new IntersectionObserver((entries) => {
@@ -51,13 +56,6 @@ function showStatus(s) {
     field("address", s.address);
     for (const a of document.querySelectorAll("[data-live-join]")) a.href = `steam://connect/${s.address}`;
   }
-}
-
-// A mode without its picture yet keeps only the text.
-for (const img of document.querySelectorAll(".mode-shot img")) {
-  const drop = () => img.closest(".mode-shot").remove();
-  if (img.complete && !img.naturalWidth) drop();
-  else img.addEventListener("error", drop);
 }
 
 // The current map: its picture in the status card, and a mark on the Maps page.
