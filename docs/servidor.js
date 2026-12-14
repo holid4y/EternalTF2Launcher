@@ -1,4 +1,4 @@
-// Servidor tab: mode tabs, the join console and the model ticker. site.js handles the rest.
+// Servidor tab: mode tabs, the join console and the map pictures. site.js handles the rest.
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -94,15 +94,6 @@ if (screen) {
   }, { threshold: 0.35 }).observe(screen);
 }
 
-// The ticker needs a second copy of the names to loop without a jump.
-const row = document.querySelector(".sv-ticker-row");
-if (row) {
-  for (const li of [...row.children]) {
-    const copy = li.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    row.append(copy);
-  }
-}
 
 // Map preview: one card follows whichever map is under the mouse or has keyboard focus.
 const peek = document.querySelector("[data-peek-card]");

@@ -67,9 +67,6 @@
 .sv-extra-list dt { font: 800 var(--s-2)/0.95 var(--display); text-transform: uppercase; }
 .sv-extra-list dd { margin: 0; font-size: var(--s-4); }
 .sv-extras code { background: rgb(0 0 0 / 0.16); }
-.sv-ticker { margin-top: 80px; overflow: hidden; }
-.sv-ticker-row { display: flex; gap: 48px; width: max-content; font: 800 var(--s-2)/1 var(--display); text-transform: uppercase; white-space: nowrap; }
-.sv-ticker-row li:nth-child(even) { color: var(--bg); transition: color var(--t-theme) ease; }
 
 /* Rules and how it runs, side by side */
 .sv-house { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 64px; align-items: start; padding: 0 var(--margin) var(--section); }
@@ -99,8 +96,6 @@
   .sv-panel.is-entering .sv-panel-text { animation: sv-up 600ms var(--ease-expo) both; }
   .sv-panel.is-entering .map { animation: sv-up 500ms var(--ease-expo) both; animation-delay: calc(min(var(--n, 0), 24) * 18ms); }
 
-  .sv-ticker-row { animation: sv-ticker 60s linear infinite; }
-  .sv-ticker:hover .sv-ticker-row { animation-play-state: paused; }
 
   .sv-chips .map { transition: transform var(--t-hover) var(--ease-out), background-color var(--t-theme) ease; }
   .sv-extra-list div { transition: transform var(--t-hover) var(--ease-out), opacity 600ms ease; }
@@ -108,16 +103,12 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .sv-chips .map:hover { transform: translateY(-2px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sv-ticker { overflow-x: auto; }
-}
 
 @keyframes sv-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes sv-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
   100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); }
 }
-@keyframes sv-ticker { to { transform: translateX(-50%); } }
 
 @media (max-width: 900px) {
   .sv-atlas-text, .sv-console, .sv-panel-text, .sv-maps, .sv-house-rules, .sv-house-inside { grid-column: 1 / -1; }
