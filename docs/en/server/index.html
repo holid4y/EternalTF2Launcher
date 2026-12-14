@@ -65,12 +65,12 @@
   <section class="sv-atlas" aria-labelledby="atlas-title">
     <div class="sv-atlas-text">
       <h2 id="atlas-title" data-reveal>All you need is TF2</h2>
-      <p data-reveal style="--i:1">Everything that makes this server different lives on its side. When you connect, the game downloads what it is missing, once, and keeps it for next time. No pack to download from the site and no <code>custom</code> folder to sort out.</p>
-      <p data-reveal style="--i:2">I call it Project Atlas, because the server carries everything.</p>
+      <p data-reveal style="--i:1">The server's maps, models and sounds reach you through the game itself when you connect. They download once and stay saved. No pack to download from the site and no <code>custom</code> folder to sort out.</p>
+      <p data-reveal style="--i:2">With the Eternal Launcher, all of it downloads before you join and the game loads straight in.</p>
       <dl class="sv-facts">
-        <div data-reveal style="--i:3"><dt>91</dt><dd>maps besides the official ones. You only download the map that is running.</dd></div>
-        <div data-reveal style="--i:4"><dt>19</dt><dd>character models, at least one for each of the nine classes.</dd></div>
-        <div data-reveal style="--i:5"><dt>0</dt><dd>files to install by hand. Downloads come from Cloudflare, not from my house, so they are quick.</dd></div>
+        <div data-reveal style="--i:3"><dt>91</dt><dd>maps besides the official ones. Only the current map is downloaded.</dd></div>
+        <div data-reveal style="--i:4"><dt>19</dt><dd>character models, with at least one for every class.</dd></div>
+        <div data-reveal style="--i:5"><dt>0</dt><dd>files to install by hand.</dd></div>
       </dl>
     </div>
     <figure class="sv-console" data-console>
@@ -78,8 +78,8 @@
         <p class="sv-line" data-line>] connect jogar.redeeternal.com.br:5358</p>
         <p class="sv-line" data-line>Connecting to jogar.redeeternal.com.br:5358...</p>
         <p class="sv-line sv-dl" data-line><span>maps/cp_granary_pro_rc8.bsp</span><span>13.9 MB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>models/eternal/femmepyro_default/…/dec16_pyro_the_flamedeer.vvd</span><span>34 KB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>materials/eternal/femmepyro_default/…/flamedeer_color.vtf</span><span>248 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>models/eternal/soldier_eagle/soldier.vvd</span><span>709 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>materials/eternal/soldier_eagle/…/eagle_solly_red.vtf</span><span>2.7 MB</span><i style="--w:1"></i></p>
         <p class="sv-line sv-dl" data-line><span>sound/vsh_rewrite/seeman/theme.mp3</span><span>2.1 MB</span><i style="--w:1"></i></p>
         <p class="sv-line" data-line>Sending client info...</p>
         <p class="sv-line sv-done" data-line>You joined RedeEternalBR.</p>
@@ -179,7 +179,7 @@
       </div>
       <div data-reveal>
         <dt>Bots that play</dt>
-        <dd>Bots take the empty slots, go after the enemy, call out spies and leave when people join. You can play at 3 a.m.</dd>
+        <dd>Bots take the empty slots, go after the enemy, call out spies and leave when people join. There is always a game, even late at night.</dd>
       </div>
       <div data-reveal>
         <dt>Cheaters become frogs</dt>
@@ -232,12 +232,13 @@
       <dl>
         <div data-reveal style="--i:1"><dt>Respect</dt><dd>Banter is fine, harassing people is not.</dd></div>
         <div data-reveal style="--i:2"><dt>No cheats</dt><dd>Anyone caught joins frozen, and the players vote between a kick and a frog.</dd></div>
+        <div data-reveal style="--i:3"><dt>Sprays allowed</dt><dd>Sprays and Conscientious Objectors with adult content are allowed. To hide sprays, type <code>cl_spraydisable 1</code> in the console. Aim at a spray to see whose it is.</dd></div>
       </dl>
     </div>
     <div class="sv-house-inside">
       <h2 data-reveal>Under the hood</h2>
-      <p data-reveal style="--i:1">RedeEternalBR runs on a small Linux PC at my house, with no port open on the router. You come in through a playit tunnel, and downloads come from a Cloudflare bucket.</p>
-      <p data-reveal style="--i:2">I wrote the main plugins, on top of SourceMod and many community plugins. The code is on GitHub, with credit for each one.</p>
+      <p data-reveal style="--i:1">RedeEternalBR runs on its own Linux server. Connections go through a playit.gg tunnel and downloads come from Cloudflare.</p>
+      <p data-reveal style="--i:2">The main plugins are our own, built on SourceMod and many community plugins. The code is on GitHub, with credit for each one.</p>
       <a class="link" href="https://github.com/holid4y/EternalSBR" data-reveal style="--i:3">See the server code</a>
     </div>
   </section>

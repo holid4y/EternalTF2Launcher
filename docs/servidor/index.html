@@ -65,12 +65,12 @@
   <section class="sv-atlas" aria-labelledby="atlas-title">
     <div class="sv-atlas-text">
       <h2 id="atlas-title" data-reveal>Você só precisa do TF2</h2>
-      <p data-reveal style="--i:1">Tudo o que esse servidor tem de diferente fica do lado dele. Quando você conecta, o jogo baixa o que falta, uma vez só, e guarda para a próxima. Não tem pacote para baixar no site nem pasta <code>custom</code> para arrumar.</p>
-      <p data-reveal style="--i:2">Chamo isso de Projeto Atlas, porque quem carrega tudo é o servidor.</p>
+      <p data-reveal style="--i:1">Mapas, modelos e sons do servidor chegam pelo próprio jogo quando você conecta. O download acontece uma vez, e o que já foi baixado fica guardado. Não tem pacote para baixar no site nem pasta <code>custom</code> para arrumar.</p>
+      <p data-reveal style="--i:2">Com o Eternal Launcher, tudo isso é baixado antes de você entrar, e o jogo carrega direto.</p>
       <dl class="sv-facts">
-        <div data-reveal style="--i:3"><dt>91</dt><dd>mapas fora os oficiais. Você baixa só o mapa que estiver rodando.</dd></div>
-        <div data-reveal style="--i:4"><dt>19</dt><dd>modelos de personagem, pelo menos um para cada uma das nove classes.</dd></div>
-        <div data-reveal style="--i:5"><dt>0</dt><dd>arquivos para instalar à mão. Os downloads vêm da Cloudflare, não da minha casa, então não demoram.</dd></div>
+        <div data-reveal style="--i:3"><dt>91</dt><dd>mapas além dos oficiais. Só o mapa da vez é baixado.</dd></div>
+        <div data-reveal style="--i:4"><dt>19</dt><dd>modelos de personagem, com pelo menos um para cada classe.</dd></div>
+        <div data-reveal style="--i:5"><dt>0</dt><dd>arquivos para instalar manualmente.</dd></div>
       </dl>
     </div>
     <figure class="sv-console" data-console>
@@ -78,8 +78,8 @@
         <p class="sv-line" data-line>] connect jogar.redeeternal.com.br:5358</p>
         <p class="sv-line" data-line>Conectando a jogar.redeeternal.com.br:5358...</p>
         <p class="sv-line sv-dl" data-line><span>maps/cp_granary_pro_rc8.bsp</span><span>13,9 MB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>models/eternal/femmepyro_default/…/dec16_pyro_the_flamedeer.vvd</span><span>34 KB</span><i style="--w:1"></i></p>
-        <p class="sv-line sv-dl" data-line><span>materials/eternal/femmepyro_default/…/flamedeer_color.vtf</span><span>248 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>models/eternal/soldier_eagle/soldier.vvd</span><span>709 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>materials/eternal/soldier_eagle/…/eagle_solly_red.vtf</span><span>2,7 MB</span><i style="--w:1"></i></p>
         <p class="sv-line sv-dl" data-line><span>sound/vsh_rewrite/seeman/theme.mp3</span><span>2,1 MB</span><i style="--w:1"></i></p>
         <p class="sv-line" data-line>Enviando informações do cliente...</p>
         <p class="sv-line sv-done" data-line>Você entrou no RedeEternalBR.</p>
@@ -179,7 +179,7 @@
       </div>
       <div data-reveal>
         <dt>Bots que jogam</dt>
-        <dd>Os bots ocupam as vagas vazias, vão atrás do inimigo, avisam quando veem um spy e saem quando entra gente. Dá para jogar de madrugada.</dd>
+        <dd>Os bots ocupam as vagas vazias, vão atrás do inimigo, avisam quando veem um spy e saem quando entra gente. Sempre tem partida, até de madrugada.</dd>
       </div>
       <div data-reveal>
         <dt>Cheater vira sapo</dt>
@@ -232,12 +232,13 @@
       <dl>
         <div data-reveal style="--i:1"><dt>Respeito</dt><dd>Zoeira pode, perseguir os outros não.</dd></div>
         <div data-reveal style="--i:2"><dt>Sem cheat</dt><dd>Quem for pego entra congelado, e os jogadores votam entre kick e sapo.</dd></div>
+        <div data-reveal style="--i:3"><dt>Sprays liberados</dt><dd>Sprays e Conscientious Objectors com conteúdo adulto são permitidos. Para não ver sprays, digite <code>cl_spraydisable 1</code> no console. Mire num spray para ver de quem é.</dd></div>
       </dl>
     </div>
     <div class="sv-house-inside">
       <h2 data-reveal>Por dentro</h2>
-      <p data-reveal style="--i:1">O RedeEternalBR roda num PC pequeno com Linux, aqui em casa, sem nenhuma porta aberta no roteador. Você entra por um túnel do playit, e os downloads saem de um bucket na Cloudflare.</p>
-      <p data-reveal style="--i:2">Os plugins principais fui eu que escrevi, em cima do SourceMod e de vários plugins da comunidade. O código está no GitHub, com os créditos de cada um.</p>
+      <p data-reveal style="--i:1">O RedeEternalBR roda num servidor Linux próprio. A conexão passa por um túnel do playit.gg e os downloads vêm da Cloudflare.</p>
+      <p data-reveal style="--i:2">Os plugins principais são próprios, feitos em cima do SourceMod e de vários plugins da comunidade. O código está no GitHub, com os créditos de cada um.</p>
       <a class="link" href="https://github.com/holid4y/EternalSBR" data-reveal style="--i:3">Ver o código do servidor</a>
     </div>
   </section>
