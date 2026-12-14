@@ -53,6 +53,7 @@ public sealed partial class ServerRow(ServerAddress address, int queryPort) : Ob
     public bool PingBad => EffectivePing >= 150;
     public string LastPlayedText => LastPlayed is { } at ? MainViewModel.Ago(at) : "";
     public string TagText => string.Join(", ", Tags);
+    public bool OffersContent => ServerContent.Offers(Tags);
 
     partial void OnMapChanged(string value)
     {
@@ -71,7 +72,11 @@ public sealed partial class ServerRow(ServerAddress address, int queryPort) : Ob
         OnPropertyChanged(nameof(Relayed));
         PingChanged();
     }
-    partial void OnTagsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(TagText));
+    partial void OnTagsChanged(IReadOnlyList<string> value)
+    {
+        OnPropertyChanged(nameof(TagText));
+        OnPropertyChanged(nameof(OffersContent));
+    }
     partial void OnCountryChanged(string? value) => OnPropertyChanged(nameof(Region));
     partial void OnLastPlayedChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(LastPlayedText));
 

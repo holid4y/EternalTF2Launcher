@@ -211,6 +211,10 @@
                           ToolTip.Tip="VAC secured" />
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
                   <DockPanel>
+                    <Border DockPanel.Dock="Left" Classes="pill accent" Margin="0,0,8,0" IsVisible="{Binding OffersContent}"
+                            ToolTip.Tip="The launcher downloads this server's maps, models and sounds before you join">
+                      <TextBlock Text="Pre-download" />
+                    </Border>
                     <Border DockPanel.Dock="Left" Classes="pill warning" Margin="0,0,8,0" IsVisible="{Binding Fake}"
                             ToolTip.Tip="Fake player count">
                       <TextBlock Text="Fake players" />
@@ -289,6 +293,8 @@
               </Grid>
 
               <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Classes="pill accent" IsVisible="{Binding OffersContent}"
+                        ToolTip.Tip="The launcher downloads this server's maps, models and sounds before you join"><TextBlock Text="Pre-download" /></Border>
                 <Border Classes="pill" IsVisible="{Binding Vac}"><TextBlock Text="VAC secured" /></Border>
                 <Border Classes="pill" IsVisible="{Binding Password}"><TextBlock Text="Password" /></Border>
                 <Border Classes="pill warning" IsVisible="{Binding Fake}"><TextBlock Text="Fake players" /></Border>
@@ -318,6 +324,14 @@
                     <Button DockPanel.Dock="Right" Classes="link" Content="Stop" Margin="10,0,0,0"
                             Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).CancelWatchCommand}" />
                     <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).WatchText}" />
+                  </DockPanel>
+                </Border>
+                <Border Classes="notice" Background="{DynamicResource RaisedBrush}"
+                        IsVisible="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ContentText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="link" Content="Stop" Margin="10,0,0,0"
+                            Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).CancelContentCommand}" />
+                    <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ContentText}" />
                   </DockPanel>
                 </Border>
               </StackPanel>

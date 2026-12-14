@@ -17,6 +17,8 @@ public sealed partial class ServersViewModel
         string? password = null;
         if (target.Password && (password = await AskPasswordAsync(target)) is null)
             return;
+        if (target.OffersContent && !await PrepareContentAsync(target))
+            return;
         Log.Info($"Joining server {target.Address} on {target.Map}");
         if (await _main.JoinServerAsync(target.Address, target.Name, password))
             _main.Notify($"Joining {target.Name}.");

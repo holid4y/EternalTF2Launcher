@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{{pt:Mapas|en:Maps}} | Rede Eternal</title>
+<meta name="description" content="{{pt:Todos os mapas do RedeEternalBR, por modo: Vanilla+, Mann vs. Machine, Saxton Hale, Zombie e Medieval.|en:Every map on RedeEternalBR, by mode: Vanilla+, Mann vs. Machine, Saxton Hale, Zombie and Medieval.}}">
+<link rel="icon" type="image/png" href="{{up}}assets/logos/mann-co.png">
+<link rel="alternate" hreflang="{{pt:en|en:pt-BR}}" href="{{up}}{{pt:en/maps/|en:mapas/}}">
+<link rel="preload" href="{{up}}assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{{up}}site.css">
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    var saved = localStorage.getItem("eternal-theme");
+    if (saved === "midnight") saved = "unusual";
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+<script src="{{up}}site.js" defer></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="wordmark" href="{{up}}{{pt:|en:en/}}"><img data-logo src="{{up}}assets/logos/mann-co.png" alt="" width="40" height="40"><span>Rede Eternal</span></a>
+  <nav aria-label="{{pt:Páginas|en:Pages}}">
+    <a href="{{up}}{{pt:|en:en/}}">{{pt:Início|en:Home}}</a>
+    <a href="{{up}}{{pt:mapas/|en:en/maps/}}" aria-current="page">{{pt:Mapas|en:Maps}}</a>
+    <a href="{{up}}{{pt:launcher/|en:en/launcher/}}">Launcher</a>
+  </nav>
+  <a class="lang" href="{{up}}{{pt:en/maps/|en:mapas/}}" hreflang="{{pt:en|en:pt-BR}}" lang="{{pt:en|en:pt-BR}}">{{pt:EN|en:PT}}</a>
+  <a class="button button-ink bar-download" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">{{pt:Jogar|en:Play}}</a>
+</header>
+
+<main id="top" class="maps-page">
+
+  <section class="page-head" aria-labelledby="title">
+    <h1 id="title">{{pt:Mapas|en:Maps}}</h1>
+    <p class="lead">{{pt:A rotação de cada modo. O mapa que está rodando agora aparece marcado, e o !rtv troca de mapa por votação.|en:The rotation of each mode. The map running right now is marked, and !rtv changes the map by vote.}}</p>
+    <nav class="map-jump" aria-label="{{pt:Modos|en:Modes}}">
+      <a href="#vanilla">Vanilla+</a><a href="#mvm">MvM</a><a href="#vsh">Saxton Hale</a><a href="#zombie">Zombie</a><a href="#medieval">Medieval</a>
+    </nav>
+  </section>
+
+{{sections}}
+
+</main>
+
+<footer class="foot">
+  <p class="foot-name" aria-hidden="true">Eternal</p>
+  <div class="foot-links">
+    <ul>
+      <li><a href="{{up}}{{pt:|en:en/}}">{{pt:Início|en:Home}}</a></li>
+      <li><a href="{{up}}{{pt:launcher/|en:en/launcher/}}">Launcher</a></li>
+      <li><a href="https://discord.gg/CD8mUDDuHr">Discord</a></li>
+      <li><a href="https://github.com/holid4y/EternalSBR">{{pt:Código do servidor|en:Server source}}</a></li>
+    </ul>
+    <p>{{pt:Mapas da comunidade são dos seus autores; o servidor só os hospeda. Fotos tiradas no próprio servidor.|en:Community maps belong to their authors; the server only hosts them. Pictures taken on the server itself.}}</p>
+  </div>
+  <div class="foot-legal">
+    <p>{{pt:Sem ligação com a Valve. Team Fortress 2 é uma marca da Valve Corporation.|en:Not affiliated with Valve. Team Fortress 2 is a trademark of Valve Corporation.}}</p>
+    <a class="link" href="#top">{{pt:Voltar ao topo|en:Back to top}}</a>
+  </div>
+</footer>
+
+</body>
+</html>

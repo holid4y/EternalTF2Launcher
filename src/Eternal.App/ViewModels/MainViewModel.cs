@@ -71,7 +71,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
     private string Short => _services.GameInfo.ShortName;
     public ObservableCollection<NoticeViewModel> Notices { get; } = [];
     private const string DiscordInvite = "https://discord.gg/CD8mUDDuHr";
-    private const string Website = "https://holid4y.github.io/EternalTF2Launcher/";
+    private const string Website = "https://www.redeeternal.com.br/launcher/";
     private const string GitHubPage = "https://github.com/holid4y/EternalTF2Launcher";
 
     public UpdateViewModel Updates { get; }

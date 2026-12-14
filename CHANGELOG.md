@@ -3,6 +3,14 @@
 All notable changes to Eternal TF2 Launcher are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Servers that publish their files (tag `eternalpack`, like the Eternal server) show a Pre-download badge and stay at the top of the list. Joining one offers to download its maps, models and sounds first, with progress and a Stop button, so the game loads straight in and map changes don't wait on downloads.
+
+### Changed
+- The website link opens www.redeeternal.com.br.
+
 ## [2.5.0] - 2026-12-12
 
 ### Added

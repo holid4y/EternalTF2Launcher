@@ -135,6 +135,7 @@ public sealed partial class ServersViewModel : PageViewModel
         _selectedTimer.Stop();
         _refresh?.Cancel();
         _watch?.Cancel();
+        _content?.Cancel();
         _details?.Cancel();
     }
 
@@ -305,7 +306,8 @@ public sealed partial class ServersViewModel : PageViewModel
 
     private IEnumerable<ServerRow> Order(IEnumerable<ServerRow> rows)
     {
-        var unknownLast = rows.OrderBy(r => Sort == ServerSort.Ping && r.Ping < 0);
+        // Servers whose files the launcher can fetch first stay on top.
+        var unknownLast = rows.OrderByDescending(r => r.OffersContent).ThenBy(r => Sort == ServerSort.Ping && r.Ping < 0);
         if (Sort == ServerSort.Ping)
             return (Descending ? unknownLast.ThenByDescending(r => r.EffectivePing) : unknownLast.ThenBy(r => r.EffectivePing)).ThenBy(r => r.Address);
         IOrderedEnumerable<ServerRow> ordered = Sort switch
@@ -413,6 +415,9 @@ public sealed partial class ServersViewModel : PageViewModel
             await _main.AlertAsync("Can't use that password", ServerJoin.PasswordRules);
             return;
         }
+        // Files first, so a slot that opens isn't lost to a download.
+        if (row.OffersContent && !await PrepareContentAsync(row))
+            return;
         var cts = _watch = new CancellationTokenSource(WatchLimit);
         OnPropertyChanged(nameof(Watching));
         OnPropertyChanged(nameof(CanWatch));

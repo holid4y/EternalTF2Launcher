@@ -71,6 +71,12 @@
   <Style Selector="Border.pill.warning > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
   </Style>
+  <Style Selector="Border.pill.accent">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.pill.accent > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
   <Style Selector="Border.pill.danger">
     <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
   </Style>

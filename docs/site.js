@@ -1,3 +1,9 @@
+// The site lives at www.redeeternal.com.br; the old GitHub Pages copy sends people there.
+if (location.hostname.endsWith("github.io")) {
+  const path = location.pathname.replace(/^\/EternalTF2Launcher/, "") || "/";
+  location.replace("https://www.redeeternal.com.br" + path + location.search + location.hash);
+}
+
 const root = document.documentElement;
 const logos = document.querySelectorAll("[data-logo]");
 const favicon = document.querySelector('link[rel="icon"]');
