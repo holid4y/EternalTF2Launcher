@@ -1,0 +1,13 @@
+// Site publicado pela Cloudflare (Worker com arquivos estaticos) a cada push na main.
+// O dominio redeeternal.com.br fica configurado no painel, em Domains.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "redeeternalbr",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "docs"
+  },
+  // sem endereco *.workers.dev nem links de preview: so o dominio proprio
+  "workers_dev": false,
+  "preview_urls": false
+}
