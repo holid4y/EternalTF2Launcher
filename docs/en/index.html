@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Rede Eternal | TF2 server and the Eternal launcher</title>
+<meta name="description" content="A Brazilian Team Fortress 2 server with Vanilla+, Mann vs. Machine, Saxton Hale, Zombie and Medieval, and Eternal, a mod and settings launcher for TF2.">
+<link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
+<link rel="alternate" hreflang="pt-BR" href="../">
+<link rel="preload" href="../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    var saved = localStorage.getItem("eternal-theme");
+    if (saved === "midnight") saved = "unusual";
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="wordmark" href="../en/"><img data-logo src="../assets/logos/mann-co.png" alt="" width="40" height="40"><span>Rede Eternal</span></a>
+  <nav aria-label="Pages">
+    <a href="../en/" aria-current="page">Home</a>
+    <a href="../en/server/">Server</a>
+    <a href="../en/launcher/">Launcher</a>
+  </nav>
+  <a class="lang" href="../" hreflang="pt-BR" lang="pt-BR">PT</a>
+  <a class="button button-ink bar-download" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Play</a>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Rede <br class="phone-break">Eternal</h1>
+    <div class="hero-text">
+      <p class="lead">A TF2 server based in Brazil and Eternal, the launcher that sets the game up your way. Both are free.</p>
+      <div class="hero-actions">
+        <a class="button button-ink" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Join the server</a>
+        <a class="link" href="../en/launcher/">Get Eternal</a>
+        <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord</a>
+      </div>
+    </div>
+    <div class="hero-live live" data-live aria-live="polite">
+      <p class="live-state" data-live-state>Server</p>
+      <dl>
+        <div><dt>Map</dt><dd data-live-map>-</dd></div>
+        <div><dt>Mode</dt><dd data-live-mode>-</dd></div>
+        <div><dt>Now</dt><dd data-live-players>-</dd></div>
+      </dl>
+      <div class="live-join">
+        <button class="copy" type="button" data-copy><code data-live-address>jogar.eternalsbr.playit.plus:5358</code><span>Copy</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="doors" aria-label="What is here">
+    <a class="door" href="../en/server/">
+      <h2>Server</h2>
+      <p>Five modes on one server, switched by vote. When it is quiet, bots fill the teams and leave as people join.</p>
+      <ul class="door-modes" aria-label="Modes">
+        <li>Vanilla+</li><li>Mann vs. Machine</li><li>Saxton Hale</li><li>Zombie</li><li>Medieval</li>
+      </ul>
+      <span class="link">Modes, commands and rules</span>
+    </a>
+    <a class="door" href="../en/launcher/">
+      <h2>Launcher</h2>
+      <p>Mods that load in Casual, GameBanana inside the app, settings in plain words and one server list. For TF2, TF2 Classified and Gold Rush, on Windows and Linux.</p>
+      <img src="../assets/screens/themes/mann-co-1x.webp" width="1366" height="820" alt="The GameBanana tab in Eternal, with categories, search and a grid of mods" loading="lazy">
+      <span class="link">See what Eternal does</span>
+    </a>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-name" aria-hidden="true">Eternal</p>
+  <div class="foot-links">
+    <ul>
+      <li><a href="../en/server/">Server</a></li>
+      <li><a href="../en/launcher/">Launcher</a></li>
+      <li><a href="https://discord.gg/CD8mUDDuHr">Discord</a></li>
+      <li><a href="https://github.com/holid4y">GitHub</a></li>
+    </ul>
+    <p>Rede Eternal is a fan project. The server and the launcher are open source and free.</p>
+  </div>
+  <div class="foot-legal">
+    <p>Not affiliated with Valve. Team Fortress 2 is a trademark of Valve Corporation.</p>
+    <a class="link" href="#top">Back to top</a>
+  </div>
+</footer>
+
+</body>
+</html>

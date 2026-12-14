@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Servidor | Rede Eternal</title>
+<meta name="description" content="RedeEternalBR, servidor brasileiro de Team Fortress 2: Vanilla+, Mann vs. Machine, Saxton Hale, Zombie e Medieval, com bots quando falta gente. Endereço, modos, comandos e regras.">
+<link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
+<link rel="alternate" hreflang="en" href="../en/server/">
+<link rel="preload" href="../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    var saved = localStorage.getItem("eternal-theme");
+    if (saved === "midnight") saved = "unusual";
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="wordmark" href="../"><img data-logo src="../assets/logos/mann-co.png" alt="" width="40" height="40"><span>Rede Eternal</span></a>
+  <nav aria-label="Páginas">
+    <a href="../">Início</a>
+    <a href="../servidor/" aria-current="page">Servidor</a>
+    <a href="../launcher/">Launcher</a>
+  </nav>
+  <a class="lang" href="../en/server/" hreflang="en" lang="en">EN</a>
+  <a class="button button-ink bar-download" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Jogar</a>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Rede Eternal BR</h1>
+    <div class="hero-text">
+      <p class="lead">TF2 da comunidade, hospedado no Brasil. Cinco modos no mesmo servidor, e quem decide qual roda é quem está jogando.</p>
+      <div class="hero-actions">
+        <a class="button button-ink" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Entrar agora</a>
+        <a class="link" href="#entrar">Como entrar</a>
+        <a class="link" href="#comandos">Comandos</a>
+      </div>
+    </div>
+    <div class="hero-live live" data-live aria-live="polite">
+      <p class="live-state" data-live-state>Servidor</p>
+      <dl>
+        <div><dt>Mapa</dt><dd data-live-map>-</dd></div>
+        <div><dt>Modo</dt><dd data-live-mode>-</dd></div>
+        <div><dt>Agora</dt><dd data-live-players>-</dd></div>
+      </dl>
+      <div class="live-join">
+        <button class="copy" type="button" data-copy><code data-live-address>jogar.eternalsbr.playit.plus:5358</code><span>Copiar</span></button>
+        <span data-live-bots></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="entrar" class="install" aria-labelledby="entrar-title">
+    <div class="install-text">
+      <h2 id="entrar-title" data-reveal>Como entrar</h2>
+      <p data-reveal>O botão Entrar abre o TF2 pela Steam e já conecta. Se preferir, abra o console do jogo e cole o endereço.</p>
+      <p data-reveal>Mapas, modelos e sons baixam sozinhos na primeira vez. Não precisa instalar nada antes.</p>
+    </div>
+    <div class="slip slip-steps" data-reveal>
+      <h3>Pelo console</h3>
+      <ul>
+        <li><span>Ative o console em Opções → Avançado</span></li>
+        <li><span>Aperte <code>'</code> dentro do jogo</span></li>
+        <li><code>connect <span data-live-address>jogar.eternalsbr.playit.plus:5358</span></code></li>
+      </ul>
+      <h3>Se o download travar</h3>
+      <ul>
+        <li><code>cl_downloadfilter all</code><span>e entre de novo</span></li>
+      </ul>
+      <p class="slip-end"><span>Digite !comandos lá dentro para ver o resto</span></p>
+    </div>
+  </section>
+
+  <section id="modos" class="modes" aria-labelledby="modos-title">
+    <div class="section-head">
+      <h2 id="modos-title" data-reveal>Modos</h2>
+      <p class="statement" data-reveal>De tempos em tempos o servidor abre uma votação para trocar de modo. Quer trocar antes? Digite !modo.</p>
+    </div>
+    <ul class="mode-list">
+      <li data-reveal>
+        <h3>Vanilla+</h3>
+        <span class="tag">padrão</span>
+        <p>O TF2 de sempre, com mapas oficiais e da comunidade, Payload Race incluído. Bots completam os times quando falta gente e saem conforme alguém entra. Time desequilibrado se resolve com !embaralhar.</p>
+      </li>
+      <li data-reveal>
+        <h3>Mann vs. Machine</h3>
+        <span class="tag">cooperativo</span>
+        <p>Todo mundo contra as ondas de robôs. A onda começa quando metade do time aperta F4, sem esperar quem foi buscar café.</p>
+      </li>
+      <li data-reveal>
+        <h3>Saxton Hale</h3>
+        <span class="tag">1 contra todos</span>
+        <p>Um jogador vira o chefe e o resto tenta derrubá-lo. A fila de quem é o próximo chefe aparece no !fila, e o !chefe abre o menu com chefes e classes.</p>
+      </li>
+      <li data-reveal>
+        <h3>Zombie</h3>
+        <span class="tag">sobrevivência</span>
+        <p>Quem morre no time vermelho volta como zumbi. Os sobreviventes seguram até o fim do tempo, os zumbis tentam pegar o último.</p>
+      </li>
+      <li data-reveal>
+        <h3>Medieval</h3>
+        <span class="tag">corpo a corpo</span>
+        <p>Só armas de corpo a corpo, arcos e escudos, em mapas de castelo.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="comandos" class="commands" aria-labelledby="comandos-title">
+    <div class="commands-text">
+      <h2 id="comandos-title" data-reveal>Comandos</h2>
+      <p data-reveal>Digite no chat. Todos têm nome em português, e os nomes em inglês também funcionam.</p>
+    </div>
+    <dl data-reveal>
+      <dt>!itens</dt><dd>Qualquer arma ou cosmético do jogo, salvo por classe. Australium em várias cores.</dd>
+      <dt>!modelo</dt><dd>Troca o modelo da sua classe por um dos modelos do servidor.</dd>
+      <dt>!modo</dt><dd>Abre a votação para trocar de modo.</dd>
+      <dt>!rtv</dt><dd>Vota para trocar de mapa. Com !indicar você sugere um para a votação.</dd>
+      <dt>!proximomapa</dt><dd>Mostra o próximo mapa. O !tempo diz quanto falta.</dd>
+      <dt>!embaralhar</dt><dd>No Vanilla+ e no Medieval, vota para embaralhar os times.</dd>
+      <dt>!fila</dt><dd>No Saxton Hale, mostra quem é o próximo chefe.</dd>
+      <dt>!launcher</dt><dd>Abre a página do Eternal dentro do jogo.</dd>
+      <dt>!comandos</dt><dd>Tudo isso num menu só.</dd>
+    </dl>
+  </section>
+
+  <section id="regras" class="rules" aria-labelledby="regras-title">
+    <h2 id="regras-title" data-reveal>Regras da casa</h2>
+    <ol>
+      <li data-reveal><h3>Respeito</h3><p>Zoeira pode, perseguir os outros não.</p></li>
+      <li data-reveal><h3>Sem cheat</h3><p>Cheater conhecido entra congelado e quem está no servidor vota: kick, ou virar sapo por 12 horas. Sapo não morre e não causa dano.</p></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-name" aria-hidden="true">Eternal</p>
+  <div class="foot-links">
+    <ul>
+      <li><a href="../">Início</a></li>
+      <li><a href="../launcher/">Launcher</a></li>
+      <li><a href="https://discord.gg/CD8mUDDuHr">Discord</a></li>
+      <li><a href="https://github.com/holid4y/EternalSBR">Código do servidor</a></li>
+    </ul>
+    <p>O RedeEternalBR roda SourceMod com plugins próprios e da comunidade. O código está no GitHub, junto com a lista de créditos.</p>
+  </div>
+  <div class="foot-legal">
+    <p>Sem ligação com a Valve. Team Fortress 2 é uma marca da Valve Corporation.</p>
+    <a class="link" href="#top">Voltar ao topo</a>
+  </div>
+</footer>
+
+</body>
+</html>
