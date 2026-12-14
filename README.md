@@ -4,7 +4,7 @@
 
 Manage settings, mods, servers and screenshots for Team Fortress 2, TF2 Classified and TF2: Gold Rush in one place. Each game keeps its own setup. Browse GameBanana, tune your settings or find a server, then press Play. Free for Windows and Linux.
 
-[Download](../../releases/latest) · [Website](https://www.redeeternal.com.br/launcher/) · [Discord](https://discord.gg/CD8mUDDuHr)
+[Download](../../releases/latest) · [Website](https://www.redeeternal.com.br/launcher/) · [Discord](https://discord.gg/D6sHkCYk5q)
 
 For TF2 Casual, mod support is powered by [casual-pre-loader](https://github.com/cueki/casual-pre-loader), made by cueki and its contributors and bundled here unchanged.
 
@@ -89,7 +89,7 @@ The portable build keeps its files in a `userdata` folder beside the executable.
 
 ## Support
 
-Ask for help on [Discord](https://discord.gg/CD8mUDDuHr). If something breaks, [open a GitHub issue](../../issues) and attach `logs/launcher.log`.
+Ask for help on [Discord](https://discord.gg/D6sHkCYk5q). If something breaks, [open a GitHub issue](../../issues) and attach `logs/launcher.log`.
 
 ## Build from source
 

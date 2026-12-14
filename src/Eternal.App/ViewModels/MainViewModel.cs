@@ -70,7 +70,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
     public bool ShowsModStatus => _services.GameInfo.Has(GameFeatures.Mods);
     private string Short => _services.GameInfo.ShortName;
     public ObservableCollection<NoticeViewModel> Notices { get; } = [];
-    private const string DiscordInvite = "https://discord.gg/CD8mUDDuHr";
+    private const string DiscordInvite = "https://discord.gg/D6sHkCYk5q";
     private const string Website = "https://www.redeeternal.com.br/launcher/";
     private const string GitHubPage = "https://github.com/holid4y/EternalTF2Launcher";
 
