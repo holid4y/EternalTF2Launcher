@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Servidor | Rede Eternal</title>
-<meta name="description" content="RedeEternalBR, servidor brasileiro de Team Fortress 2: Vanilla+, Mann vs. Machine, Saxton Hale, Zombie e Medieval, com bots quando falta gente. Endereço, modos, comandos e regras.">
+<meta name="description" content="RedeEternalBR, servidor brasileiro de Team Fortress 2 com Vanilla+, Mann vs. Machine, Saxton Hale, Zombie e Medieval. Mapas, modelos e sons chegam sozinhos quando você entra.">
 <link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
-<link rel="alternate" hreflang="en" href="../en/server/">
 <link rel="preload" href="../assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../servidor.css">
 <script>
   document.documentElement.classList.add("js");
   try {
@@ -19,6 +19,7 @@
   } catch (e) {}
 </script>
 <script src="../site.js" defer></script>
+<script src="../servidor.js" defer></script>
 </head>
 <body>
 
@@ -26,121 +27,231 @@
   <a class="wordmark" href="../"><img data-logo src="../assets/logos/mann-co.png" alt="" width="40" height="40"><span>Rede Eternal</span></a>
   <nav aria-label="Páginas">
     <a href="../">Início</a>
-    <a href="../servidor/" aria-current="page">Servidor</a>
+    <a href="./" aria-current="page">Servidor</a>
     <a href="../launcher/">Launcher</a>
   </nav>
   <a class="lang" href="../en/server/" hreflang="en" lang="en">EN</a>
-  <a class="button button-ink bar-download" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Jogar</a>
+  <a class="button button-ink bar-download" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Jogar</a>
 </header>
 
 <main id="top">
 
-  <section class="hero" aria-labelledby="title">
-    <h1 id="title">Rede Eternal BR</h1>
+  <section class="hero sv-hero" aria-labelledby="title">
+    <h1 id="title" class="sv-title"><span>RedeEternal</span><span>BR</span></h1>
     <div class="hero-text">
-      <p class="lead">TF2 da comunidade, hospedado no Brasil. Cinco modos no mesmo servidor, e quem decide qual roda é quem está jogando.</p>
-      <div class="hero-actions">
-        <a class="button button-ink" data-live-join href="steam://connect/jogar.eternalsbr.playit.plus:5358">Entrar agora</a>
+      <p class="lead sv-rise" style="--i:2">Servidor brasileiro de Team Fortress 2 com cinco modos de jogo. Mapas, modelos e sons novos chegam no seu jogo sozinhos quando você entra.</p>
+      <div class="hero-actions sv-rise" style="--i:3">
+        <a class="button button-ink" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358">Entrar no servidor</a>
         <a class="link" href="#entrar">Como entrar</a>
-        <a class="link" href="#comandos">Comandos</a>
+        <a class="link" href="https://discord.gg/CD8mUDDuHr">Discord</a>
       </div>
     </div>
-    <div class="hero-live live" data-live aria-live="polite">
-      <p class="live-state" data-live-state>Servidor</p>
-      <dl>
-        <div><dt>Mapa</dt><dd data-live-map>-</dd></div>
-        <div><dt>Modo</dt><dd data-live-mode>-</dd></div>
-        <div><dt>Agora</dt><dd data-live-players>-</dd></div>
-      </dl>
-      <div class="live-join">
-        <button class="copy" type="button" data-copy><code data-live-address>jogar.eternalsbr.playit.plus:5358</code><span>Copiar</span></button>
-        <span data-live-bots></span>
+    <figure class="live hero-live sv-rise" style="--i:3" data-live aria-live="polite">
+      <div class="live-shot" data-live-shot></div>
+      <div class="live-body">
+        <p class="live-state" data-live-state>Servidor</p>
+        <dl>
+          <div><dt>Mapa</dt><dd data-live-map>-</dd></div>
+          <div><dt>Modo</dt><dd data-live-mode>-</dd></div>
+          <div><dt>Agora</dt><dd data-live-players>-</dd></div>
+        </dl>
+        <div class="live-join">
+          <button class="copy" type="button" data-copy><code data-live-address>jogar.redeeternal.com.br:5358</code><span>Copiar</span></button>
+        </div>
       </div>
+    </figure>
+  </section>
+
+  <section class="sv-atlas" aria-labelledby="atlas-title">
+    <div class="sv-atlas-text">
+      <h2 id="atlas-title" data-reveal>Você só precisa do TF2</h2>
+      <p data-reveal style="--i:1">Tudo o que esse servidor tem de diferente fica do lado dele. Quando você conecta, o jogo baixa o que falta, uma vez só, e guarda para a próxima. Não tem pacote para baixar no site nem pasta <code>custom</code> para arrumar.</p>
+      <p data-reveal style="--i:2">É isso que eu chamo de Projeto Atlas: o servidor carrega o peso e quem joga só entra.</p>
+      <dl class="sv-facts">
+        <div data-reveal style="--i:3"><dt>91</dt><dd>mapas fora os oficiais. Você baixa só o mapa que estiver rodando.</dd></div>
+        <div data-reveal style="--i:4"><dt>19</dt><dd>modelos de personagem, pelo menos um para cada uma das nove classes.</dd></div>
+        <div data-reveal style="--i:5"><dt>0</dt><dd>arquivos para instalar à mão. Os downloads vêm da Cloudflare, não da minha casa, então não demoram.</dd></div>
+      </dl>
+    </div>
+    <figure class="sv-console" data-console>
+      <div class="sv-console-screen" aria-hidden="true">
+        <p class="sv-line" data-line>] connect jogar.redeeternal.com.br:5358</p>
+        <p class="sv-line" data-line>Conectando a jogar.redeeternal.com.br:5358...</p>
+        <p class="sv-line sv-dl" data-line><span>maps/cp_granary_pro_rc8.bsp</span><span>13,9 MB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>models/eternal/femmepyro_default/…/dec16_pyro_the_flamedeer.vvd</span><span>34 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>materials/eternal/femmepyro_default/…/flamedeer_color.vtf</span><span>248 KB</span><i style="--w:1"></i></p>
+        <p class="sv-line sv-dl" data-line><span>sound/vsh_rewrite/seeman/theme.mp3</span><span>2,1 MB</span><i style="--w:1"></i></p>
+        <p class="sv-line" data-line>Enviando informações do cliente...</p>
+        <p class="sv-line sv-done" data-line>Você entrou no RedeEternalBR.</p>
+      </div>
+      <figcaption>Mais ou menos o que o jogo faz na primeira vez que você entra. Os arquivos são de verdade, tirados do servidor.</figcaption>
+    </figure>
+  </section>
+
+  <section id="modos" class="sv-modes" aria-labelledby="modos-title">
+    <div class="section-head">
+      <h2 id="modos-title" data-reveal>Cinco modos, um servidor</h2>
+      <p class="statement" data-reveal style="--i:1">A cada 30 minutos o servidor pergunta se é hora de trocar. Quer trocar antes? Digite <code>!modo</code> no chat.</p>
+    </div>
+
+    <div class="sv-tabs" role="tablist" aria-label="Modos de jogo" data-tabs>
+      <button role="tab" id="tab-vanilla" aria-controls="modo-vanilla" aria-selected="true" data-mode="vanilla">Vanilla+ <span>91</span></button>
+      <button role="tab" id="tab-mvm" aria-controls="modo-mvm" aria-selected="false" tabindex="-1" data-mode="mvm">Mann vs. Machine <span>17</span></button>
+      <button role="tab" id="tab-vsh" aria-controls="modo-vsh" aria-selected="false" tabindex="-1" data-mode="vsh">Saxton Hale <span>12</span></button>
+      <button role="tab" id="tab-zombie" aria-controls="modo-zombie" aria-selected="false" tabindex="-1" data-mode="zombie">Zombie <span>10</span></button>
+      <button role="tab" id="tab-medieval" aria-controls="modo-medieval" aria-selected="false" tabindex="-1" data-mode="medieval">Medieval <span>10</span></button>
+      <i class="sv-tabs-bar" aria-hidden="true"></i>
+    </div>
+
+    <div class="sv-panels">
+      <div class="sv-panel" role="tabpanel" id="modo-vanilla" aria-labelledby="tab-vanilla" tabindex="0">
+        <div class="sv-panel-text">
+          <h3>Vanilla+</h3>
+          <p>O TF2 de sempre, em mapas oficiais e da comunidade, Payload Race incluído. Bots completam os times e saem conforme alguém entra.</p>
+          <p>Time desequilibrado se resolve com <code>!embaralhar</code>, que abre uma votação.</p>
+        </div>
+        <div class="sv-maps">
+<div class="sv-kind"><h4>Pontos de controle <span>37</span></h4><ul class="sv-chips"><li class="map" data-map="cp_badlands"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Badlands_(Control_Point)" target="_blank" rel="noopener" data-peek="cp_badlands" data-where="TF2 Wiki" aria-label="Badlands, abrir no TF2 Wiki"><span class="map-name">Badlands</span></a></li><li class="map" data-map="cp_dustbowl"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Dustbowl" target="_blank" rel="noopener" data-peek="cp_dustbowl" data-where="TF2 Wiki" aria-label="Dustbowl, abrir no TF2 Wiki"><span class="map-name">Dustbowl</span></a></li><li class="map" data-map="cp_gorge"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Gorge" target="_blank" rel="noopener" data-peek="cp_gorge" data-where="TF2 Wiki" aria-label="Gorge, abrir no TF2 Wiki"><span class="map-name">Gorge</span></a></li><li class="map" data-map="cp_granary"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Granary_(Control_Point)" target="_blank" rel="noopener" data-peek="cp_granary" data-where="TF2 Wiki" aria-label="Granary, abrir no TF2 Wiki"><span class="map-name">Granary</span></a></li><li class="map" data-map="cp_sunshine"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Sunshine" target="_blank" rel="noopener" data-peek="cp_sunshine" data-where="TF2 Wiki" aria-label="Sunshine, abrir no TF2 Wiki"><span class="map-name">Sunshine</span></a></li><li class="map" data-map="cp_snakewater_final1"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Snakewater" target="_blank" rel="noopener" data-peek="cp_snakewater_final1" data-where="TF2 Wiki" aria-label="Snakewater, abrir no TF2 Wiki"><span class="map-name">Snakewater</span></a></li><li class="map" data-map="cp_process_final"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Process" target="_blank" rel="noopener" data-peek="cp_process_final" data-where="TF2 Wiki" aria-label="Process, abrir no TF2 Wiki"><span class="map-name">Process</span></a></li><li class="map" data-map="cp_gullywash_final1"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Gullywash" target="_blank" rel="noopener" data-peek="cp_gullywash_final1" data-where="TF2 Wiki" aria-label="Gullywash, abrir no TF2 Wiki"><span class="map-name">Gullywash</span></a></li><li class="map" data-map="cp_metalworks"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Metalworks" target="_blank" rel="noopener" data-peek="cp_metalworks" data-where="TF2 Wiki" aria-label="Metalworks, abrir no TF2 Wiki"><span class="map-name">Metalworks</span></a></li><li class="map" data-map="cp_steel"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Steel" target="_blank" rel="noopener" data-peek="cp_steel" data-where="TF2 Wiki" aria-label="Steel, abrir no TF2 Wiki"><span class="map-name">Steel</span></a></li><li class="map" data-map="cp_5gorge"><a class="map-link" href="https://wiki.teamfortress.com/wiki/5Gorge" target="_blank" rel="noopener" data-peek="cp_5gorge" data-where="TF2 Wiki" aria-label="5Gorge, abrir no TF2 Wiki"><span class="map-name">5Gorge</span></a></li><li class="map" data-map="cp_albany_b7"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3467615627" target="_blank" rel="noopener" data-peek="cp_albany_b7" data-where="Steam Workshop" aria-label="Albany, abrir no Steam Workshop"><span class="map-name">Albany</span></a></li><li class="map" data-map="cp_altitude"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Altitude" target="_blank" rel="noopener" data-peek="cp_altitude" data-where="TF2 Wiki" aria-label="Altitude, abrir no TF2 Wiki"><span class="map-name">Altitude</span></a></li><li class="map" data-map="cp_ambush_event"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Erebus" target="_blank" rel="noopener" data-peek="cp_ambush_event" data-where="TF2 Wiki" aria-label="Ambush Halloween, abrir no TF2 Wiki"><span class="map-name">Ambush Halloween</span></a></li><li class="map" data-map="cp_ambush_rc5"><span class="map-link is-bare" data-peek="cp_ambush_rc5" data-where="sem página pública"><span class="map-name">Ambush</span></span></li><li class="map" data-map="cp_ancient_b5"><span class="map-link is-bare" data-peek="cp_ancient_b5" data-where="sem página pública"><span class="map-name">Ancient</span></span></li><li class="map" data-map="cp_artillery_b4b"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3470866894" target="_blank" rel="noopener" data-peek="cp_artillery_b4b" data-where="Steam Workshop" aria-label="Artillery, abrir no Steam Workshop"><span class="map-name">Artillery</span></a></li><li class="map" data-map="cp_brew"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Brew" target="_blank" rel="noopener" data-peek="cp_brew" data-where="TF2 Wiki" aria-label="Brew, abrir no TF2 Wiki"><span class="map-name">Brew</span></a></li><li class="map" data-map="cp_brooklynn2_rc2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1997391908" target="_blank" rel="noopener" data-peek="cp_brooklynn2_rc2" data-where="Steam Workshop" aria-label="Brooklynn, abrir no Steam Workshop"><span class="map-name">Brooklynn</span></a></li><li class="map" data-map="cp_caldera_rc3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2834196889" target="_blank" rel="noopener" data-peek="cp_caldera_rc3" data-where="Steam Workshop" aria-label="Caldera, abrir no Steam Workshop"><span class="map-name">Caldera</span></a></li><li class="map" data-map="cp_canaveral_5cp"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Canaveral" target="_blank" rel="noopener" data-peek="cp_canaveral_5cp" data-where="TF2 Wiki" aria-label="Canaveral, abrir no TF2 Wiki"><span class="map-name">Canaveral</span></a></li><li class="map" data-map="cp_cargo"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Cargo" target="_blank" rel="noopener" data-peek="cp_cargo" data-where="TF2 Wiki" aria-label="Cargo, abrir no TF2 Wiki"><span class="map-name">Cargo</span></a></li><li class="map" data-map="cp_chipper_b5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3362710666" target="_blank" rel="noopener" data-peek="cp_chipper_b5" data-where="Steam Workshop" aria-label="Chipper, abrir no Steam Workshop"><span class="map-name">Chipper</span></a></li><li class="map" data-map="cp_coilblaze_rc8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1272700588" target="_blank" rel="noopener" data-peek="cp_coilblaze_rc8" data-where="Steam Workshop" aria-label="Coilblaze, abrir no Steam Workshop"><span class="map-name">Coilblaze</span></a></li><li class="map" data-map="cp_dune_rc2b3"><span class="map-link is-bare" data-peek="cp_dune_rc2b3" data-where="sem página pública"><span class="map-name">Dune</span></span></li><li class="map" data-map="cp_granary_pro_rc8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=468558173" target="_blank" rel="noopener" data-peek="cp_granary_pro_rc8" data-where="Steam Workshop" aria-label="Granary Pro, abrir no Steam Workshop"><span class="map-name">Granary Pro</span></a></li><li class="map" data-map="cp_kalgoorlie_b2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3734613353" target="_blank" rel="noopener" data-peek="cp_kalgoorlie_b2" data-where="Steam Workshop" aria-label="Kalgoorlie, abrir no Steam Workshop"><span class="map-name">Kalgoorlie</span></a></li><li class="map" data-map="cp_mojave_b2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=460544858" target="_blank" rel="noopener" data-peek="cp_mojave_b2" data-where="Steam Workshop" aria-label="Mojave, abrir no Steam Workshop"><span class="map-name">Mojave</span></a></li><li class="map" data-map="cp_powerhouse_fix"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Powerhouse" target="_blank" rel="noopener" data-peek="cp_powerhouse_fix" data-where="TF2 Wiki" aria-label="Powerhouse, abrir no TF2 Wiki"><span class="map-name">Powerhouse</span></a></li><li class="map" data-map="cp_powerworks_final_v3_fix"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3153270599" target="_blank" rel="noopener" data-peek="cp_powerworks_final_v3_fix" data-where="Steam Workshop" aria-label="Powerworks, abrir no Steam Workshop"><span class="map-name">Powerworks</span></a></li><li class="map" data-map="cp_priderock_rc1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=854220622" target="_blank" rel="noopener" data-peek="cp_priderock_rc1" data-where="Steam Workshop" aria-label="Priderock, abrir no Steam Workshop"><span class="map-name">Priderock</span></a></li><li class="map" data-map="cp_rosche_b8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1908812996" target="_blank" rel="noopener" data-peek="cp_rosche_b8" data-where="Steam Workshop" aria-label="Rosche, abrir no Steam Workshop"><span class="map-name">Rosche</span></a></li><li class="map" data-map="cp_sobek_b5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3231293126" target="_blank" rel="noopener" data-peek="cp_sobek_b5" data-where="Steam Workshop" aria-label="Sobek, abrir no Steam Workshop"><span class="map-name">Sobek</span></a></li><li class="map" data-map="cp_stormbreaker_w"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3595987419" target="_blank" rel="noopener" data-peek="cp_stormbreaker_w" data-where="Steam Workshop" aria-label="Stormbreaker, abrir no Steam Workshop"><span class="map-name">Stormbreaker</span></a></li><li class="map" data-map="cp_sunnyside_final"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3474755790" target="_blank" rel="noopener" data-peek="cp_sunnyside_final" data-where="Steam Workshop" aria-label="Sunnyside, abrir no Steam Workshop"><span class="map-name">Sunnyside</span></a></li><li class="map" data-map="cp_wildcat_rc1a"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3468906315" target="_blank" rel="noopener" data-peek="cp_wildcat_rc1a" data-where="Steam Workshop" aria-label="Wildcat, abrir no Steam Workshop"><span class="map-name">Wildcat</span></a></li><li class="map" data-map="cp_wildlife_rc3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3464832118" target="_blank" rel="noopener" data-peek="cp_wildlife_rc3" data-where="Steam Workshop" aria-label="Wildlife, abrir no Steam Workshop"><span class="map-name">Wildlife</span></a></li></ul></div>
+<div class="sv-kind"><h4>Rei da colina <span>19</span></h4><ul class="sv-chips"><li class="map" data-map="koth_badlands"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Badlands_(King_of_the_Hill)" target="_blank" rel="noopener" data-peek="koth_badlands" data-where="TF2 Wiki" aria-label="Badlands KOTH, abrir no TF2 Wiki"><span class="map-name">Badlands KOTH</span></a></li><li class="map" data-map="koth_harvest_final"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Harvest" target="_blank" rel="noopener" data-peek="koth_harvest_final" data-where="TF2 Wiki" aria-label="Harvest, abrir no TF2 Wiki"><span class="map-name">Harvest</span></a></li><li class="map" data-map="koth_viaduct"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Viaduct" target="_blank" rel="noopener" data-peek="koth_viaduct" data-where="TF2 Wiki" aria-label="Viaduct, abrir no TF2 Wiki"><span class="map-name">Viaduct</span></a></li><li class="map" data-map="koth_blowout_b3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3473248257" target="_blank" rel="noopener" data-peek="koth_blowout_b3" data-where="Steam Workshop" aria-label="Blowout, abrir no Steam Workshop"><span class="map-name">Blowout</span></a></li><li class="map" data-map="koth_chasm_b1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3354499077" target="_blank" rel="noopener" data-peek="koth_chasm_b1" data-where="Steam Workshop" aria-label="Chasm, abrir no Steam Workshop"><span class="map-name">Chasm</span></a></li><li class="map" data-map="koth_crossover"><span class="map-link is-bare" data-peek="koth_crossover" data-where="sem página pública"><span class="map-name">Crossover</span></span></li><li class="map" data-map="koth_dryfield_rc2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3462326252" target="_blank" rel="noopener" data-peek="koth_dryfield_rc2" data-where="Steam Workshop" aria-label="Dryfield, abrir no Steam Workshop"><span class="map-name">Dryfield</span></a></li><li class="map" data-map="koth_etherestate"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3362591018" target="_blank" rel="noopener" data-peek="koth_etherestate" data-where="Steam Workshop" aria-label="Etherestate, abrir no Steam Workshop"><span class="map-name">Etherestate</span></a></li><li class="map" data-map="koth_harvest_drought"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3248874135" target="_blank" rel="noopener" data-peek="koth_harvest_drought" data-where="Steam Workshop" aria-label="Harvest Drought, abrir no Steam Workshop"><span class="map-name">Harvest Drought</span></a></li><li class="map" data-map="koth_harvest_spring_rain"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2872378630" target="_blank" rel="noopener" data-peek="koth_harvest_spring_rain" data-where="Steam Workshop" aria-label="Harvest Spring Rain, abrir no Steam Workshop"><span class="map-name">Harvest Spring Rain</span></a></li><li class="map" data-map="koth_icetower_rc7"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1356347293" target="_blank" rel="noopener" data-peek="koth_icetower_rc7" data-where="Steam Workshop" aria-label="Icetower, abrir no Steam Workshop"><span class="map-name">Icetower</span></a></li><li class="map" data-map="koth_jungle_final"><span class="map-link is-bare" data-peek="koth_jungle_final" data-where="sem página pública"><span class="map-name">Jungle</span></span></li><li class="map" data-map="koth_koreto"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2108259108" target="_blank" rel="noopener" data-peek="koth_koreto" data-where="Steam Workshop" aria-label="Koreto, abrir no Steam Workshop"><span class="map-name">Koreto</span></a></li><li class="map" data-map="koth_skater_a9"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3772469024" target="_blank" rel="noopener" data-peek="koth_skater_a9" data-where="Steam Workshop" aria-label="Skater, abrir no Steam Workshop"><span class="map-name">Skater</span></a></li><li class="map" data-map="koth_skyline_final"><span class="map-link is-bare" data-peek="koth_skyline_final" data-where="sem página pública"><span class="map-name">Skyline</span></span></li><li class="map" data-map="koth_tikal_b6"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=661252988" target="_blank" rel="noopener" data-peek="koth_tikal_b6" data-where="Steam Workshop" aria-label="Tikal, abrir no Steam Workshop"><span class="map-name">Tikal</span></a></li><li class="map" data-map="koth_towerfall_detailed2"><span class="map-link is-bare" data-peek="koth_towerfall_detailed2" data-where="sem página pública"><span class="map-name">Towerfall</span></span></li><li class="map" data-map="koth_undergrove_rc1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1588619809" target="_blank" rel="noopener" data-peek="koth_undergrove_rc1" data-where="Steam Workshop" aria-label="Undergrove, abrir no Steam Workshop"><span class="map-name">Undergrove</span></a></li><li class="map" data-map="koth_watchtower"><span class="map-link is-bare" data-peek="koth_watchtower" data-where="sem página pública"><span class="map-name">Watchtower</span></span></li></ul></div>
+<div class="sv-kind"><h4>Payload <span>8</span></h4><ul class="sv-chips"><li class="map" data-map="pl_badwater"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Badwater_Basin" target="_blank" rel="noopener" data-peek="pl_badwater" data-where="TF2 Wiki" aria-label="Badwater, abrir no TF2 Wiki"><span class="map-name">Badwater</span></a></li><li class="map" data-map="pl_upward"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Upward" target="_blank" rel="noopener" data-peek="pl_upward" data-where="TF2 Wiki" aria-label="Upward, abrir no TF2 Wiki"><span class="map-name">Upward</span></a></li><li class="map" data-map="pl_swiftwater_final1"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Swiftwater" target="_blank" rel="noopener" data-peek="pl_swiftwater_final1" data-where="TF2 Wiki" aria-label="Swiftwater, abrir no TF2 Wiki"><span class="map-name">Swiftwater</span></a></li><li class="map" data-map="pl_borneo"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Borneo" target="_blank" rel="noopener" data-peek="pl_borneo" data-where="TF2 Wiki" aria-label="Borneo, abrir no TF2 Wiki"><span class="map-name">Borneo</span></a></li><li class="map" data-map="pl_barnblitz"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Barnblitz" target="_blank" rel="noopener" data-peek="pl_barnblitz" data-where="TF2 Wiki" aria-label="Barnblitz, abrir no TF2 Wiki"><span class="map-name">Barnblitz</span></a></li><li class="map" data-map="pl_blocked_b16"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3475774414" target="_blank" rel="noopener" data-peek="pl_blocked_b16" data-where="Steam Workshop" aria-label="Blocked, abrir no Steam Workshop"><span class="map-name">Blocked</span></a></li><li class="map" data-map="pl_thundermountain_enh_rc1b"><span class="map-link is-bare" data-peek="pl_thundermountain_enh_rc1b" data-where="sem página pública"><span class="map-name">Thunder Mountain</span></span></li><li class="map" data-map="pl_upward_night"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2479472580" target="_blank" rel="noopener" data-peek="pl_upward_night" data-where="Steam Workshop" aria-label="Upward Night, abrir no Steam Workshop"><span class="map-name">Upward Night</span></a></li></ul></div>
+<div class="sv-kind"><h4>Captura de bandeira <span>18</span></h4><ul class="sv-chips"><li class="map" data-map="ctf_2fort"><a class="map-link" href="https://wiki.teamfortress.com/wiki/2Fort" target="_blank" rel="noopener" data-peek="ctf_2fort" data-where="TF2 Wiki" aria-label="2Fort, abrir no TF2 Wiki"><span class="map-name">2Fort</span></a></li><li class="map" data-map="ctf_turbine"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Turbine" target="_blank" rel="noopener" data-peek="ctf_turbine" data-where="TF2 Wiki" aria-label="Turbine, abrir no TF2 Wiki"><span class="map-name">Turbine</span></a></li><li class="map" data-map="ctf_2fort_fall_rc5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3000349487" target="_blank" rel="noopener" data-peek="ctf_2fort_fall_rc5" data-where="Steam Workshop" aria-label="2Fort Fall, abrir no Steam Workshop"><span class="map-name">2Fort Fall</span></a></li><li class="map" data-map="ctf_2fort_nightmare"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3472343888" target="_blank" rel="noopener" data-peek="ctf_2fort_nightmare" data-where="Steam Workshop" aria-label="2Fort Nightmare, abrir no Steam Workshop"><span class="map-name">2Fort Nightmare</span></a></li><li class="map" data-map="ctf_2fort_rainstorm"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3532167437" target="_blank" rel="noopener" data-peek="ctf_2fort_rainstorm" data-where="Steam Workshop" aria-label="2Fort Rainstorm, abrir no Steam Workshop"><span class="map-name">2Fort Rainstorm</span></a></li><li class="map" data-map="ctf_bluefort_rc1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3474743673" target="_blank" rel="noopener" data-peek="ctf_bluefort_rc1" data-where="Steam Workshop" aria-label="Bluefort, abrir no Steam Workshop"><span class="map-name">Bluefort</span></a></li><li class="map" data-map="ctf_doublecross_chz2"><span class="map-link is-bare" data-peek="ctf_doublecross_chz2" data-where="sem página pública"><span class="map-name">Double Cross</span></span></li><li class="map" data-map="ctf_doublecross_daynightcycle"><a class="map-link" href="https://gamebanana.com/mods/588658" target="_blank" rel="noopener" data-peek="ctf_doublecross_daynightcycle" data-where="GameBanana" aria-label="Double Cross Day/Night, abrir no GameBanana"><span class="map-name">Double Cross Day/Night</span></a></li><li class="map" data-map="ctf_doublecross_morning"><span class="map-link is-bare" data-peek="ctf_doublecross_morning" data-where="sem página pública"><span class="map-name">Double Cross Morning</span></span></li><li class="map" data-map="ctf_doublecross_sunset"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3488734399" target="_blank" rel="noopener" data-peek="ctf_doublecross_sunset" data-where="Steam Workshop" aria-label="Double Cross Sunset, abrir no Steam Workshop"><span class="map-name">Double Cross Sunset</span></a></li><li class="map" data-map="ctf_downstream_rc2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2972786439" target="_blank" rel="noopener" data-peek="ctf_downstream_rc2" data-where="Steam Workshop" aria-label="Downstream, abrir no Steam Workshop"><span class="map-name">Downstream</span></a></li><li class="map" data-map="ctf_gytrash_b2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3318343269" target="_blank" rel="noopener" data-peek="ctf_gytrash_b2" data-where="Steam Workshop" aria-label="Gytrash, abrir no Steam Workshop"><span class="map-name">Gytrash</span></a></li><li class="map" data-map="ctf_hivemind_b1a"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3507212730" target="_blank" rel="noopener" data-peek="ctf_hivemind_b1a" data-where="Steam Workshop" aria-label="Hivemind, abrir no Steam Workshop"><span class="map-name">Hivemind</span></a></li><li class="map" data-map="ctf_nuclide_rc8d"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2035205897" target="_blank" rel="noopener" data-peek="ctf_nuclide_rc8d" data-where="Steam Workshop" aria-label="Nuclide, abrir no Steam Workshop"><span class="map-name">Nuclide</span></a></li><li class="map" data-map="ctf_sawshine"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3568905354" target="_blank" rel="noopener" data-peek="ctf_sawshine" data-where="Steam Workshop" aria-label="Sawshine, abrir no Steam Workshop"><span class="map-name">Sawshine</span></a></li><li class="map" data-map="ctf_slick_rc4"><span class="map-link is-bare" data-peek="ctf_slick_rc4" data-where="sem página pública"><span class="map-name">Slick</span></span></li><li class="map" data-map="ctf_turbine_improved"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2885479935" target="_blank" rel="noopener" data-peek="ctf_turbine_improved" data-where="Steam Workshop" aria-label="Turbine Improved, abrir no Steam Workshop"><span class="map-name">Turbine Improved</span></a></li><li class="map" data-map="ctf_wildfire_rc"><a class="map-link" href="https://gamebanana.com/mods/71140" target="_blank" rel="noopener" data-peek="ctf_wildfire_rc" data-where="GameBanana" aria-label="Wildfire, abrir no GameBanana"><span class="map-name">Wildfire</span></a></li></ul></div>
+<div class="sv-kind"><h4>Mata-mata <span>1</span></h4><ul class="sv-chips"><li class="map" data-map="dm_bloodcov_b1a"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1470879169" target="_blank" rel="noopener" data-peek="dm_bloodcov_b1a" data-where="Steam Workshop" aria-label="Bloodcov, abrir no Steam Workshop"><span class="map-name">Bloodcov</span></a></li></ul></div>
+<div class="sv-kind"><h4>Cabo de guerra <span>1</span></h4><ul class="sv-chips"><li class="map" data-map="tow_tetsudo_b8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3481396928" target="_blank" rel="noopener" data-peek="tow_tetsudo_b8" data-where="Steam Workshop" aria-label="Tetsudo, abrir no Steam Workshop"><span class="map-name">Tetsudo</span></a></li></ul></div>
+<div class="sv-kind"><h4>Payload Race <span>7</span></h4><ul class="sv-chips"><li class="map" data-map="plr_hightower"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Hightower" target="_blank" rel="noopener" data-peek="plr_hightower" data-where="TF2 Wiki" aria-label="Hightower, abrir no TF2 Wiki"><span class="map-name">Hightower</span></a></li><li class="map" data-map="plr_bananabay"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Banana_Bay" target="_blank" rel="noopener" data-peek="plr_bananabay" data-where="TF2 Wiki" aria-label="Bananabay, abrir no TF2 Wiki"><span class="map-name">Bananabay</span></a></li><li class="map" data-map="plr_pipeline"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Pipeline" target="_blank" rel="noopener" data-peek="plr_pipeline" data-where="TF2 Wiki" aria-label="Pipeline, abrir no TF2 Wiki"><span class="map-name">Pipeline</span></a></li><li class="map" data-map="plr_nightfall_final"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Nightfall" target="_blank" rel="noopener" data-peek="plr_nightfall_final" data-where="TF2 Wiki" aria-label="Nightfall, abrir no TF2 Wiki"><span class="map-name">Nightfall</span></a></li><li class="map" data-map="plr_hacksaw"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Hacksaw" target="_blank" rel="noopener" data-peek="plr_hacksaw" data-where="TF2 Wiki" aria-label="Hacksaw, abrir no TF2 Wiki"><span class="map-name">Hacksaw</span></a></li><li class="map" data-map="plr_cutter"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Cutter" target="_blank" rel="noopener" data-peek="plr_cutter" data-where="TF2 Wiki" aria-label="Cutter, abrir no TF2 Wiki"><span class="map-name">Cutter</span></a></li><li class="map" data-map="plr_matterhorn"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Matterhorn" target="_blank" rel="noopener" data-peek="plr_matterhorn" data-where="TF2 Wiki" aria-label="Matterhorn, abrir no TF2 Wiki"><span class="map-name">Matterhorn</span></a></li></ul></div>
+</div>
+      </div>
+      <div class="sv-panel" role="tabpanel" id="modo-mvm" aria-labelledby="tab-mvm" tabindex="0" hidden>
+        <div class="sv-panel-text">
+          <h3>Mann vs. Machine</h3>
+          <p>Todo mundo contra as ondas de robôs, nos sete mapas da Valve e em missões da comunidade.</p>
+          <p>A onda começa quando mais da metade do time aperta F4 ou digita <code>!iniciar</code>. Ninguém fica esperando quem ainda está na tela de carregamento.</p>
+        </div>
+        <div class="sv-maps">
+<div class="sv-kind"><h4>Mann vs. Machine <span>17</span></h4><ul class="sv-chips"><li class="map" data-map="mvm_coaltown"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Coal_Town" target="_blank" rel="noopener" data-peek="mvm_coaltown" data-where="TF2 Wiki" aria-label="Coaltown, abrir no TF2 Wiki"><span class="map-name">Coaltown</span></a></li><li class="map" data-map="mvm_decoy"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Decoy" target="_blank" rel="noopener" data-peek="mvm_decoy" data-where="TF2 Wiki" aria-label="Decoy, abrir no TF2 Wiki"><span class="map-name">Decoy</span></a></li><li class="map" data-map="mvm_mannworks"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Mannworks" target="_blank" rel="noopener" data-peek="mvm_mannworks" data-where="TF2 Wiki" aria-label="Mannworks, abrir no TF2 Wiki"><span class="map-name">Mannworks</span></a></li><li class="map" data-map="mvm_bigrock"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Bigrock" target="_blank" rel="noopener" data-peek="mvm_bigrock" data-where="TF2 Wiki" aria-label="Bigrock, abrir no TF2 Wiki"><span class="map-name">Bigrock</span></a></li><li class="map" data-map="mvm_rottenburg"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Rottenburg" target="_blank" rel="noopener" data-peek="mvm_rottenburg" data-where="TF2 Wiki" aria-label="Rottenburg, abrir no TF2 Wiki"><span class="map-name">Rottenburg</span></a></li><li class="map" data-map="mvm_mannhattan"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Mannhattan" target="_blank" rel="noopener" data-peek="mvm_mannhattan" data-where="TF2 Wiki" aria-label="Mannhattan, abrir no TF2 Wiki"><span class="map-name">Mannhattan</span></a></li><li class="map" data-map="mvm_ghost_town"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Ghost_Town" target="_blank" rel="noopener" data-peek="mvm_ghost_town" data-where="TF2 Wiki" aria-label="Ghost Town, abrir no TF2 Wiki"><span class="map-name">Ghost Town</span></a></li><li class="map" data-map="mvm_casino_city_b8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3522311917" target="_blank" rel="noopener" data-peek="mvm_casino_city_b8" data-where="Steam Workshop" aria-label="Casino City, abrir no Steam Workshop"><span class="map-name">Casino City</span></a></li><li class="map" data-map="mvm_cliffside_b9"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2051915354" target="_blank" rel="noopener" data-peek="mvm_cliffside_b9" data-where="Steam Workshop" aria-label="Cliffside, abrir no Steam Workshop"><span class="map-name">Cliffside</span></a></li><li class="map" data-map="mvm_coastrock_rc3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1231287299" target="_blank" rel="noopener" data-peek="mvm_coastrock_rc3" data-where="Steam Workshop" aria-label="Coastrock, abrir no Steam Workshop"><span class="map-name">Coastrock</span></a></li><li class="map" data-map="mvm_goldshade_beta110139"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3557073935" target="_blank" rel="noopener" data-peek="mvm_goldshade_beta110139" data-where="Steam Workshop" aria-label="Goldshade, abrir no Steam Workshop"><span class="map-name">Goldshade</span></a></li><li class="map" data-map="mvm_hideout_rc1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3554813926" target="_blank" rel="noopener" data-peek="mvm_hideout_rc1" data-where="Steam Workshop" aria-label="Hideout, abrir no Steam Workshop"><span class="map-name">Hideout</span></a></li><li class="map" data-map="mvm_hoovydam_b11"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3552413209" target="_blank" rel="noopener" data-peek="mvm_hoovydam_b11" data-where="Steam Workshop" aria-label="Hoovy Dam, abrir no Steam Workshop"><span class="map-name">Hoovy Dam</span></a></li><li class="map" data-map="mvm_quetzal_rc6b"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1387397877" target="_blank" rel="noopener" data-peek="mvm_quetzal_rc6b" data-where="Steam Workshop" aria-label="Quetzal, abrir no Steam Workshop"><span class="map-name">Quetzal</span></a></li><li class="map" data-map="mvm_trailer"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3327351129" target="_blank" rel="noopener" data-peek="mvm_trailer" data-where="Steam Workshop" aria-label="Trailer, abrir no Steam Workshop"><span class="map-name">Trailer</span></a></li><li class="map" data-map="mvm_underground_rc4"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=454195144" target="_blank" rel="noopener" data-peek="mvm_underground_rc4" data-where="Steam Workshop" aria-label="Underground, abrir no Steam Workshop"><span class="map-name">Underground</span></a></li><li class="map" data-map="mvm_waterfront_rc4"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=947749085" target="_blank" rel="noopener" data-peek="mvm_waterfront_rc4" data-where="Steam Workshop" aria-label="Waterfront, abrir no Steam Workshop"><span class="map-name">Waterfront</span></a></li></ul></div>
+</div>
+      </div>
+      <div class="sv-panel" role="tabpanel" id="modo-vsh" aria-labelledby="tab-vsh" tabindex="0" hidden>
+        <div class="sv-panel-text">
+          <h3>Saxton Hale</h3>
+          <p>Um jogador vira o chefe e o resto tenta derrubar ele. Os textos do modo estão em português.</p>
+          <p><code>!fila</code> mostra quem é o próximo chefe, e <code>!chefe</code> abre o menu de chefes e classes.</p>
+        </div>
+        <div class="sv-maps">
+<div class="sv-kind"><h4>Saxton Hale <span>12</span></h4><ul class="sv-chips"><li class="map" data-map="vsh_brewery_v4"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=543932197" target="_blank" rel="noopener" data-peek="vsh_brewery_v4" data-where="Steam Workshop" aria-label="Brewery, abrir no Steam Workshop"><span class="map-name">Brewery</span></a></li><li class="map" data-map="vsh_egyptyspot_v2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=624011669" target="_blank" rel="noopener" data-peek="vsh_egyptyspot_v2" data-where="Steam Workshop" aria-label="Egyptyspot, abrir no Steam Workshop"><span class="map-name">Egyptyspot</span></a></li><li class="map" data-map="vsh_estate_v1"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1822527053" target="_blank" rel="noopener" data-peek="vsh_estate_v1" data-where="Steam Workshop" aria-label="Estate, abrir no Steam Workshop"><span class="map-name">Estate</span></a></li><li class="map" data-map="vsh_manncohq_v16"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3453424086" target="_blank" rel="noopener" data-peek="vsh_manncohq_v16" data-where="Steam Workshop" aria-label="Mann Co. HQ, abrir no Steam Workshop"><span class="map-name">Mann Co. HQ</span></a></li><li class="map" data-map="vsh_rattyspot_b6"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=642083135" target="_blank" rel="noopener" data-peek="vsh_rattyspot_b6" data-where="Steam Workshop" aria-label="Rattyspot, abrir no Steam Workshop"><span class="map-name">Rattyspot</span></a></li><li class="map" data-map="vsh_streets_v3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=459710802" target="_blank" rel="noopener" data-peek="vsh_streets_v3" data-where="Steam Workshop" aria-label="Streets, abrir no Steam Workshop"><span class="map-name">Streets</span></a></li><li class="map" data-map="vsh_skyhigh_resort_b8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3453303957" target="_blank" rel="noopener" data-peek="vsh_skyhigh_resort_b8" data-where="Steam Workshop" aria-label="Skyhigh Resort, abrir no Steam Workshop"><span class="map-name">Skyhigh Resort</span></a></li><li class="map" data-map="vsh_barnyard_b2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=933214318" target="_blank" rel="noopener" data-peek="vsh_barnyard_b2" data-where="Steam Workshop" aria-label="Barnyard, abrir no Steam Workshop"><span class="map-name">Barnyard</span></a></li><li class="map" data-map="vsh_cosmos_b5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2723455852" target="_blank" rel="noopener" data-peek="vsh_cosmos_b5" data-where="Steam Workshop" aria-label="Cosmos, abrir no Steam Workshop"><span class="map-name">Cosmos</span></a></li><li class="map" data-map="vsh_06_military_area_nemesis_v02"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1384631383" target="_blank" rel="noopener" data-peek="vsh_06_military_area_nemesis_v02" data-where="Steam Workshop" aria-label="Military Area, abrir no Steam Workshop"><span class="map-name">Military Area</span></a></li><li class="map" data-map="vsh_crevice_b5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3455439218" target="_blank" rel="noopener" data-peek="vsh_crevice_b5" data-where="Steam Workshop" aria-label="Crevice, abrir no Steam Workshop"><span class="map-name">Crevice</span></a></li><li class="map" data-map="vsh_rockslide_2"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3457039633" target="_blank" rel="noopener" data-peek="vsh_rockslide_2" data-where="Steam Workshop" aria-label="Rockslide 2, abrir no Steam Workshop"><span class="map-name">Rockslide 2</span></a></li></ul></div>
+</div>
+      </div>
+      <div class="sv-panel" role="tabpanel" id="modo-zombie" aria-labelledby="tab-zombie" tabindex="0" hidden>
+        <div class="sv-panel-text">
+          <h3>Zombie</h3>
+          <p>Quem morre no time vermelho volta como zumbi. Os sobreviventes seguram até o tempo acabar, e os zumbis caçam o último de pé.</p>
+        </div>
+        <div class="sv-maps">
+<div class="sv-kind"><h4>Zombie <span>10</span></h4><ul class="sv-chips"><li class="map" data-map="zi_atoll"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Atoll" target="_blank" rel="noopener" data-peek="zi_atoll" data-where="TF2 Wiki" aria-label="Atoll, abrir no TF2 Wiki"><span class="map-name">Atoll</span></a></li><li class="map" data-map="zi_blazehattan"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Blazehattan" target="_blank" rel="noopener" data-peek="zi_blazehattan" data-where="TF2 Wiki" aria-label="Blazehattan, abrir no TF2 Wiki"><span class="map-name">Blazehattan</span></a></li><li class="map" data-map="zi_woods"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Woods" target="_blank" rel="noopener" data-peek="zi_woods" data-where="TF2 Wiki" aria-label="Woods, abrir no TF2 Wiki"><span class="map-name">Woods</span></a></li><li class="map" data-map="zi_sanitarium"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Sanitarium" target="_blank" rel="noopener" data-peek="zi_sanitarium" data-where="TF2 Wiki" aria-label="Sanitarium, abrir no TF2 Wiki"><span class="map-name">Sanitarium</span></a></li><li class="map" data-map="zi_devastation_final1"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Devastation" target="_blank" rel="noopener" data-peek="zi_devastation_final1" data-where="TF2 Wiki" aria-label="Devastation, abrir no TF2 Wiki"><span class="map-name">Devastation</span></a></li><li class="map" data-map="zi_stronghold_v4_0_5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3031098958" target="_blank" rel="noopener" data-peek="zi_stronghold_v4_0_5" data-where="Steam Workshop" aria-label="Stronghold, abrir no Steam Workshop"><span class="map-name">Stronghold</span></a></li><li class="map" data-map="zi_facility_b5"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3030579191" target="_blank" rel="noopener" data-peek="zi_facility_b5" data-where="Steam Workshop" aria-label="Facility, abrir no Steam Workshop"><span class="map-name">Facility</span></a></li><li class="map" data-map="zi_hallow_a4b"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3034181388" target="_blank" rel="noopener" data-peek="zi_hallow_a4b" data-where="Steam Workshop" aria-label="Hallow, abrir no Steam Workshop"><span class="map-name">Hallow</span></a></li><li class="map" data-map="zi_mansion_b8"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3030537519" target="_blank" rel="noopener" data-peek="zi_mansion_b8" data-where="Steam Workshop" aria-label="Mansion, abrir no Steam Workshop"><span class="map-name">Mansion</span></a></li><li class="map" data-map="zi_orleans"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3047524338" target="_blank" rel="noopener" data-peek="zi_orleans" data-where="Steam Workshop" aria-label="Orleans, abrir no Steam Workshop"><span class="map-name">Orleans</span></a></li></ul></div>
+</div>
+      </div>
+      <div class="sv-panel" role="tabpanel" id="modo-medieval" aria-labelledby="tab-medieval" tabindex="0" hidden>
+        <div class="sv-panel-text">
+          <h3>Medieval</h3>
+          <p>Só armas de corpo a corpo, arcos e escudos, em mapas de castelo.</p>
+          <p><code>!embaralhar</code> também funciona aqui.</p>
+        </div>
+        <div class="sv-maps">
+<div class="sv-kind"><h4>Pontos de controle <span>4</span></h4><ul class="sv-chips"><li class="map" data-map="cp_degrootkeep"><a class="map-link" href="https://wiki.teamfortress.com/wiki/DeGroot_Keep" target="_blank" rel="noopener" data-peek="cp_degrootkeep" data-where="TF2 Wiki" aria-label="DeGroot Keep, abrir no TF2 Wiki"><span class="map-name">DeGroot Keep</span></a></li><li class="map" data-map="cp_degrootkeep_rats"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Sandcastle" target="_blank" rel="noopener" data-peek="cp_degrootkeep_rats" data-where="TF2 Wiki" aria-label="DeGroot Keep (Rats), abrir no TF2 Wiki"><span class="map-name">DeGroot Keep (Rats)</span></a></li><li class="map" data-map="cp_burghausen"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Burghausen" target="_blank" rel="noopener" data-peek="cp_burghausen" data-where="TF2 Wiki" aria-label="Burghausen, abrir no TF2 Wiki"><span class="map-name">Burghausen</span></a></li><li class="map" data-map="cp_marienwerder_rc"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=455789849" target="_blank" rel="noopener" data-peek="cp_marienwerder_rc" data-where="Steam Workshop" aria-label="Marienwerder, abrir no Steam Workshop"><span class="map-name">Marienwerder</span></a></li></ul></div>
+<div class="sv-kind"><h4>Captura de bandeira <span>3</span></h4><ul class="sv-chips"><li class="map" data-map="ctf_medi_evil"><a class="map-link" href="https://wiki.teamfortress.com/wiki/Medi-Evil" target="_blank" rel="noopener" data-peek="ctf_medi_evil" data-where="TF2 Wiki" aria-label="Medi-Evil, abrir no TF2 Wiki"><span class="map-name">Medi-Evil</span></a></li><li class="map" data-map="ctf_teufortress"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1573767095" target="_blank" rel="noopener" data-peek="ctf_teufortress" data-where="Steam Workshop" aria-label="Teufortress, abrir no Steam Workshop"><span class="map-name">Teufortress</span></a></li><li class="map" data-map="ctf_2castle"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2169163492" target="_blank" rel="noopener" data-peek="ctf_2castle" data-where="Steam Workshop" aria-label="2Castle, abrir no Steam Workshop"><span class="map-name">2Castle</span></a></li></ul></div>
+<div class="sv-kind"><h4>Rei da colina <span>2</span></h4><ul class="sv-chips"><li class="map" data-map="koth_ye_olde_harveste_v4"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=931586045" target="_blank" rel="noopener" data-peek="koth_ye_olde_harveste_v4" data-where="Steam Workshop" aria-label="Ye Olde Harveste, abrir no Steam Workshop"><span class="map-name">Ye Olde Harveste</span></a></li><li class="map" data-map="koth_sollytude"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=457178123" target="_blank" rel="noopener" data-peek="koth_sollytude" data-where="Steam Workshop" aria-label="Sollytude, abrir no Steam Workshop"><span class="map-name">Sollytude</span></a></li></ul></div>
+<div class="sv-kind"><h4>Payload Race <span>1</span></h4><ul class="sv-chips"><li class="map" data-map="plr_medieval_hightower_b3"><a class="map-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2546962370" target="_blank" rel="noopener" data-peek="plr_medieval_hightower_b3" data-where="Steam Workshop" aria-label="Medieval Hightower, abrir no Steam Workshop"><span class="map-name">Medieval Hightower</span></a></li></ul></div>
+</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sv-extras" aria-labelledby="extras-title">
+    <h2 id="extras-title" data-reveal>O que tem de diferente</h2>
+    <dl class="sv-extra-list">
+      <div data-reveal>
+        <dt>Qualquer item</dt>
+        <dd><code>!itens</code> equipa qualquer arma ou cosmético do jogo, salvo por classe. Australium em dourado, rosa, lima, violeta e turquesa, que aparece até em primeira pessoa.</dd>
+      </div>
+      <div data-reveal>
+        <dt>Modelos novos</dt>
+        <dd><code>!modelo</code> troca o modelo da sua classe. Os chapéus se ajustam ao corpo novo ou somem, para não atravessar o modelo, e quem não escolheu nada continua com o jogo normal.</dd>
+      </div>
+      <div data-reveal>
+        <dt>Bots que jogam</dt>
+        <dd>Os bots ocupam as vagas vazias, vão atrás do inimigo, avisam quando veem um spy e saem quando entra gente. Dá para jogar de madrugada.</dd>
+      </div>
+      <div data-reveal>
+        <dt>Cheater vira sapo</dt>
+        <dd>Cheater conhecido entra congelado e quem está no servidor decide: kick, ou 12 horas como sapo, sem morrer e sem causar dano.</dd>
+      </div>
+    </dl>
+    <div class="sv-ticker" aria-label="Modelos disponíveis no !modelo">
+      <ul class="sv-ticker-row">
+        <li>FemmePyro</li><li>Medic Feminina</li><li>Medic Synth</li><li>Scout Femme</li><li>Sniper Drone</li><li>Sniper Feminina</li><li>Soldier Águia</li><li>Spy sem máscara</li><li>FemSpy</li><li>FemEngineer</li><li>Engineer sem camisa</li><li>Engineer de macacão</li><li>Engineer de camisa aberta</li><li>FemmePyro Sharkie</li><li>Scout Femme de saia</li><li>Heavy Sandvich Guy</li><li>Demo HHH</li><li>Demo Branco</li><li>Pyro Casual</li>
+      </ul>
     </div>
   </section>
 
   <section id="entrar" class="install" aria-labelledby="entrar-title">
     <div class="install-text">
       <h2 id="entrar-title" data-reveal>Como entrar</h2>
-      <p data-reveal>O botão Entrar abre o TF2 pela Steam e já conecta. Se preferir, abra o console do jogo e cole o endereço.</p>
-      <p data-reveal>Mapas, modelos e sons baixam sozinhos na primeira vez. Não precisa instalar nada antes.</p>
+      <p data-reveal style="--i:1">O botão Entrar abre o TF2 pela Steam e já conecta. Também dá para achar o servidor no navegador de servidores do jogo, na aba Internet, buscando por RedeEternalBR.</p>
+      <a class="button" data-live-join href="steam://connect/jogar.redeeternal.com.br:5358" data-reveal style="--i:2">Entrar no servidor</a>
     </div>
-    <div class="slip slip-steps" data-reveal>
+    <div class="slip slip-steps" data-reveal style="--i:1">
       <h3>Pelo console</h3>
-      <ul>
-        <li><span>Ative o console em Opções → Avançado</span></li>
+      <ol>
+        <li><span>Ative o console</span><span>Opções, Avançado</span></li>
         <li><span>Aperte <code>'</code> dentro do jogo</span></li>
-        <li><code>connect <span data-live-address>jogar.eternalsbr.playit.plus:5358</span></code></li>
-      </ul>
+        <li><code>connect jogar.redeeternal.com.br:5358</code></li>
+      </ol>
       <h3>Se o download travar</h3>
-      <ul>
-        <li><code>cl_downloadfilter all</code><span>e entre de novo</span></li>
-      </ul>
-      <p class="slip-end"><span>Digite !comandos lá dentro para ver o resto</span></p>
+      <ol>
+        <li><span><code>cl_downloadfilter all</code> e entre de novo</span></li>
+      </ol>
+      <p class="slip-end">Lá dentro, !comandos mostra o resto</p>
     </div>
   </section>
 
-  <section id="modos" class="modes" aria-labelledby="modos-title">
-    <div class="section-head">
-      <h2 id="modos-title" data-reveal>Modos</h2>
-      <p class="statement" data-reveal>De tempos em tempos o servidor abre uma votação para trocar de modo. Quer trocar antes? Digite !modo.</p>
-    </div>
-    <ul class="mode-list">
-      <li data-reveal>
-        <h3>Vanilla+</h3>
-        <span class="tag">padrão</span>
-        <p>O TF2 de sempre, com mapas oficiais e da comunidade, Payload Race incluído. Bots completam os times quando falta gente e saem conforme alguém entra. Time desequilibrado se resolve com !embaralhar.</p>
-      </li>
-      <li data-reveal>
-        <h3>Mann vs. Machine</h3>
-        <span class="tag">cooperativo</span>
-        <p>Todo mundo contra as ondas de robôs. A onda começa quando metade do time aperta F4, sem esperar quem foi buscar café.</p>
-      </li>
-      <li data-reveal>
-        <h3>Saxton Hale</h3>
-        <span class="tag">1 contra todos</span>
-        <p>Um jogador vira o chefe e o resto tenta derrubá-lo. A fila de quem é o próximo chefe aparece no !fila, e o !chefe abre o menu com chefes e classes.</p>
-      </li>
-      <li data-reveal>
-        <h3>Zombie</h3>
-        <span class="tag">sobrevivência</span>
-        <p>Quem morre no time vermelho volta como zumbi. Os sobreviventes seguram até o fim do tempo, os zumbis tentam pegar o último.</p>
-      </li>
-      <li data-reveal>
-        <h3>Medieval</h3>
-        <span class="tag">corpo a corpo</span>
-        <p>Só armas de corpo a corpo, arcos e escudos, em mapas de castelo.</p>
-      </li>
-    </ul>
-  </section>
-
-  <section id="comandos" class="commands" aria-labelledby="comandos-title">
+  <section class="commands" aria-labelledby="comandos-title">
     <div class="commands-text">
       <h2 id="comandos-title" data-reveal>Comandos</h2>
-      <p data-reveal>Digite no chat. Todos têm nome em português, e os nomes em inglês também funcionam.</p>
+      <p data-reveal style="--i:1">Digite no chat. Todos têm nome em português, e os nomes em inglês também funcionam.</p>
     </div>
-    <dl data-reveal>
-      <dt>!itens</dt><dd>Qualquer arma ou cosmético do jogo, salvo por classe. Australium em várias cores.</dd>
-      <dt>!modelo</dt><dd>Troca o modelo da sua classe por um dos modelos do servidor.</dd>
+    <dl>
+      <dt>!itens</dt><dd>Qualquer arma ou cosmético, salvo por classe.</dd>
+      <dt>!modelo</dt><dd>Troca o modelo da sua classe.</dd>
       <dt>!modo</dt><dd>Abre a votação para trocar de modo.</dd>
-      <dt>!rtv</dt><dd>Vota para trocar de mapa. Com !indicar você sugere um para a votação.</dd>
-      <dt>!proximomapa</dt><dd>Mostra o próximo mapa. O !tempo diz quanto falta.</dd>
+      <dt>!rtv</dt><dd>Vota para trocar de mapa. Com <code>!indicar</code> você sugere um.</dd>
+      <dt>!proximomapa</dt><dd>Mostra o próximo mapa. O <code>!tempo</code> diz quanto falta.</dd>
       <dt>!embaralhar</dt><dd>No Vanilla+ e no Medieval, vota para embaralhar os times.</dd>
       <dt>!fila</dt><dd>No Saxton Hale, mostra quem é o próximo chefe.</dd>
-      <dt>!launcher</dt><dd>Abre a página do Eternal dentro do jogo.</dd>
       <dt>!comandos</dt><dd>Tudo isso num menu só.</dd>
     </dl>
   </section>
 
-  <section id="regras" class="rules" aria-labelledby="regras-title">
-    <h2 id="regras-title" data-reveal>Regras da casa</h2>
-    <ol>
-      <li data-reveal><h3>Respeito</h3><p>Zoeira pode, perseguir os outros não.</p></li>
-      <li data-reveal><h3>Sem cheat</h3><p>Cheater conhecido entra congelado e quem está no servidor vota: kick, ou virar sapo por 12 horas. Sapo não morre e não causa dano.</p></li>
-    </ol>
+  <section class="sv-house" aria-labelledby="casa-title">
+    <div class="sv-house-rules">
+      <h2 id="casa-title" data-reveal>Regras da casa</h2>
+      <dl>
+        <div data-reveal style="--i:1"><dt>Respeito</dt><dd>Zoeira pode, perseguir os outros não.</dd></div>
+        <div data-reveal style="--i:2"><dt>Sem cheat</dt><dd>Quem for pego entra congelado e vai para a votação do servidor.</dd></div>
+      </dl>
+    </div>
+    <div class="sv-house-inside">
+      <h2 data-reveal>Por dentro</h2>
+      <p data-reveal style="--i:1">O RedeEternalBR roda num PC pequeno com Linux, aqui em casa, sem nenhuma porta aberta no roteador. Você entra por um túnel do playit, e os downloads saem de um bucket na Cloudflare.</p>
+      <p data-reveal style="--i:2">Os plugins principais fui eu que escrevi, em cima do SourceMod e de vários plugins da comunidade. O código está no GitHub, com os créditos de cada um.</p>
+      <a class="link" href="https://github.com/holid4y/EternalSBR" data-reveal style="--i:3">Ver o código do servidor</a>
+    </div>
   </section>
 
 </main>
+
+<figure class="sv-peek" aria-hidden="true" data-peek-card>
+  <div class="sv-peek-shot"><img alt="" width="640" height="360" decoding="async"></div>
+  <figcaption><strong></strong><span></span></figcaption>
+</figure>
 
 <footer class="foot">
   <p class="foot-name" aria-hidden="true">Eternal</p>
@@ -151,7 +262,7 @@
       <li><a href="https://discord.gg/CD8mUDDuHr">Discord</a></li>
       <li><a href="https://github.com/holid4y/EternalSBR">Código do servidor</a></li>
     </ul>
-    <p>O RedeEternalBR roda SourceMod com plugins próprios e da comunidade. O código está no GitHub, junto com a lista de créditos.</p>
+    <p>O RedeEternalBR roda SourceMod com plugins próprios e da comunidade. O código do servidor e do launcher está no GitHub, com a lista de créditos.</p>
   </div>
   <div class="foot-legal">
     <p>Sem ligação com a Valve. Team Fortress 2 é uma marca da Valve Corporation.</p>

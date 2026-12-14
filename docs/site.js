@@ -17,7 +17,8 @@ function showTheme(id) {
   const shot = at(`assets/screens/themes/${id}`);
   heroShot.srcset = `${shot}-1x.webp 1366w, ${shot}-2x.webp 2732w`;
   heroShot.src = `${shot}-1x.webp`;
-  heroShot.closest("a").href = `${shot}-2x.webp`;
+  const full = heroShot.closest("a");
+  if (full) full.href = `${shot}-2x.webp`;
 }
 
 function pick(tile) {
@@ -83,10 +84,35 @@ function showStatus(s) {
   field("mode", on ? s.mode : "-");
   field("players", !on ? "-" : s.humans ? words.playing(s.humans) : s.bots ? words.onlyBots : words.empty);
   field("bots", on && s.bots ? words.bots(s.bots) : "");
+  showMap(on ? s.map : "");
   if (s && s.address) {
     field("address", s.address);
     for (const a of document.querySelectorAll("[data-live-join]")) a.href = `steam://connect/${s.address}`;
   }
+}
+
+// A mode without its picture yet keeps only the text.
+for (const img of document.querySelectorAll(".mode-shot img")) {
+  const drop = () => img.closest(".mode-shot").remove();
+  if (img.complete && !img.naturalWidth) drop();
+  else img.addEventListener("error", drop);
+}
+
+// The current map: its picture in the status card, and a mark on the Maps page.
+function showMap(map) {
+  for (const card of document.querySelectorAll(".map.is-live")) card.classList.remove("is-live");
+  if (map) document.querySelector(`.map[data-map="${CSS.escape(map)}"]`)?.classList.add("is-live");
+
+  const frame = document.querySelector("[data-live-shot]");
+  if (!frame || frame.dataset.map === map) return;
+  frame.dataset.map = map;
+  frame.replaceChildren();
+  if (!map) return;
+  const img = new Image(960, 540);
+  img.alt = "";
+  img.onerror = () => img.remove();   // not every map has a picture
+  img.src = at(`assets/maps/${map}.webp`);
+  frame.append(img);
 }
 
 function loadStatus(i = 0) {
