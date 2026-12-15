@@ -37,7 +37,7 @@ public sealed partial class MainViewModel
         return true;
     }
 
-    private async Task<bool> LaunchAsync(IReadOnlyList<string> extra)
+    private async Task<bool> LaunchAsync(IReadOnlyList<string> join)
     {
         if (PlayState == PlayState.Unavailable)
         {
@@ -77,7 +77,7 @@ public sealed partial class MainViewModel
             {
                 PlayState = PlayState.Starting;
                 PlayLabel = "STARTING";
-                var arguments = LaunchOptions.Build(_services.Game.Settings, admission.PreloadInstalled).Concat(extra).ToList();
+                var arguments = LaunchOptions.Build(_services.Game.Settings, admission.PreloadInstalled, join);
                 GameLauncher.Launch(SteamLocator.FindRoot(), _services.GameInfo, arguments);
                 if (_services.Launcher.Settings.MinimizeOnLaunch)
                     MinimizeRequested?.Invoke();

@@ -47,6 +47,17 @@ public class LaunchOptionsTests
     }
 
     [Fact]
+    public void Joining_waits_for_the_preload_to_finish()
+    {
+        var settings = new GameSettings(new GameConfig());
+        string[] join = ["+connect", "1.2.3.4:27015"];
+
+        Assert.Equal(["+exec", LaunchOptions.PreloadExec, "+wait", "200", .. join], LaunchOptions.Build(settings, preloadInstalled: true, join));
+        Assert.Equal(join, LaunchOptions.Build(settings, preloadInstalled: false, join));
+        Assert.DoesNotContain("+wait", LaunchOptions.Build(settings, preloadInstalled: true));
+    }
+
+    [Fact]
     public void Untouched_display_settings_leave_the_game_in_charge()
     {
         var settings = new GameSettings(new GameConfig());

@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The website link opens www.redeeternal.com.br.
 
 ### Fixed
+- Joining a server from the launcher with mods applied no longer drops you back to the main menu while the mods finish loading.
 - Near me no longer mistakes the region when many servers answer through a relay. It checks your time zone too.
 - The release check in CI reads the version from the launcher pages of the site. It was still looking at the old front page.
 

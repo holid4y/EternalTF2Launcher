@@ -9,6 +9,7 @@ namespace Eternal.Core.Settings;
 public static class LaunchOptions
 {
     public const string PreloadExec = "w/config.cfg";
+    private const string PreloadTicks = "200";
 
     private static readonly HashSet<string> ManagedFlags = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -99,7 +100,7 @@ public static class LaunchOptions
         return kept;
     }
 
-    public static List<string> Build(GameSettings settings, bool preloadInstalled)
+    public static List<string> Build(GameSettings settings, bool preloadInstalled, IReadOnlyList<string>? join = null)
     {
         var tokens = new List<string>();
         foreach (var setting in SettingsCatalog.All)
@@ -114,7 +115,13 @@ public static class LaunchOptions
         tokens.AddRange(StripManaged(Tokenize(settings.ExtraLaunchArgs)));
         // The preloader only writes the startup config it runs this way for TF2.
         if (preloadInstalled && settings.Game == Games.GameCatalog.Tf2)
+        {
             tokens.AddRange(["+exec", PreloadExec]);
+            // That config loads a map and disconnects some ticks later, which would also drop the server being joined.
+            if (join is { Count: > 0 })
+                tokens.AddRange(["+wait", PreloadTicks]);
+        }
+        tokens.AddRange(join ?? []);
         return tokens;
     }
 
