@@ -56,7 +56,31 @@ public static class Regions
     public static ServerRegion OfCountry(string? code) =>
         code is { Length: 2 } && ByCountry.TryGetValue(code.ToUpperInvariant(), out var region) ? region : ServerRegion.Unknown;
 
-    public static ServerRegion Nearest(IEnumerable<(ServerRegion Region, int Ping)> samples)
+    // Standard time of each region, in hours from UTC.
+    private static readonly Dictionary<ServerRegion, (double From, double To)> Offsets = new()
+    {
+        [ServerRegion.NorthAmerica] = (-10, -3.5),
+        [ServerRegion.SouthAmerica] = (-5, -2),
+        [ServerRegion.Europe] = (-1, 4),
+        [ServerRegion.Africa] = (-1, 4),
+        [ServerRegion.MiddleEast] = (2, 4),
+        [ServerRegion.Asia] = (4.5, 9),
+        [ServerRegion.Oceania] = (8, 14),
+    };
+
+    // Servers behind a relay look close from anywhere, so a region also has to fit the player's time zone.
+    public static ServerRegion Nearest(IEnumerable<(ServerRegion Region, int Ping)> samples, TimeSpan? utcOffset = null)
+    {
+        if (utcOffset is not { } offset)
+            return Closest(samples);
+        var fits = Offsets.Where(o => offset.TotalHours >= o.Value.From && offset.TotalHours <= o.Value.To).Select(o => o.Key).ToHashSet();
+        if (fits.Count == 1)
+            return fits.First();
+        var all = samples.ToList();
+        return Closest(all.Where(s => fits.Contains(s.Region))) is var near and not ServerRegion.Unknown ? near : Closest(all);
+    }
+
+    private static ServerRegion Closest(IEnumerable<(ServerRegion Region, int Ping)> samples)
     {
         var best = ServerRegion.Unknown;
         var bestPing = int.MaxValue;

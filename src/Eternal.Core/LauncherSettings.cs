@@ -34,6 +34,7 @@ public sealed class ServerFilters
     public bool NotFull { get; set; }
     public bool NoPassword { get; set; }
     public bool HideFake { get; set; } = true;
+    public bool OnlySync { get; set; }
     public int MaxPing { get; set; }
     public string Mode { get; set; } = "";
 

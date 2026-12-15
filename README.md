@@ -18,6 +18,7 @@ For TF2 Casual, mod support is powered by [casual-pre-loader](https://github.com
 - Use your own audio files as hit and kill sounds in Casual. Eternal brings them to TF2's volume, and each one has its own slider.
 - Change settings with plain descriptions next to them, bind keys, pick a crosshair and share your whole setup.
 - Browse community servers by map, players and ping, or press Quickplay and let Eternal pick one for the modes you like.
+- Join servers with the Eternal Sync badge with every map, model and sound already installed. Own a server? [Make it compatible](eternal-sync/README.md).
 - Look through your backpack with community and Steam Market prices.
 - Crop, blur, draw on and upload your Steam screenshots.
 - Pick one of eight themes, or make your own with an accent, a palette, fonts and rounder or sharper corners, and send it to someone as a theme code. Your screenshots can be the background.

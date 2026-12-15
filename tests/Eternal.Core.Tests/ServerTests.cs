@@ -259,6 +259,19 @@ public class ServerTests
     }
 
     [Theory]
+    [InlineData(-3, ServerRegion.SouthAmerica)]
+    [InlineData(-5, ServerRegion.NorthAmerica)]
+    [InlineData(-8, ServerRegion.NorthAmerica)]
+    [InlineData(1, ServerRegion.Europe)]
+    public void Relayed_servers_do_not_move_the_player_to_another_continent(int offset, ServerRegion expected)
+    {
+        var samples = Enumerable.Repeat((ServerRegion.NorthAmerica, 20), 30)
+            .Concat(Enumerable.Repeat((ServerRegion.SouthAmerica, 45), 8))
+            .Concat(Enumerable.Repeat((ServerRegion.Europe, 90), 8));
+        Assert.Equal(expected, Regions.Nearest(samples, TimeSpan.FromHours(offset)));
+    }
+
+    [Theory]
     [InlineData(ServerRegion.SouthAmerica, ServerRegion.Europe, 20, true)]
     [InlineData(ServerRegion.SouthAmerica, ServerRegion.Europe, 190, false)]
     [InlineData(ServerRegion.SouthAmerica, ServerRegion.NorthAmerica, 100, false)]

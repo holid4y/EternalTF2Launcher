@@ -63,6 +63,7 @@ public sealed partial class QuickplayViewModel : ObservableObject
         var row = Picked = _ranked[_next++];
         CanRoll = _next < _ranked.Count;
         Status = $"{row.MapName}, {row.PlayersText} players, {row.PingText} ms";
-        await _main.JoinServerAsync(row.Address, row.Name, null);
+        if (await _main.Sync.PrepareAsync(row))
+            await _main.JoinServerAsync(row.Address, row.Name, null);
     }
 }

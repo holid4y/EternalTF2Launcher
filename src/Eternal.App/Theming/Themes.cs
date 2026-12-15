@@ -18,6 +18,8 @@ public sealed record Theme(
     public static readonly Color Positive = Color.Parse("#8DB255");
     public static readonly Color Warning = Color.Parse("#E7B53B");
     public static readonly Color Danger = Color.Parse("#D2553F");
+    private static readonly Color Orange = Color.Parse("#F2913D");
+    private static readonly Color DarkOrange = Color.Parse("#9A4409");
 
     public static IReadOnlyList<Theme> All { get; } =
     [
@@ -46,6 +48,9 @@ public sealed record Theme(
             C("#F2EFEA"), C("#E8E4DD"), C("#DDD8CF"), C("#CCC6BB"),
             C("#1D1A16"), C("#5B544B"), C("#635C54"), C("#1D1A16"), C("#F2EFEA")),
     ];
+
+    // Eternal Sync is orange in every theme, so it reads the same everywhere.
+    public Color Sync => IsLight ? DarkOrange : Orange;
 
     public bool IsLight => Ground.R + Ground.G + Ground.B > 3 * 128;
 

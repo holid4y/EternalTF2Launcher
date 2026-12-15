@@ -12,6 +12,8 @@ namespace Eternal.App.ViewModels;
 
 public sealed partial class ServersViewModel
 {
+    private readonly ConcurrentDictionary<ServerAddress, byte> _directory = new();
+
     private void Load(bool force)
     {
         if (Tab == ServerTab.Internet && !force && DateTime.UtcNow - _lastInternet < MinRefreshGap && _rows.Values.Any(r => r.Listed))
@@ -60,6 +62,7 @@ public sealed partial class ServersViewModel
     {
         var channel = Channel.CreateUnbounded<ServerRow>(new UnboundedChannelOptions { SingleReader = false, SingleWriter = false });
         var seen = new ConcurrentDictionary<ServerAddress, byte>();
+        var missed = new ConcurrentBag<ServerRow>();
         var producer = Task.Run(async () =>
         {
             try
@@ -78,9 +81,19 @@ public sealed partial class ServersViewModel
                 new ParallelOptions { MaxDegreeOfParallelism = Parallel, CancellationToken = cancellation },
                 async (row, token) =>
                 {
-                    if (seen.TryAdd(row.Address, 0))
-                        await ProbeAsync(row, token).ConfigureAwait(false);
+                    if (seen.TryAdd(row.Address, 0) && !await ProbeAsync(row, token).ConfigureAwait(false) && _directory.ContainsKey(row.Address))
+                        missed.Add(row);
                 }).ConfigureAwait(false);
+            // Asking hundreds of servers at once can drown out a home router, and a lost answer here hides the badge.
+            for (var round = 0; round < 3 && !missed.IsEmpty; round++)
+            {
+                await Task.Delay(1000, cancellation).ConfigureAwait(false);
+                var again = missed.ToArray();
+                missed.Clear();
+                foreach (var row in again)
+                    if (!await ProbeAsync(row, cancellation).ConfigureAwait(false))
+                        missed.Add(row);
+            }
             await producer.ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -105,6 +118,7 @@ public sealed partial class ServersViewModel
         var sources = new List<Task>
         {
             ReadAsync(new GameMonitoringSource(Http.NoRedirects, game.AppId).ListAsync(country, 8, cancellation), writer, errors, cancellation),
+            ReadAsync(new SyncDirectorySource(Http.NoRedirects, game.AppId).ListAsync(cancellation), writer, [], cancellation),
         };
         if (game == GameCatalog.Tf2)
             sources.Add(ReadAsync(new MasterServerSource().ListAsync(250, cancellation), writer, errors, cancellation));
@@ -145,6 +159,8 @@ public sealed partial class ServersViewModel
                     {
                         var row = RowFor(listed.Address, listed.QueryPort);
                         row.Apply(listed);
+                        if (listed.Source == SyncDirectorySource.Name)
+                            _directory.TryAdd(listed.Address, 0);
                         return row;
                     }).ToList();
                 });
@@ -161,7 +177,7 @@ public sealed partial class ServersViewModel
 
     private static T OnUi<T>(Func<T> work) => Dispatcher.UIThread.Invoke(work);
 
-    private async Task ProbeAsync(ServerRow row, CancellationToken cancellation)
+    private async Task<bool> ProbeAsync(ServerRow row, CancellationToken cancellation)
     {
         var endpoint = new IPEndPoint(row.Address.Ip, row.QueryPort);
         var answer = await SourceQuery.InfoAsync(endpoint, QueryTimeout, cancellation).ConfigureAwait(false)
@@ -169,7 +185,7 @@ public sealed partial class ServersViewModel
         if (answer is not { } a)
         {
             _updates.Enqueue(row.NoAnswer);
-            return;
+            return false;
         }
         var fake = false;
         if (a.Info.Players >= 4)
@@ -186,6 +202,7 @@ public sealed partial class ServersViewModel
                 : 0;
             _services.Servers.Rename(row.Address, row.Name);
         });
+        return true;
     }
 
     private ServerRow RowFor(ServerAddress address, int queryPort)

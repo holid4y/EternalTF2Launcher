@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
         _services = services;
         Theme = theme;
         SteamFiles = new SteamFilesViewModel(services, this);
+        Sync = new SyncViewModel(services, this);
         Home = new HomeViewModel(services, this);
         Servers = new ServersViewModel(services, this);
         Mods = new ModsViewModel(services, this);
@@ -55,6 +56,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
 
     public ThemeService Theme { get; }
     public SteamFilesViewModel SteamFiles { get; }
+    public SyncViewModel Sync { get; }
     public HomeViewModel Home { get; }
     public ServersViewModel Servers { get; }
     public ModsViewModel Mods { get; }
@@ -145,6 +147,8 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
             return $"{GameName} is starting. Switch games once it has.";
         if (_services.Preload.Status.Phase == PreloadPhase.Building)
             return "Mods are being applied. Switch games once that's done.";
+        if (Sync.Busy)
+            return "A server's files are being installed. Switch games once that's done.";
         return Mods.Importing ? "A mod is being imported. Switch games once that's done." : null;
     }
 
@@ -153,6 +157,7 @@ public sealed partial class MainViewModel : ObservableObject, IDialogs
     {
         _gameWatch.Stop();
         SteamFiles.Close();
+        Sync.Close();
         foreach (var page in new PageViewModel[] { Home, Servers, Mods, Backpack, Screenshots, Config, Launcher })
             page.Close();
     }

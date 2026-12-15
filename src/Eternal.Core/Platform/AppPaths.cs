@@ -49,6 +49,7 @@ public sealed class AppPaths
     public string PreloadStateFile => Path.Combine(DataDir, "preload-state.json");
     public string SteamWritesFile => Path.Combine(Launcher.DataDir, "steam-writes.json");
     public string SteamBackupsDir => Path.Combine(Launcher.DataDir, "steam-backups");
+    public string SyncFile => Path.Combine(DataDir, "sync.json");
     public string ServersFile => Path.Combine(ConfigDir, "servers.json");
     public string ScreenshotOriginalsDir => Path.Combine(DataDir, "screenshot-originals");
 

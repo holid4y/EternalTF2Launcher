@@ -52,8 +52,9 @@ public sealed partial class ServerRow(ServerAddress address, int queryPort) : Ob
     public bool PingGood => EffectivePing is >= 0 and < 70;
     public bool PingBad => EffectivePing >= 150;
     public string LastPlayedText => LastPlayed is { } at ? MainViewModel.Ago(at) : "";
-    public string TagText => string.Join(", ", Tags);
-    public bool OffersContent => ServerContent.Offers(Tags);
+    public string TagText => string.Join(", ", Tags.Where(t => !t.StartsWith(EternalSync.TagPrefix, StringComparison.OrdinalIgnoreCase)));
+    public Uri? SyncAddress => EternalSync.AddressOf(Tags);
+    public bool HasSync => SyncAddress is not null;
 
     partial void OnMapChanged(string value)
     {
@@ -75,7 +76,7 @@ public sealed partial class ServerRow(ServerAddress address, int queryPort) : Ob
     partial void OnTagsChanged(IReadOnlyList<string> value)
     {
         OnPropertyChanged(nameof(TagText));
-        OnPropertyChanged(nameof(OffersContent));
+        OnPropertyChanged(nameof(HasSync));
     }
     partial void OnCountryChanged(string? value) => OnPropertyChanged(nameof(Region));
     partial void OnLastPlayedChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(LastPlayedText));

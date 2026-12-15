@@ -146,11 +146,14 @@
       </Grid>
       <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowingInternet}">
         <StackPanel Orientation="Horizontal" Spacing="4">
-          <ToggleButton Classes="filter" IsChecked="{Binding HasPlayers}" Content="Has players" />
+          <ToggleButton Classes="filter" IsChecked="{Binding HasPlayers}" Content="Has players"
+                        ToolTip.Tip="Hide empty servers. The ones with Eternal Sync always show." />
           <ToggleButton Classes="filter" IsChecked="{Binding NotFull}" Content="Not full" />
           <ToggleButton Classes="filter" IsChecked="{Binding NoPassword}" Content="No password" />
           <ToggleButton Classes="filter" IsChecked="{Binding HideFake}" Content="Hide fake players"
                         ToolTip.Tip="Hide servers with fake player counts" />
+          <ToggleButton Classes="filter" IsChecked="{Binding OnlySync}" Content="Eternal Sync"
+                        ToolTip.Tip="Only servers compatible with Eternal Sync" />
         </StackPanel>
         <TextBlock Grid.Column="1" Classes="meta" Text="{Binding RegionLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
       </Grid>
@@ -211,9 +214,12 @@
                           ToolTip.Tip="VAC secured" />
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
                   <DockPanel>
-                    <Border DockPanel.Dock="Left" Classes="pill accent" Margin="0,0,8,0" IsVisible="{Binding OffersContent}"
-                            ToolTip.Tip="The launcher downloads this server's maps, models and sounds before you join">
-                      <TextBlock Text="Pre-download" />
+                    <Border DockPanel.Dock="Left" Classes="pill sync" Margin="0,0,8,0" IsVisible="{Binding HasSync}"
+                            ToolTip.Tip="Compatible with Eternal Sync: install its maps, models and sounds before you join">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconDownload}" Width="10" Height="10" />
+                        <TextBlock Text="Eternal Sync" />
+                      </StackPanel>
                     </Border>
                     <Border DockPanel.Dock="Left" Classes="pill warning" Margin="0,0,8,0" IsVisible="{Binding Fake}"
                             ToolTip.Tip="Fake player count">
@@ -278,6 +284,29 @@
                 </StackPanel>
               </StackPanel>
 
+              <Border Background="{DynamicResource SyncSoftBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,12" IsVisible="{Binding HasSync}">
+                <StackPanel Spacing="10" DataContext="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).Sync}" x:DataType="vm:SyncViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconDownload}" Width="13" Height="13" Foreground="{DynamicResource SyncBrush}" IsVisible="{Binding !CardReady}" />
+                    <PathIcon Data="{StaticResource IconCheck}" Width="13" Height="13" Foreground="{DynamicResource SyncBrush}" IsVisible="{Binding CardReady}" />
+                    <TextBlock Text="Compatible with Eternal Sync" FontWeight="SemiBold" Foreground="{DynamicResource SyncBrush}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding CardText}" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding !Busy}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding Installing}">
+                    <ProgressBar Classes="sync" Value="{Binding Percent}" AutomationProperties.Name="Eternal Sync progress" />
+                    <TextBlock Classes="meta figure" Text="{Binding ProgressText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <WrapPanel ItemSpacing="14" LineSpacing="6" IsVisible="{Binding !Busy}">
+                    <Button Classes="link" FontSize="13" Content="Install without joining" Command="{Binding InstallOnlyCommand}" IsVisible="{Binding CardMissing}" />
+                    <Button Classes="link" FontSize="13" Content="Verify files" Command="{Binding VerifyCommand}" IsVisible="{Binding CardReady}"
+                            ToolTip.Tip="Read every file again and fix what doesn't match" />
+                    <Button Classes="link" FontSize="13" Content="Remove files" Command="{Binding RemoveCommand}" IsVisible="{Binding CardInstalled}" />
+                    <Button Classes="link" FontSize="13" Content="Ask again" Command="{Binding ForgetChoiceCommand}" IsVisible="{Binding CardRemembers}"
+                            ToolTip.Tip="Forget the choice you saved for this server" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
               <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
                 <TextBlock Classes="meta" Text="Map" />
                 <TextBlock Grid.Column="1" Text="{Binding MapName}" TextWrapping="Wrap" />
@@ -293,8 +322,6 @@
               </Grid>
 
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Border Classes="pill accent" IsVisible="{Binding OffersContent}"
-                        ToolTip.Tip="The launcher downloads this server's maps, models and sounds before you join"><TextBlock Text="Pre-download" /></Border>
                 <Border Classes="pill" IsVisible="{Binding Vac}"><TextBlock Text="VAC secured" /></Border>
                 <Border Classes="pill" IsVisible="{Binding Password}"><TextBlock Text="Password" /></Border>
                 <Border Classes="pill warning" IsVisible="{Binding Fake}"><TextBlock Text="Fake players" /></Border>
@@ -324,14 +351,6 @@
                     <Button DockPanel.Dock="Right" Classes="link" Content="Stop" Margin="10,0,0,0"
                             Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).CancelWatchCommand}" />
                     <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).WatchText}" />
-                  </DockPanel>
-                </Border>
-                <Border Classes="notice" Background="{DynamicResource RaisedBrush}"
-                        IsVisible="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ContentText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                  <DockPanel>
-                    <Button DockPanel.Dock="Right" Classes="link" Content="Stop" Margin="10,0,0,0"
-                            Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).CancelContentCommand}" />
-                    <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ContentText}" />
                   </DockPanel>
                 </Border>
               </StackPanel>

@@ -77,6 +77,17 @@
   <Style Selector="Border.pill.accent > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
+  <Style Selector="Border.pill.sync">
+    <Setter Property="Background" Value="{DynamicResource SyncSoftBrush}" />
+  </Style>
+  <Style Selector="Border.pill.sync > StackPanel > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource SyncBrush}" />
+  </Style>
+  <Style Selector="Border.pill.sync > StackPanel > PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource SyncBrush}" />
+  </Style>
   <Style Selector="Border.pill.danger">
     <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
   </Style>
@@ -393,6 +404,25 @@
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
     <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="ProgressBar.sync">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="MinHeight" Value="10" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource SyncBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Button.sync">
+    <Setter Property="Background" Value="{DynamicResource SyncBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SyncInkBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.sync:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SyncBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SyncInkBrush}" />
+    <Setter Property="Opacity" Value="0.9" />
   </Style>
 
   <Style Selector="ToolTip">

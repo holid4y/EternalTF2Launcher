@@ -158,6 +158,23 @@
               </Grid>
             </Border>
 
+            <Border Classes="toast" DataContext="{Binding Sync}" IsVisible="{Binding Minimized}" Padding="16,14">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="figure" Text="{Binding PercentText}" />
+                  <TextBlock Classes="title" FontSize="14" Text="{Binding ServerName}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                </DockPanel>
+                <ProgressBar Classes="sync" Value="{Binding Percent}" AutomationProperties.Name="Eternal Sync progress" />
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14">
+                    <Button Classes="link" FontSize="13" Content="Open" Command="{Binding RestoreCommand}" />
+                    <Button Classes="link" FontSize="13" Content="Stop" Command="{Binding CancelCommand}" />
+                  </StackPanel>
+                  <TextBlock Classes="meta figure" Text="{Binding SpeedText}" VerticalAlignment="Center" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
             <ItemsControl ItemsSource="{Binding Notices}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
@@ -333,6 +350,75 @@
                 </StackPanel>
               </ScrollViewer>
             </DockPanel>
+          </Border>
+        </Border>
+
+        <Border Background="#99000000" DataContext="{Binding Sync}" IsVisible="{Binding Open}" KeyboardNavigation.TabNavigation="Cycle">
+          <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="4" Width="540" ClipToBounds="True"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 16 48 0 #88000000">
+            <StackPanel>
+              <Border Background="{DynamicResource SyncBrush}" Padding="28,10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" Foreground="{DynamicResource SyncInkBrush}" />
+                  <TextBlock Text="ETERNAL SYNC" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="17" LetterSpacing="1"
+                             Foreground="{DynamicResource SyncInkBrush}" />
+                </StackPanel>
+              </Border>
+              <StackPanel Margin="28,20,28,24" Spacing="16">
+                <TextBlock Classes="heading" FontSize="24" Text="{Binding ServerName}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Spacing="10" IsVisible="{Binding Checking}">
+                  <TextBlock Classes="muted" Text="{Binding Message}" />
+                  <ProgressBar Classes="sync" Value="{Binding Percent}" AutomationProperties.Name="Check progress" />
+                  <TextBlock Classes="meta figure" Text="{Binding ProgressText}" />
+                  <Button Name="SyncStopCheck" Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Right" />
+                </StackPanel>
+
+                <StackPanel Spacing="16" IsVisible="{Binding Offering}">
+                  <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="6">
+                    <TextBlock Classes="meta" Text="Download" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="figure" FontSize="18" Text="{Binding DownloadSize}" />
+                    <TextBlock Grid.Row="1" Classes="meta" Text="On disk" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="figure" Text="{Binding DiskSize}" />
+                    <TextBlock Grid.Row="2" Classes="meta" Text="From" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Source}" TextWrapping="Wrap"
+                               ToolTip.Tip="The server's owner hosts these files. Only maps, models, materials, particles and sounds are accepted." />
+                  </Grid>
+                  <Border Classes="notice danger" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="13" />
+                  </Border>
+                  <CheckBox IsChecked="{Binding Remember}" Content="Remember my choice for this server" />
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                    <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
+                    <Button Grid.Column="2" Content="Use the standard install" Command="{Binding UseStandardCommand}"
+                            ToolTip.Tip="Join now and let the game download each file while it loads" />
+                    <Button Grid.Column="3" Name="SyncInstall" Classes="sync" Command="{Binding InstallCommand}"
+                            IsEnabled="{Binding Problem, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconDownload}" Width="13" Height="13" />
+                        <TextBlock Text="Download" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding Installing}">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Classes="meta figure" Text="{Binding SpeedText}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                    <TextBlock Classes="figure" FontSize="34" FontWeight="Bold" Text="{Binding PercentText}" />
+                  </DockPanel>
+                  <ProgressBar Classes="sync" Value="{Binding Percent}" AutomationProperties.Name="Eternal Sync progress" />
+                  <TextBlock Classes="meta figure" Text="{Binding ProgressText}" />
+                  <CheckBox IsChecked="{Binding Joins}" Content="Join the server when it's done" />
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <Button Grid.Column="1" Classes="ghost" Content="Stop" Command="{Binding CancelCommand}"
+                            ToolTip.Tip="Finished files are kept, and the next download continues from there" />
+                    <Button Grid.Column="2" Name="SyncHide" Content="Keep using the launcher" Command="{Binding MinimizeCommand}" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
           </Border>
         </Border>
 

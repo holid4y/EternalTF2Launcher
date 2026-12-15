@@ -47,6 +47,7 @@ public sealed partial class ServersViewModel : PageViewModel
         _notFull = f.NotFull;
         _noPassword = f.NoPassword;
         _hideFake = f.HideFake;
+        _onlySync = f.OnlySync;
         _pingLimit = f.MaxPing switch { 50 => PingLimits[1], 100 => PingLimits[2], 150 => PingLimits[3], 250 => PingLimits[4], _ => PingLimits[0] };
         _mode = Modes.Contains(f.Mode) ? f.Mode : Modes[0];
         _loadingFilters = false;
@@ -83,6 +84,7 @@ public sealed partial class ServersViewModel : PageViewModel
     [ObservableProperty] private bool _notFull;
     [ObservableProperty] private bool _noPassword;
     [ObservableProperty] private bool _hideFake;
+    [ObservableProperty] private bool _onlySync;
     [ObservableProperty] private ServerSort _sort = ServerSort.Ping;
     [ObservableProperty] private bool _descending;
     [ObservableProperty] private bool _loading;
@@ -96,6 +98,7 @@ public sealed partial class ServersViewModel : PageViewModel
     [ObservableProperty] private string? _watchText;
 
     public SteamFilesViewModel SteamFiles => _main.SteamFiles;
+    public SyncViewModel Sync => _main.Sync;
     public string NameHeader => Header("Server", ServerSort.Name);
     public string PlayersHeader => Header("Players", ServerSort.Players);
     public string MapHeader => Header("Map", ServerSort.Map);
@@ -135,7 +138,6 @@ public sealed partial class ServersViewModel : PageViewModel
         _selectedTimer.Stop();
         _refresh?.Cancel();
         _watch?.Cancel();
-        _content?.Cancel();
         _details?.Cancel();
     }
 
@@ -169,6 +171,7 @@ public sealed partial class ServersViewModel : PageViewModel
     partial void OnNotFullChanged(bool value) { SaveFilters(); Refilter(); }
     partial void OnNoPasswordChanged(bool value) { SaveFilters(); Refilter(); }
     partial void OnHideFakeChanged(bool value) { SaveFilters(); Refilter(); }
+    partial void OnOnlySyncChanged(bool value) { SaveFilters(); Refilter(); }
     partial void OnSortChanged(ServerSort value) => Resorted();
     partial void OnDescendingChanged(bool value) => Resorted();
 
@@ -204,11 +207,17 @@ public sealed partial class ServersViewModel : PageViewModel
         }
         _details = new CancellationTokenSource();
         _ = LoadPictureAsync(newValue, _details.Token);
+        _ = Sync.ShowAsync(newValue);
         _ = RefreshSelectedAsync(players: true);
         _selectedTimer.Start();
     }
 
-    private void OnSelectedRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => SelectedChanged();
+    private void OnSelectedRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        SelectedChanged();
+        if (e.PropertyName == nameof(ServerRow.HasSync) && Selected is { } row && row.SyncAddress != Sync.CardAddress)
+            _ = Sync.ShowAsync(row);
+    }
 
     private void SelectedChanged()
     {
@@ -231,6 +240,7 @@ public sealed partial class ServersViewModel : PageViewModel
             s.Servers.NotFull = NotFull;
             s.Servers.NoPassword = NoPassword;
             s.Servers.HideFake = HideFake;
+            s.Servers.OnlySync = OnlySync;
         });
     }
 
@@ -281,10 +291,11 @@ public sealed partial class ServersViewModel : PageViewModel
             ServerTab.Favorites => rows.Where(r => favorites!.Contains(r.Address)),
             ServerTab.Recent => rows.Where(r => recent!.Contains(r.Address)),
             _ => rows.Where(r => r.Listed
-                && (!HasPlayers || r.Players > r.Bots)
+                && (!HasPlayers || r.HasSync || r.Players > r.Bots)
                 && (!NotFull || !r.Full)
                 && (!NoPassword || !r.Password)
                 && (!HideFake || !r.Fake)
+                && (!OnlySync || r.HasSync)
                 && (maxPing == 0 || (r.Ping >= 0 && r.EffectivePing < maxPing))
                 && (mode is null || r.Mode == mode)
                 && (!regionFilter || r.Region == region || (r.Region == ServerRegion.Unknown && r.Ping is >= 0 and <= NearPing))),
@@ -306,8 +317,7 @@ public sealed partial class ServersViewModel : PageViewModel
 
     private IEnumerable<ServerRow> Order(IEnumerable<ServerRow> rows)
     {
-        // Servers whose files the launcher can fetch first stay on top.
-        var unknownLast = rows.OrderByDescending(r => r.OffersContent).ThenBy(r => Sort == ServerSort.Ping && r.Ping < 0);
+        var unknownLast = rows.OrderByDescending(r => r.HasSync).ThenBy(r => Sort == ServerSort.Ping && r.Ping < 0);
         if (Sort == ServerSort.Ping)
             return (Descending ? unknownLast.ThenByDescending(r => r.EffectivePing) : unknownLast.ThenBy(r => r.EffectivePing)).ThenBy(r => r.Address);
         IOrderedEnumerable<ServerRow> ordered = Sort switch
@@ -323,7 +333,8 @@ public sealed partial class ServersViewModel : PageViewModel
 
     private void DetectRegion()
     {
-        var nearest = Eternal.Core.Servers.Regions.Nearest(_rows.Values.Where(r => r.Answered).Select(r => (r.Region, r.Ping)));
+        var nearest = Eternal.Core.Servers.Regions.Nearest(_rows.Values.Where(r => r.Answered).Select(r => (r.Region, r.Ping)),
+            TimeZoneInfo.Local.Id.Contains("UTC", StringComparison.Ordinal) ? null : TimeZoneInfo.Local.BaseUtcOffset);
         if (nearest != ServerRegion.Unknown)
             DetectedRegion = nearest;
         MarkRelays();
@@ -416,7 +427,7 @@ public sealed partial class ServersViewModel : PageViewModel
             return;
         }
         // Files first, so a slot that opens isn't lost to a download.
-        if (row.OffersContent && !await PrepareContentAsync(row))
+        if (!await _main.Sync.PrepareAsync(row))
             return;
         var cts = _watch = new CancellationTokenSource(WatchLimit);
         OnPropertyChanged(nameof(Watching));

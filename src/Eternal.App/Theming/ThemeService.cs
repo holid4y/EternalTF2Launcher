@@ -68,6 +68,9 @@ public sealed partial class ThemeService : ObservableObject
         Brush("PositiveBrush", Theme.Positive);
         Brush("WarningBrush", Theme.Warning);
         Brush("DangerBrush", Theme.Danger);
+        Brush("SyncBrush", theme.Sync);
+        Brush("SyncInkBrush", ReadableOn(theme.Sync));
+        Brush("SyncSoftBrush", WithAlpha(theme.Sync, 0x26));
         Brush("WarningSoftBrush", WithAlpha(Theme.Warning, 0x26));
         Brush("DangerSoftBrush", WithAlpha(Theme.Danger, 0x26));
         Brush("ScrimBrush", WithAlpha(theme.Ground, (byte)(BackgroundDim * 255)));

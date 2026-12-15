@@ -5,11 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-15
+
 ### Added
-- Servers that publish their files (tag `eternalpack`, like the Eternal server) show a Pre-download badge and stay at the top of the list. Joining one offers to download its maps, models and sounds first, with progress and a Stop button, so the game loads straight in and map changes don't wait on downloads.
+- Eternal Sync: join a server with the orange Eternal Sync badge and the launcher offers to install everything it needs before the game opens, with the size, the space it takes and the address it comes from. Every file is checked against its SHA-256. You can stop and pick it up later, keep using the launcher while it downloads, or use the game's own downloads and have that choice remembered.
+- The details of a compatible server show what you already have, and let you install without joining, verify every file or remove them.
+- Compatible servers stay at the top of the list and have a filter of their own.
+- `eternal-sync`: a kit for server owners, with the SourceMod plugin, the script that lists the files and a guide in English and Portuguese. Releases include it as `eternal-sync-kit.zip`.
+- A public directory (`docs/sync/servers.json`) for compatible servers that don't show up in the usual lists.
 
 ### Changed
 - The website link opens www.redeeternal.com.br.
+
+### Fixed
+- Near me no longer mistakes the region when many servers answer through a relay. It checks your time zone too.
+- The release check in CI reads the version from the launcher pages of the site. It was still looking at the old front page.
 
 ## [2.5.0] - 2026-12-12
 
@@ -96,6 +106,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 For releases before `2.4.0`, see the [GitHub Releases](https://github.com/holid4y/EternalTF2Launcher/releases) page.
 
+[2.6.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.5...v2.5.0
 [2.4.5]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.4...v2.4.5
 [2.4.4]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.3...v2.4.4

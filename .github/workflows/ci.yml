@@ -58,9 +58,12 @@ jobs:
           check Directory.Build.props "$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
           check installer/installer.iss "$(sed -n 's/^#define AppVersion *"\(.*\)".*/\1/p' installer/installer.iss)"
           check engine/eternal_engine/__init__.py "$(sed -n 's/^ADAPTER_VERSION = "\(.*\)".*/\1/p' engine/eternal_engine/__init__.py)"
-          check docs/index.html "$(sed -n 's/.*<p class="facts">Version \([0-9.]*\).*/\1/p' docs/index.html)"
-          grep -q "EternalLauncher-${tag}-win-x64-setup.exe" docs/index.html || { echo "::error::docs/index.html does not reference EternalLauncher-${tag}-win-x64-setup.exe"; exit 1; }
-          grep -q "EternalLauncher-${tag}-linux-x64.tar.gz" docs/index.html || { echo "::error::docs/index.html does not reference EternalLauncher-${tag}-linux-x64.tar.gz"; exit 1; }
+          for page in docs/launcher/index.html docs/en/launcher/index.html; do
+            check "$page" "$(sed -n 's/.*<p class="facts">Vers[^ ]* \([0-9.]*\).*/\1/p' "$page")"
+            for file in "EternalLauncher-${tag}-win-x64-setup.exe" "EternalLauncher-${tag}-linux-x64.tar.gz"; do
+              grep -q "$file" "$page" || { echo "::error::$page does not mention $file"; exit 1; }
+            done
+          done
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -72,6 +75,9 @@ jobs:
           python -m pip install -r engine/requirements.txt
           python -m pip install -r scripts/requirements-build.txt
           python scripts/package.py --rid ${{ matrix.rid }} --freeze-engine --portable
+      - name: Eternal Sync kit
+        if: matrix.rid == 'linux-x64'
+        run: cd eternal-sync && zip -r ../artifacts/linux-x64/eternal-sync-kit.zip .
       - name: Installer
         if: matrix.rid == 'win-x64'
         run: |
@@ -98,7 +104,7 @@ jobs:
         working-directory: release
         run: |
           v="${GITHUB_REF_NAME#v}"
-          files="EternalLauncher-$v-linux-x64.tar.gz EternalLauncher-$v-win-x64.zip EternalLauncher-$v-win-x64-portable.zip EternalLauncher-$v-win-x64-setup.exe"
+          files="EternalLauncher-$v-linux-x64.tar.gz EternalLauncher-$v-win-x64.zip EternalLauncher-$v-win-x64-portable.zip EternalLauncher-$v-win-x64-setup.exe eternal-sync-kit.zip"
           for f in $files; do find . -mindepth 2 -type f -name "$f" -exec mv -n {} . \; ; done
           sha256sum $files > SHA256SUMS.txt
           cat SHA256SUMS.txt

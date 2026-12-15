@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Eternal Sync | Rede Eternal</title>
+<meta name="description" content="Com o Eternal Sync, os jogadores instalam todos os mapas, modelos e sons do seu servidor de TF2 antes de entrar. Grátis e de código aberto.">
+<link rel="icon" type="image/png" href="../assets/logos/mann-co.png">
+<link rel="preload" href="../assets/fonts/TF2Build.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="en" href="../en/sync/">
+<link rel="stylesheet" href="../site.css">
+<script>
+  document.documentElement.classList.add("js");
+</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="wordmark" href="../"><img data-logo src="../assets/logos/mann-co.png" alt="" width="40" height="40"><span>Rede Eternal</span></a>
+  <nav aria-label="Páginas">
+    <a href="../">Início</a>
+    <a href="../servidor/">Servidor</a>
+    <a href="../launcher/">Launcher</a>
+  </nav>
+  <a class="lang" href="../en/sync/" hreflang="en" lang="en">EN</a>
+  <a class="button button-ink bar-download" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Baixar</a>
+</header>
+
+<main id="top">
+
+  <section class="hero hero-sync" aria-labelledby="title">
+    <h1 id="title">Todos os arquivos do servidor, antes de entrar</h1>
+    <div class="hero-text">
+      <p class="lead">O Eternal Sync instala todos os mapas, modelos e sons de um servidor de uma vez só, antes mesmo de abrir o jogo. Sem tela de download a cada troca de mapa.</p>
+      <div class="hero-actions">
+        <a class="button button-sync" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest/download/eternal-sync-kit.zip">Baixar o kit</a>
+        <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/eternal-sync/README.pt-BR.md">Guia no GitHub</a>
+        <a class="link" href="https://discord.gg/D6sHkCYk5q">Tirar dúvidas no Discord</a>
+      </div>
+      <p class="facts">Para servidores de TF2 com SourceMod. Grátis e de código aberto.</p>
+    </div>
+    <figure class="hero-shot">
+      <a href="../assets/screens/sync-2x.webp"><img src="../assets/screens/sync-1x.webp" srcset="../assets/screens/sync-1x.webp 1366w, ../assets/screens/sync-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="A janela do Eternal Sync no launcher mostra o nome do servidor, o tamanho do download, o espaço em disco e os botões Download e Use the standard install"></a>
+    </figure>
+  </section>
+
+  <section id="players" class="servers sync-players" aria-labelledby="players-title">
+    <div class="section-head">
+      <h2 id="players-title">Como funciona para quem joga</h2>
+      <p class="statement">Servidores compatíveis têm a etiqueta laranja Eternal Sync e aparecem no topo da lista do Eternal Launcher. Ao entrar, o launcher mostra o tamanho e de onde vêm os arquivos, e o jogador escolhe entre baixar tudo ou usar a instalação padrão do jogo.</p>
+    </div>
+    <div class="gb-browse">
+      <figure class="gb-shot">
+        <a class="shot" href="../assets/screens/sync-progress-2x.webp"><img src="../assets/screens/sync-progress-1x.webp" srcset="../assets/screens/sync-progress-1x.webp 1366w, ../assets/screens/sync-progress-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 64vw" width="1366" height="820" alt="O Eternal Sync instalando os arquivos do servidor, com porcentagem, velocidade e tempo restante" loading="lazy"></a>
+      </figure>
+      <dl class="points">
+        <div><dt>Muito mais rápido</dt><dd>O jogo baixa um arquivo por vez. O Eternal Sync baixa até 36 ao mesmo tempo e com uma compressão melhor. No RedeEternalBR, 3.845 arquivos (3 GB) levaram menos de 5 minutos numa internet de 100 Mbps.</dd></div>
+        <div><dt>Cada arquivo é validado</dt><dd>O launcher confere o tamanho e o SHA-256 de cada arquivo e descarta o que não bater. Só entram mapas, modelos, texturas, partículas e sons.</dd></div>
+        <div><dt>Pare e continue quando quiser</dt><dd>Os arquivos que já terminaram ficam guardados. Na próxima vez, só baixa o que faltou ou mudou no servidor.</dd></div>
+        <div><dt>Fácil de remover</dt><dd>O launcher mostra o que foi instalado de cada servidor e remove tudo com um clique, sem mexer nos arquivos que você já tinha.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="install" class="install sync-install" aria-labelledby="install-title">
+    <div class="install-text">
+      <h2 id="install-title">Coloque no seu servidor</h2>
+      <p>O Eternal Sync usa o FastDL que você já tem. Quem não usa o launcher continua baixando pelo jogo normalmente.</p>
+      <p>O kit possui um plugin de SourceMod, que avisa o launcher através de uma tag no sv_tags, e um script que gera a lista dos arquivos.</p>
+      <p>O guia completo, com todas as configurações e os problemas mais comuns, está no GitHub.</p>
+      <a class="button button-sync" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest/download/eternal-sync-kit.zip">Baixar o kit</a>
+      <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/eternal-sync/README.pt-BR.md">Guia no GitHub</a>
+    </div>
+    <div class="slip slip-steps">
+      <h3>No servidor</h3>
+      <ul>
+        <li><span>Copie a pasta <code>addons</code> do kit para a pasta <code>tf</code></span></li>
+        <li><code>sm plugins load eternal_sync</code></li>
+      </ul>
+      <h3>No FastDL</h3>
+      <ul>
+        <li><code>python3 eternal-sync.py /caminho/do/fastdl --name "Meu servidor"</code><span>rode de novo quando mudar arquivos</span></li>
+        <li><code>python3 eternal-sync.py --check https://fastdl.exemplo.com/</code><span>confere se está tudo no ar</span></li>
+      </ul>
+      <h3>Confira</h3>
+      <ul>
+        <li><code>sm_sync_status</code><span>mostra o que o launcher vai ler</span></li>
+      </ul>
+      <p class="slip-end"><span>Pronto, seu servidor tem a etiqueta laranja</span></p>
+    </div>
+  </section>
+
+  <section id="faq" class="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Dúvidas</h2>
+    <div class="answers">
+      <p><strong>Preciso pagar ou pedir permissão?</strong> Não. O kit é gratuito, de código aberto sob a licença MIT e funciona em qualquer servidor com FastDL em https.</p>
+      <p><strong>Os jogadores são obrigados a usar?</strong> Não. O jogador pode escolher a instalação padrão do jogo, e o launcher lembra da escolha dele.</p>
+      <p><strong>Pesa no meu servidor?</strong> Não. Os arquivos saem do seu FastDL, e o plugin só cuida de uma tag e de uma mensagem no chat. Gerar a lista lê apenas os arquivos novos ou alterados.</p>
+      <p><strong>Quanto espaço a mais o FastDL usa?</strong> O script cria uma cópia .zst dos arquivos maiores, então conte com quase o dobro dos seus .bz2. Dá para desligar com --no-zstd.</p>
+      <p><strong>Meu servidor não aparece na lista do launcher.</strong> Se ele fica atrás de um túnel, como o playit.gg, ou costuma ficar vazio, <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/docs/sync/servers.json">adicione ele na nossa lista</a> ou peça no <a class="link" href="https://discord.gg/D6sHkCYk5q">Discord</a>.</p>
+      <p><strong>É seguro para quem joga?</strong> O launcher só aceita endereços https e os tipos de arquivo que o jogo usa, dentro da pasta download do próprio jogo. Antes de baixar, o jogador vê o domínio e o tamanho.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-links">
+    <ul>
+      <li><a href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Baixar</a></li>
+      <li><a href="https://github.com/holid4y/EternalTF2Launcher">Código-fonte</a></li>
+      <li><a href="https://discord.gg/D6sHkCYk5q">Discord</a></li>
+      <li><a href="https://github.com/holid4y/EternalTF2Launcher/issues">Relatar um problema</a></li>
+    </ul>
+    <p>Eternal 2.6.0 para Windows e Linux. Grátis e de código aberto sob a licença MIT.</p>
+  </div>
+  <div class="foot-legal">
+    <p>Sem ligação com a Valve. Team Fortress 2 é uma marca da Valve Corporation.</p>
+    <a class="link" href="#top">Voltar ao topo</a>
+  </div>
+</footer>
+
+</body>
+</html>

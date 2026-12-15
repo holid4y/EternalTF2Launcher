@@ -45,12 +45,14 @@ public partial class MainWindow : Window
             {
                 _vm.MinimizeRequested -= OnMinimizeRequested;
                 _vm.PropertyChanged -= OnViewModelChanged;
+                _vm.Sync.PropertyChanged -= OnSyncChanged;
             }
             if (DataContext is MainViewModel vm)
             {
                 _vm = vm;
                 vm.MinimizeRequested += OnMinimizeRequested;
                 vm.PropertyChanged += OnViewModelChanged;
+                vm.Sync.PropertyChanged += OnSyncChanged;
                 if (!_followsTheme)
                 {
                     _followsTheme = true;
@@ -191,6 +193,22 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnSyncChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (Vm?.Sync is not { } sync || e.PropertyName is not (nameof(SyncViewModel.Open) or nameof(SyncViewModel.Phase)))
+            return;
+        if (sync.Open)
+        {
+            _focusBeforeDialog ??= FocusManager?.GetFocusedElement();
+            Dispatcher.UIThread.Post(() => (sync.Offering ? SyncInstall : sync.Installing ? SyncHide : SyncStopCheck).Focus(), DispatcherPriority.Loaded);
+        }
+        else if (Vm.Dialog is null)
+        {
+            _focusBeforeDialog?.Focus();
+            _focusBeforeDialog = null;
+        }
+    }
+
     public event Action? ExitRequested;
 
     public void Reveal()
@@ -252,6 +270,11 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape && Vm is { GamesOpen: true } vm)
         {
             vm.GamesOpen = false;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Vm is { Dialog: null, Sync: { Open: true } sync })
+        {
+            (sync.Installing ? sync.MinimizeCommand : sync.CancelCommand).Execute(null);
             e.Handled = true;
         }
         else if (Vm?.Config.HandleCapture(e.Key) == true)
