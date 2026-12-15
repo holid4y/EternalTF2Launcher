@@ -416,6 +416,7 @@ strong, dt { font-weight: 600; }
 
 /* Eternal Sync */
 .button-sync { background: #F2913D; color: #1B110A; }
+.sync-band { background: #F2913D; color: #1B110A; }
 .sync-players { padding-top: var(--section); }
 .sync-install { background: var(--surface); }
 .sync-install + .faq { background: none; }
