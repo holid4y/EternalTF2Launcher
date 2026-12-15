@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-15
+
+### Fixed
+- Joining a server from the launcher with mods applied no longer drops you back to the main menu while the mods finish loading.
+
 ## [2.6.0] - 2026-12-15
 
 ### Added
@@ -18,7 +23,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The website link opens www.redeeternal.com.br.
 
 ### Fixed
-- Joining a server from the launcher with mods applied no longer drops you back to the main menu while the mods finish loading.
 - Near me no longer mistakes the region when many servers answer through a relay. It checks your time zone too.
 - The release check in CI reads the version from the launcher pages of the site. It was still looking at the old front page.
 
@@ -107,6 +111,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 For releases before `2.4.0`, see the [GitHub Releases](https://github.com/holid4y/EternalTF2Launcher/releases) page.
 
+[2.6.1]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.6.0...v2.6.1
 [2.6.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.5...v2.5.0
 [2.4.5]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.4...v2.4.5
