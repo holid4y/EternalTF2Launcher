@@ -258,10 +258,18 @@ public class ServerTests
         Assert.Equal(ServerRegion.Unknown, Regions.OfCountry("ZZ"));
     }
 
+    [Fact]
+    public void A_game_with_few_servers_still_has_a_nearest_region()
+    {
+        (ServerRegion, int)[] samples = [(ServerRegion.Europe, 40), (ServerRegion.NorthAmerica, 130)];
+        Assert.Equal(ServerRegion.Europe, Regions.Nearest(samples));
+    }
+
     [Theory]
     [InlineData(-3, ServerRegion.SouthAmerica)]
     [InlineData(-5, ServerRegion.NorthAmerica)]
     [InlineData(-8, ServerRegion.NorthAmerica)]
+    [InlineData(-11, ServerRegion.NorthAmerica)]
     [InlineData(1, ServerRegion.Europe)]
     public void Relayed_servers_do_not_move_the_player_to_another_continent(int offset, ServerRegion expected)
     {

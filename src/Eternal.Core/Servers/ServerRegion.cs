@@ -59,7 +59,7 @@ public static class Regions
     // Standard time of each region, in hours from UTC.
     private static readonly Dictionary<ServerRegion, (double From, double To)> Offsets = new()
     {
-        [ServerRegion.NorthAmerica] = (-10, -3.5),
+        [ServerRegion.NorthAmerica] = (-11, -3.5),
         [ServerRegion.SouthAmerica] = (-5, -2),
         [ServerRegion.Europe] = (-1, 4),
         [ServerRegion.Africa] = (-1, 4),
@@ -82,12 +82,18 @@ public static class Regions
 
     private static ServerRegion Closest(IEnumerable<(ServerRegion Region, int Ping)> samples)
     {
+        var valid = samples.Where(s => s.Region != ServerRegion.Unknown && s.Ping > 0).ToList();
+        return Pick(valid, 5) is var best and not ServerRegion.Unknown ? best : Pick(valid, 1);
+    }
+
+    private static ServerRegion Pick(List<(ServerRegion Region, int Ping)> samples, int minCount)
+    {
         var best = ServerRegion.Unknown;
         var bestPing = int.MaxValue;
-        foreach (var group in samples.Where(s => s.Region != ServerRegion.Unknown && s.Ping > 0).GroupBy(s => s.Region))
+        foreach (var group in samples.GroupBy(s => s.Region))
         {
             var pings = group.Select(s => s.Ping).Order().ToArray();
-            if (pings.Length < 5)
+            if (pings.Length < minCount)
                 continue;
             var median = pings[pings.Length / 2];
             if (median < bestPing)
