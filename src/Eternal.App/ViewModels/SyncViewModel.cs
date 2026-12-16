@@ -25,6 +25,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
     private SyncFolder? _folder;
     private CancellationTokenSource? _work;
     private CancellationTokenSource? _look;
+    private Task _looking = Task.CompletedTask;
     private TaskCompletionSource<Answer>? _answer;
     private ServerRow? _card;
 
@@ -86,7 +87,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
     private async Task<bool> RunAsync(ServerRow row, bool joins, bool readAll)
     {
         if (row.SyncAddress is not { } address || Folder is not { } folder)
-            return true;
+            return joins;
         if (Busy)
         {
             Open = true;
@@ -100,12 +101,16 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
         Source = address.Host;
         Problem = null;
         Joins = joins;
+        Percent = 0;
         Phase = SyncPhase.Checking;
         Message = "Checking this server's files…";
         ProgressText = "";
         _ = OpenLateAsync(work.Token);
         try
         {
+            // The card's check reads the same files.
+            _look?.Cancel();
+            await _looking;
             var list = await ListAsync(address, fresh: true, work.Token);
             if (list.Name.Length > 0)
                 ServerName = list.Name;
@@ -114,8 +119,9 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
             {
                 if (!joins)
                     main.Notify(readAll ? $"All {Format.Plural(plan.Total, "file", "files")} match the server's." : "You already have everything this server needs.");
-                await Task.Run(() => folder.Remove(address, keep: list), CancellationToken.None);
-                return true;
+                if (!services.GameRunning)
+                    await Task.Run(() => folder.Remove(address, keep: list), CancellationToken.None);
+                return Joins;
             }
 
             var free = folder.FreeSpace();
@@ -129,7 +135,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
                     case Answer.Standard:
                         if (Remember)
                             folder.Remember(address, SyncChoice.Standard);
-                        return true;
+                        return Joins;
                 }
                 if (Remember)
                     folder.Remember(address, SyncChoice.Install);
@@ -138,7 +144,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
             var failed = await InstallAsync(folder, address, plan, work.Token);
             if (failed > 0)
                 main.Notify($"{Format.Plural(failed, "file", "files")} couldn't be installed. The game downloads what's missing when you join.", isError: true);
-            else
+            else if (!services.GameRunning)
                 await Task.Run(() => folder.Remove(address, keep: list), CancellationToken.None);
             if (!Joins && failed == 0)
                 main.Notify($"{ServerName} is ready. You can join whenever you want.");
@@ -214,6 +220,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
         DownloadSize = Format.Size(plan.Bytes);
         DiskSize = $"{Format.Size(plan.Size)} ({Format.Size(free)} free)";
         Problem = fits ? null : $"Free up {Format.Size(plan.Size + SpareSpace - free)} on the game's drive to install them.";
+        Percent = 0;
         Remember = false;
         _answer = new TaskCompletionSource<Answer>();
         Phase = SyncPhase.Offer;
@@ -286,7 +293,9 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
     private void Restore() => Open = true;
 
     // The card of the selected server.
-    public async Task ShowAsync(ServerRow? row)
+    public Task ShowAsync(ServerRow? row) => _looking = LookAsync(row);
+
+    private async Task LookAsync(ServerRow? row)
     {
         _look?.Cancel();
         _card = row;
@@ -312,7 +321,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
                     ? $"{Format.Plural(plan.Total, "file", "files")}, {Format.Size(plan.Bytes)} to download."
                     : $"{Format.Plural(plan.Missing.Count, "file", "files")} missing, {Format.Size(plan.Bytes)} to download.";
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or IOException)
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
             if (!look.IsCancellationRequested)
                 CardText = "The server's file list isn't answering right now.";
@@ -322,15 +331,15 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
     [RelayCommand]
     private async Task InstallOnlyAsync()
     {
-        if (_card is { } row)
-            await RunAsync(row, joins: false, readAll: false);
+        if (_card is { } row && await RunAsync(row, joins: false, readAll: false))
+            await main.Servers.JoinPreparedAsync(row);
     }
 
     [RelayCommand]
     private async Task VerifyAsync()
     {
-        if (_card is { } row)
-            await RunAsync(row, joins: false, readAll: true);
+        if (_card is { } row && await RunAsync(row, joins: false, readAll: true))
+            await main.Servers.JoinPreparedAsync(row);
     }
 
     [RelayCommand]

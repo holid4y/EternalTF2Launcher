@@ -19,6 +19,19 @@ public sealed partial class ServersViewModel
             return;
         if (!await _main.Sync.PrepareAsync(target))
             return;
+        await FinishJoinAsync(target, password);
+    }
+
+    internal async Task JoinPreparedAsync(ServerRow target)
+    {
+        string? password = null;
+        if (target.Password && (password = await AskPasswordAsync(target)) is null)
+            return;
+        await FinishJoinAsync(target, password);
+    }
+
+    private async Task FinishJoinAsync(ServerRow target, string? password)
+    {
         Log.Info($"Joining server {target.Address} on {target.Map}");
         if (await _main.JoinServerAsync(target.Address, target.Name, password))
             _main.Notify($"Joining {target.Name}.");

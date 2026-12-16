@@ -12,6 +12,8 @@ namespace Eternal.App.Services;
 // always brings the window back.
 internal static class TrayIconSetup
 {
+    private static (LauncherSettingsStore Store, Action Handler)? s_followed;
+
     public static TrayIcon? Setup(Application app, Action reveal, ThemeService theme, Action quit)
     {
         try
@@ -47,10 +49,17 @@ internal static class TrayIconSetup
     // Each game's context loads the launcher settings anew, so the tray follows whichever is current.
     public static void Follow(TrayIcon? tray, LauncherSettingsStore launcher)
     {
+        if (s_followed is { } old)
+        {
+            old.Store.Changed -= old.Handler;
+            s_followed = null;
+        }
         if (tray is null)
             return;
         tray.IsVisible = launcher.Settings.CloseToTray;
         // Settings can change from background work (start-up migration). The tray is a UI object.
-        launcher.Changed += () => Dispatcher.UIThread.Post(() => tray.IsVisible = launcher.Settings.CloseToTray);
+        Action handler = () => Dispatcher.UIThread.Post(() => tray.IsVisible = launcher.Settings.CloseToTray);
+        launcher.Changed += handler;
+        s_followed = (launcher, handler);
     }
 }

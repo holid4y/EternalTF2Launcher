@@ -178,6 +178,35 @@ public sealed class EternalSyncTests : IDisposable
         Assert.Equal(3, web.Requests);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("zst")]
+    [InlineData("bz2")]
+    public async Task A_body_that_stops_halfway_is_given_up(string pack)
+    {
+        var web = new Web { HangHalfway = true };
+        var file = web.Add("maps/a.bsp", Noise(300_000), pack);
+        var folder = new SyncFolder(Path.Combine(_root, "sync.json"), _tf) { StallLimit = TimeSpan.FromMilliseconds(80), RetryDelay = TimeSpan.Zero };
+
+        Assert.Equal(1, await folder.InstallAsync(web.Client, Address, new SyncPlan([file], 1), null, null, default).WaitAsync(TimeSpan.FromSeconds(20)));
+        Assert.Equal(3, web.Requests);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("zst")]
+    [InlineData("bz2")]
+    public async Task Stopping_halfway_through_a_body_counts_as_cancelled(string pack)
+    {
+        var web = new Web { HangHalfway = true };
+        var file = web.Add("maps/a.bsp", Noise(300_000), pack);
+        using var stop = new CancellationTokenSource(80);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            NewFolder().InstallAsync(web.Client, Address, new SyncPlan([file], 1), null, null, stop.Token).WaitAsync(TimeSpan.FromSeconds(20)));
+        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(_tf, "download")));
+    }
+
     [Fact]
     public async Task Stopping_leaves_no_partial_files()
     {
@@ -259,6 +288,13 @@ public sealed class EternalSyncTests : IDisposable
 
     private static SyncList Parse(string json) => EternalSync.Parse(Encoding.UTF8.GetBytes(json));
 
+    private static byte[] Noise(int size)
+    {
+        var data = new byte[size];
+        new Random(1).NextBytes(data);
+        return data;
+    }
+
     private static string Hash(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
 
     private sealed class Sum : IProgress<long>
@@ -275,6 +311,7 @@ public sealed class EternalSyncTests : IDisposable
         public Dictionary<string, byte[]> Bodies { get; } = [];
         public int FailFirst { get; init; }
         public bool Hang { get; init; }
+        public bool HangHalfway { get; init; }
         public int Requests => _requests;
         public HttpClient Client => new(this, disposeHandler: false);
 
@@ -302,8 +339,45 @@ public sealed class EternalSyncTests : IDisposable
             if (n <= FailFirst)
                 return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
             return Bodies.TryGetValue(request.RequestUri!.AbsolutePath, out var body)
-                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) }
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = HangHalfway ? new StreamContent(new Stuck(body)) : new ByteArrayContent(body) }
                 : new HttpResponseMessage(HttpStatusCode.NotFound);
+        }
+    }
+
+    // Gives half of the data, then blocks like a dead connection until it is closed.
+    private sealed class Stuck(byte[] data) : Stream
+    {
+        private readonly ManualResetEventSlim _closed = new();
+        private int _at;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => _at; set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var n = Math.Min(count, data.Length / 2 - _at);
+            if (n <= 0)
+            {
+                _closed.Wait();
+                throw new ObjectDisposedException(nameof(Stuck));
+            }
+            Array.Copy(data, _at, buffer, offset, n);
+            _at += n;
+            return n;
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            _closed.Set();
+            base.Dispose(disposing);
         }
     }
 

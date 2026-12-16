@@ -29,7 +29,7 @@ public sealed class SyncedFile
 
 public sealed class SyncStateData
 {
-    public Dictionary<string, SyncChoice> Choices { get; set; } = [];
+    public ConcurrentDictionary<string, SyncChoice> Choices { get; set; } = [];
     public ConcurrentDictionary<string, SyncedFile> Files { get; set; } = [];
 }
 
@@ -62,7 +62,7 @@ public sealed class SyncFolder(string stateFile, string modDir)
     public void Remember(Uri address, SyncChoice choice)
     {
         if (choice == SyncChoice.Ask)
-            _state.Choices.Remove(Key(address));
+            _state.Choices.TryRemove(Key(address), out _);
         else
             _state.Choices[Key(address)] = choice;
         Save();
@@ -76,15 +76,16 @@ public sealed class SyncFolder(string stateFile, string modDir)
         await Parallel.ForEachAsync(list.Files, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancellation }, async (file, token) =>
         {
             // The mod folder comes before "download" in the game's search path.
-            if (!await MatchesAsync(file, file.Path, readAll, read, token).ConfigureAwait(false)
-                && !await MatchesAsync(file, $"{Folder}/{file.Path}", readAll, read, token).ConfigureAwait(false))
+            if (!await MatchesAsync(file, file.Path, readAll, token).ConfigureAwait(false)
+                && !await MatchesAsync(file, $"{Folder}/{file.Path}", readAll, token).ConfigureAwait(false))
                 missing.Add(file);
+            read?.Report(file.Size);
         }).ConfigureAwait(false);
         Save();
         return new SyncPlan([.. missing.OrderByDescending(f => f.Bytes)], list.Files.Count);
     }
 
-    private async Task<bool> MatchesAsync(SyncFile file, string place, bool readAll, IProgress<long>? read, CancellationToken cancellation)
+    private async Task<bool> MatchesAsync(SyncFile file, string place, bool readAll, CancellationToken cancellation)
     {
         var info = new FileInfo(Path.Combine(modDir, place));
         if (!info.Exists || info.Length != file.Size)
@@ -106,7 +107,6 @@ public sealed class SyncFolder(string stateFile, string modDir)
             known = new SyncedFile { Size = info.Length, Modified = info.LastWriteTimeUtc.Ticks, Sha256 = hash, For = known?.For ?? [] };
             _state.Files[place] = known;
         }
-        read?.Report(file.Size);
         return known.Sha256 == file.Sha256;
     }
 
@@ -143,8 +143,8 @@ public sealed class SyncFolder(string stateFile, string modDir)
         }
         finally
         {
-            DeleteStaging();
             Save();
+            DeleteStaging();
         }
         return failed;
     }
@@ -185,14 +185,16 @@ public sealed class SyncFolder(string stateFile, string modDir)
             if (response.StatusCode != HttpStatusCode.OK)
                 throw new HttpRequestException($"the server answered {(int)response.StatusCode}", null, response.StatusCode);
 
+            await using var abort = stall.Token.Register(response.Dispose);
             await using var body = new CountedStream(await response.Content.ReadAsStreamAsync(stall.Token).ConfigureAwait(false), file.Bytes, n =>
             {
                 stall.CancelAfter(StallLimit);
                 arrived(n);
             });
-            await using (var unpacked = Unpack(body, file.Pack))
-            await using (var output = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.Asynchronous))
+            var unpacked = Unpack(body, file.Pack);
+            try
             {
+                await using var output = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.Asynchronous);
                 using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 var buffer = new byte[128 * 1024];
                 long written = 0;
@@ -207,6 +209,11 @@ public sealed class SyncFolder(string stateFile, string modDir)
                 if (written != file.Size || Convert.ToHexStringLower(sha.GetHashAndReset()) != file.Sha256)
                     throw new InvalidDataException("doesn't match the list");
             }
+            finally
+            {
+                if (!ReferenceEquals(unpacked, body))
+                    await unpacked.DisposeAsync().ConfigureAwait(false);
+            }
 
             var place = $"{Folder}/{file.Path}";
             var target = Path.Combine(modDir, place);
@@ -215,13 +222,14 @@ public sealed class SyncFolder(string stateFile, string modDir)
             var key = Key(address);
             _state.Files.AddOrUpdate(place, _ => Installed(file, target, [key]), (_, old) => Installed(file, target, [.. old.For.Union([key])]));
         }
-        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+        catch (Exception) when (stall.IsCancellationRequested && !cancellation.IsCancellationRequested)
         {
             throw new TimeoutException("the download stopped moving");
         }
         finally
         {
-            File.Delete(part);
+            try { File.Delete(part); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -281,8 +289,15 @@ public sealed class SyncFolder(string stateFile, string modDir)
 
     private void DeleteStaging()
     {
-        if (Directory.Exists(Staging))
-            Directory.Delete(Staging, recursive: true);
+        try
+        {
+            if (Directory.Exists(Staging))
+                Directory.Delete(Staging, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Eternal Sync couldn't clear staging: {e.Message}");
+        }
     }
 
     private void Save()
