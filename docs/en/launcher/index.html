@@ -39,7 +39,7 @@
         <a class="link" href="https://github.com/holid4y/EternalTF2Launcher">Source on GitHub</a>
         <a class="link" href="https://discord.gg/D6sHkCYk5q">Join the Discord</a>
       </div>
-      <p class="facts">Version 2.6.1 for Windows and Linux. Free and open source.</p>
+      <p class="facts">Version 2.6.2 for Windows and Linux. Free and open source.</p>
     </div>
     <figure class="hero-shot">
       <a href="../../assets/screens/themes/mann-co-2x.webp" aria-label="Open the screenshot at full size"><img data-shot src="../../assets/screens/themes/mann-co-1x.webp" srcset="../../assets/screens/themes/mann-co-1x.webp 1366w, ../../assets/screens/themes/mann-co-2x.webp 2732w" sizes="(max-width: 900px) 100vw, 58vw" width="1366" height="820" alt="The GameBanana tab shows categories, search and sort controls, and a grid of TF2 mods with thumbnails and community stats"></a>
@@ -60,7 +60,7 @@
   <section id="mods" class="mods" aria-labelledby="mods-title">
     <div class="section-head">
       <h2 id="mods-title">Mods that work in Casual</h2>
-      <p class="statement">Most mods don't work on Valve's official servers. Eternal Launcher includes cueki's casual-pre-loader, which prepares compatible mods before the game opens. It uses a clean copy of the latest version of the preloader, built into the launcher and protected by content and security checks.</p>
+      <p class="statement">Most mods don't work on Valve's official servers. Eternal Launcher includes cueki's casual-pre-loader, which prepares compatible mods before the game opens. It uses a clean copy of the latest version of the preloader, built into the launcher.</p>
     </div>
     <div class="story">
       <div class="story-stage" aria-hidden="true">
@@ -73,17 +73,17 @@
         <li class="step" data-step="drop">
           <a class="shot" href="../../assets/screens/drop-2x.webp"><img src="../../assets/screens/drop-1x.webp" srcset="../../assets/screens/drop-1x.webp 1366w, ../../assets/screens/drop-2x.webp 2732w" sizes="100vw" width="1366" height="820" alt="Dragging a mod file over the window shows a Drop to import prompt" loading="lazy"></a>
           <h3>Add a mod</h3>
-          <p>Import a VPK, a folder or a ZIP, RAR or 7z file in the window. Loose files work too, like lightwarp mods or a hitsound, so broken or badly exported mods also work. Eternal Launcher maps each file to be modified to keep everything compatible.</p>
+          <p>Import a VPK, a folder or a ZIP, RAR or 7z file in the window. Loose files work too, like lightwarp mods or a hitsound, so broken or badly exported mods also work. The launcher tells you when two mods change the same file.</p>
         </li>
         <li class="step" data-step="conflict">
           <a class="shot" href="../../assets/screens/conflict-2x.webp"><img src="../../assets/screens/conflict-1x.webp" srcset="../../assets/screens/conflict-1x.webp 1366w, ../../assets/screens/conflict-2x.webp 2732w" sizes="100vw" width="1366" height="820" alt="Two Scout animation versions are enabled. The 70 FOV one sits lower and loses its shared file to the 54 FOV one" loading="lazy"></a>
           <h3>Set the order</h3>
-          <p>If two mods edit the same file, the one higher in the list wins. Mod assets load in a modular way, which manages these dependencies better than TF2's own logging.</p>
+          <p>If two mods edit the same file, the one higher in the list wins. To change which one wins, change the order.</p>
         </li>
         <li class="step" data-step="applying">
           <a class="shot" href="../../assets/screens/applying-2x.webp"><img src="../../assets/screens/applying-1x.webp" srcset="../../assets/screens/applying-1x.webp 1366w, ../../assets/screens/applying-2x.webp 2732w" sizes="100vw" width="1366" height="820" alt="A progress bar over Play while Eternal prepares mods for launch" loading="lazy"></a>
           <h3>Press Play</h3>
-          <p>Eternal Launcher prepares your active mods before opening the game. Nothing is modified while the game is running, and there are several interface and security checks on top of that.</p>
+          <p>Eternal Launcher prepares your active mods before opening the game. Nothing is modified while the game is running.</p>
         </li>
         <li class="step" data-step="restore">
           <a class="shot" href="../../assets/screens/restore-2x.webp"><img src="../../assets/screens/restore-1x.webp" srcset="../../assets/screens/restore-1x.webp 1366w, ../../assets/screens/restore-2x.webp 2732w" sizes="100vw" width="1366" height="820" alt="The Restore vanilla confirmation explains that mods will be turned off and the library kept" loading="lazy"></a>
@@ -105,7 +105,7 @@
       </figure>
       <dl class="points">
         <div><dt>Choose what to download</dt><dd>Some mods have several files in one post. The launcher detects them and shows you every option. Tick the ones you want before the download starts.</dd></div>
-        <div><dt>Checked before it downloads</dt><dd>Downloads come from gamebanana.com. Eternal checks the listed size and checksum, and leaves out mods the GameBanana team hasn't verified.</dd></div>
+        <div><dt>Checked before it downloads</dt><dd>Downloads come from gamebanana.com. Eternal checks the listed size and checksum, and leaves out mods that didn't pass GameBanana's antivirus.</dd></div>
         <div><dt>Choose the version</dt><dd>A mod can include alternatives, like versions for 54 and 70 FOV, and you pick the one you prefer. Eternal warns you when two versions change the same files.</dd></div>
         <div><dt>18+ content hidden by default</dt><dd>Turn on the 18+ option to see mods marked as adult or inappropriate. They show an 18+ badge (taken from GameBanana).</dd></div>
         <div><dt>Listen or watch</dt><dd>Sound mods can be previewed inside the launcher. Video links open in the browser.</dd></div>
@@ -291,17 +291,17 @@ bind "f" "voicemenu 0 0"
       <p>The Windows and Linux downloads already include everything the launcher needs. No need to install .NET or Python first.</p>
       <p>Coming from version 1? Settings, profiles and the mod library are moved over automatically the first time you open Eternal.</p>
       <p>Updates download in the background and install when you close the launcher. To install right away, choose Restart to update. Automatic updates can be turned off in Settings.</p>
-      <a class="button" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Download 2.6.1</a>
+      <a class="button" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest">Download 2.6.2</a>
     </div>
     <div class="slip slip-steps">
       <h3>Windows</h3>
       <ul>
-        <li><span>Run EternalLauncher-2.6.1-win-x64-setup.exe</span><span>no admin rights needed</span></li>
+        <li><span>Run EternalLauncher-2.6.2-win-x64-setup.exe</span><span>no admin rights needed</span></li>
         <li><span>Or unzip the portable version anywhere</span><span>the data stays in the same folder</span></li>
       </ul>
       <h3>Linux</h3>
       <ul>
-        <li><code>tar xf EternalLauncher-2.6.1-linux-x64.tar.gz</code></li>
+        <li><code>tar xf EternalLauncher-2.6.2-linux-x64.tar.gz</code></li>
         <li><code>cd EternalLauncher &amp;&amp; ./install.sh</code><span>adds a menu entry</span></li>
         <li><span>Install Wine for custom props, robots, pickups and flags</span><span>optional</span></li>
         <li><span>To uninstall: <code>./install.sh --remove</code></span><span>keeps your settings</span></li>
@@ -346,7 +346,7 @@ bind "f" "voicemenu 0 0"
       <li><a href="https://discord.gg/D6sHkCYk5q">Discord</a></li>
       <li><a href="https://github.com/holid4y/EternalTF2Launcher/issues">Report a problem</a></li>
     </ul>
-    <p>Eternal 2.6.1 for Windows and Linux. Free and open source under the MIT license.</p>
+    <p>Eternal 2.6.2 for Windows and Linux. Free and open source under the MIT license.</p>
   </div>
   <div class="foot-legal">
     <p>Not affiliated with Valve. Team Fortress 2 is a trademark of Valve Corporation.</p>

@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.6.2] - 2026-12-16
+
+### Fixed
+- Eternal Sync gives up on a compressed download that stops halfway and tries again. It used to stay stuck until the system closed the connection.
+- "Join the server when it's done" works when you start the installation from the server's details.
+- Files are no longer removed while the game is running, and progress made so far is kept when a temporary file can't be deleted.
+- The progress of a check no longer goes past 100%.
+- Near me finds your region in games with few servers online.
+- `eternal-sync`: the plugin and `--check` refuse what the launcher can't use: an IP, a port or a redirect.
+
 ## [2.6.1] - 2026-12-15
 
 ### Fixed
@@ -111,6 +121,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 For releases before `2.4.0`, see the [GitHub Releases](https://github.com/holid4y/EternalTF2Launcher/releases) page.
 
+[2.6.2]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.6.1...v2.6.2
 [2.6.1]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.6.0...v2.6.1
 [2.6.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/holid4y/EternalTF2Launcher/compare/v2.4.5...v2.5.0
