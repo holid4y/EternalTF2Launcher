@@ -89,6 +89,65 @@ void UpdateTag()
     SetTags(tags);
 }
 
+bool IsAlnum(char c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+}
+
+bool ValidAddress(const char[] addr)
+{
+    int len = strlen(addr);
+    if (len == 0 || len > 120)
+        return false;
+    int slash = FindCharInString(addr, '/');
+    int hostLen = slash == -1 ? len : slash;
+    if (hostLen < 4 || FindCharInString(addr, ':') != -1)
+        return false;
+
+    int dot = -1, labelStart = 0;
+    for (int i = 0; i <= hostLen; i++)
+    {
+        if (i == hostLen || addr[i] == '.')
+        {
+            int labelLen = i - labelStart;
+            if (labelLen < 1 || labelLen > 63 || !IsAlnum(addr[labelStart]) || !IsAlnum(addr[i - 1]))
+                return false;
+            if (i < hostLen)
+                dot = i;
+            labelStart = i + 1;
+        }
+        else if (!IsAlnum(addr[i]) && addr[i] != '-')
+        {
+            return false;
+        }
+    }
+    // TLD must start with a letter and have at least 2 chars (rejects raw IPv4 addresses).
+    if (dot == -1 || hostLen - dot - 1 < 2)
+        return false;
+    char tld0 = addr[dot + 1];
+    if (!((tld0 >= 'a' && tld0 <= 'z') || (tld0 >= 'A' && tld0 <= 'Z')))
+        return false;
+
+    if (slash != -1)
+    {
+        int segStart = slash + 1;
+        for (int i = segStart; i <= len; i++)
+        {
+            if (i == len || addr[i] == '/')
+            {
+                if (i == segStart || addr[segStart] == '.')
+                    return false;
+                segStart = i + 1;
+            }
+            else if (!IsAlnum(addr[i]) && addr[i] != '.' && addr[i] != '_' && addr[i] != '~' && addr[i] != '-')
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 bool BuildTag(char[] tag, int maxlen)
 {
     char url[256];
@@ -111,9 +170,9 @@ bool BuildTag(char[] tag, int maxlen)
     int end = strlen(url);
     while (end > 8 && url[end - 1] == '/')
         url[--end] = '\0';
-    if (FindCharInString(url[8], '.') == -1 || StrContains(url[8], ",") != -1 || StrContains(url[8], " ") != -1)
+    if (!ValidAddress(url[8]))
     {
-        Format(g_sProblem, sizeof(g_sProblem), "%s isn't an address the launcher can use", url);
+        Format(g_sProblem, sizeof(g_sProblem), "%s isn't a domain address the launcher can use (no IP or port)", url);
         return false;
     }
     if (Format(tag, maxlen, "%s%s", TAG_PREFIX, url[8]) > 90)

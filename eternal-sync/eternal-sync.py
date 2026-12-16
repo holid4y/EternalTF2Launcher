@@ -177,14 +177,21 @@ def build(args):
     return 1 if failed else 0
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirects aren't followed ({code} -> {newurl})", headers, fp)
+
+
 def check(args):
     base = args.check if args.check.endswith("/") else args.check + "/"
-    if urllib.parse.urlsplit(base).scheme != "https":
-        sys.exit("the address has to start with https://")
+    parts = urllib.parse.urlsplit(base)
+    if parts.scheme != "https" or ":" in parts.netloc or not re.search(r"\.[a-z]{2,}$", parts.hostname or "", re.I):
+        sys.exit("the address has to be https://<domain>/ without a port or raw IP")
+    opener = urllib.request.build_opener(_NoRedirect)
 
     def ask(url, method="GET"):
         request = urllib.request.Request(url, method=method, headers={"User-Agent": "eternal-sync-check"})
-        return urllib.request.urlopen(request, timeout=20)
+        return opener.open(request, timeout=20)
 
     try:
         with ask(base + LIST) as answer:
