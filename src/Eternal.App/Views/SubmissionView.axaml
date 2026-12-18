@@ -143,7 +143,7 @@
           <Border Classes="card" Padding="18,14">
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="10">
               <StackPanel>
-                <TextBlock Classes="figure" FontSize="18" Text="{Binding Downloads, TargetNullValue='–'}" />
+                <TextBlock Classes="figure" FontSize="18" Text="{Binding Downloads, TargetNullValue='—'}" />
                 <TextBlock Classes="meta" Text="downloads" />
               </StackPanel>
               <StackPanel Grid.Column="1">

@@ -28,7 +28,7 @@ public sealed partial class QuickplayViewModel : ObservableObject
     public IReadOnlyList<QuickplayMode> Modes { get; }
 
     [ObservableProperty] private bool _noBots;
-    [ObservableProperty] private string _status = "Pick modes, or none for any. The filters below apply too.";
+    [ObservableProperty] private string _status = "Select game modes (leave none checked for any). Filters below also apply.";
     [ObservableProperty] private ServerRow? _picked;
     [ObservableProperty] private bool _canRoll;
 

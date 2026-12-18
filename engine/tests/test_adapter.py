@@ -983,7 +983,7 @@ class ManifestTest(unittest.TestCase):
 
 class StdoutTest(unittest.TestCase):
     def test_output_is_utf8_whatever_the_console_encoding(self):
-        # Windows pipes default to the ANSI code page; mod names can be anything.
+        # Windows pipes default to ANSI, which breaks non-ASCII mod names.
         with tempfile.TemporaryDirectory() as tmp:
             mod = make_mod(Path(tmp), "\u30e2\u30c3\u30c9 \u00e9", {"materials/vgui/a.vmt": b"x"})
             env = dict(os.environ, PYTHONIOENCODING="cp1252")

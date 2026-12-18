@@ -21,7 +21,7 @@ public sealed partial class CrosshairPreviewViewModel(AppServices services) : Ob
     [ObservableProperty] private string? _hudName;
 
     public bool HasHud => HudName is not null;
-    public string HudText => $"{HudName} draws a crosshair of its own. Turn off Show crosshair to keep only one.";
+    public string HudText => $"{HudName} already includes a custom crosshair. Disable Show crosshair to avoid overlap.";
     public bool HasImage => Image is not null;
 
     partial void OnHudNameChanged(string? value)

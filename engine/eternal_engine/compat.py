@@ -89,7 +89,7 @@ def scan_addon(addons_dir: Path, addon: str) -> list[CompatIssue]:
     if not addon_dir.is_dir():
         return []
 
-    # Mods are authored on Windows; MDL include paths rarely match on-disk case.
+    # Most mods are made on Windows, so MDL include paths often mismatch case on Linux.
     files = {p.relative_to(addon_dir).as_posix().lower(): p for p in addon_dir.rglob("*.mdl")}
     issues: list[CompatIssue] = []
 

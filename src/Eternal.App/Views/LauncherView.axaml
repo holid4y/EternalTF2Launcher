@@ -334,7 +334,7 @@
       <Border Classes="card">
         <StackPanel Spacing="12">
           <TextBlock Classes="heading" Text="BEHAVIOR" />
-          <ToggleSwitch IsChecked="{Binding MinimizeOnLaunch}" OnContent="Minimize when the game starts" OffContent="Minimise when the game starts" />
+          <ToggleSwitch IsChecked="{Binding MinimizeOnLaunch}" OnContent="Minimize when the game starts" OffContent="Minimize when the game starts" />
           <StackPanel Spacing="2">
             <ToggleSwitch IsChecked="{Binding CloseToTray}" OnContent="Closing keeps it in the tray" OffContent="Closing keeps it in the tray" />
             <TextBlock Classes="meta" Text="{Binding TrayNote}" TextWrapping="Wrap" IsVisible="{Binding !TraySupported}" />

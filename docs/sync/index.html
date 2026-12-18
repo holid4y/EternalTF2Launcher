@@ -33,7 +33,7 @@
   <section class="hero hero-sync" aria-labelledby="title">
     <h1 id="title">Todos os arquivos do servidor, antes de entrar</h1>
     <div class="hero-text">
-      <p class="lead">O Eternal Sync instala todos os mapas, modelos e sons de um servidor de uma vez só, antes mesmo de abrir o jogo. Sem tela de download a cada troca de mapa.</p>
+      <p class="lead">O Eternal Sync baixa e instala todos os mapas, modelos e sons do servidor de uma vez, antes de abrir o jogo, evitando aquela tela de download toda vez que o mapa muda.</p>
       <div class="hero-actions">
         <a class="button button-sync" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest/download/eternal-sync-kit.zip">Baixar o kit</a>
         <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/eternal-sync/README.pt-BR.md">Guia no GitHub</a>
@@ -68,7 +68,7 @@
     <div class="install-text">
       <h2 id="install-title">Coloque no seu servidor</h2>
       <p>O Eternal Sync usa o FastDL que você já tem. Quem não usa o launcher continua baixando pelo jogo normalmente.</p>
-      <p>O kit possui um plugin de SourceMod, que avisa o launcher através de uma tag no sv_tags, e um script que gera a lista dos arquivos.</p>
+      <p>O kit vem com um plugin de SourceMod (que coloca uma tag no sv_tags para o launcher detectar) e um script Python que gera a lista de arquivos do FastDL.</p>
       <p>O guia completo, com todas as configurações e os problemas mais comuns, está no GitHub.</p>
       <a class="button button-sync" href="https://github.com/holid4y/EternalTF2Launcher/releases/latest/download/eternal-sync-kit.zip">Baixar o kit</a>
       <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/eternal-sync/README.pt-BR.md">Guia no GitHub</a>
@@ -88,7 +88,7 @@
       <ul>
         <li><code>sm_sync_status</code><span>mostra o que o launcher vai ler</span></li>
       </ul>
-      <p class="slip-end"><span>Pronto, seu servidor tem a etiqueta laranja</span></p>
+      <p class="slip-end"><span>Pronto! O servidor já aparece com a etiqueta laranja na lista.</span></p>
     </div>
   </section>
 
@@ -96,7 +96,7 @@
     <h2 id="faq-title">Dúvidas</h2>
     <div class="answers">
       <p><strong>Preciso pagar ou pedir permissão?</strong> Não. O kit é gratuito, de código aberto sob a licença MIT e funciona em qualquer servidor com FastDL em https.</p>
-      <p><strong>Os jogadores são obrigados a usar?</strong> Não. O jogador pode escolher a instalação padrão do jogo, e o launcher lembra da escolha dele.</p>
+      <p><strong>Os jogadores são obrigados a usar?</strong> Não. Quem preferir pode continuar usando o download padrão do TF2, e o launcher guarda essa preferência.</p>
       <p><strong>Pesa no meu servidor?</strong> Não. Os arquivos saem do seu FastDL, e o plugin só cuida de uma tag e de uma mensagem no chat. Gerar a lista lê apenas os arquivos novos ou alterados.</p>
       <p><strong>Quanto espaço a mais o FastDL usa?</strong> O script cria uma cópia .zst dos arquivos maiores, então conte com quase o dobro dos seus .bz2. Dá para desligar com --no-zstd.</p>
       <p><strong>Meu servidor não aparece na lista do launcher.</strong> Se ele fica atrás de um túnel, como o playit.gg, ou costuma ficar vazio, <a class="link" href="https://github.com/holid4y/EternalTF2Launcher/blob/main/docs/sync/servers.json">adicione ele na nossa lista</a> ou peça no <a class="link" href="https://discord.gg/D6sHkCYk5q">Discord</a>.</p>

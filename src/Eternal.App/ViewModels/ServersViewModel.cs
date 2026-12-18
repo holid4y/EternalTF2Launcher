@@ -104,7 +104,7 @@ public sealed partial class ServersViewModel : PageViewModel
     public string MapHeader => Header("Map", ServerSort.Map);
     public string PingHeader => Header("Ping", ServerSort.Ping);
     public string LastPlayedHeader => Header("Played", ServerSort.LastPlayed);
-    public string SourcesNote => HasTeamworkKey && _services.GameInfo == GameCatalog.Tf2 ? "Lists from GameMonitoring and teamwork.tf. Everything else comes live from each server." : "List from GameMonitoring. Everything else comes live from each server.";
+    public string SourcesNote => HasTeamworkKey && _services.GameInfo == GameCatalog.Tf2 ? "Server lists come from GameMonitoring and teamwork.tf. Map, players, and ping are queried directly." : "Server list comes from GameMonitoring. Map, players, and ping are queried directly from each server.";
 
     private string Header(string label, ServerSort column) => Sort == column ? $"{label} {(Descending ? "\u25BE" : "\u25B4")}" : label;
 

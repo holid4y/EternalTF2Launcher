@@ -41,7 +41,7 @@ def main() -> None:
         (VENDOR / ".noportable", "."),
         (VENDOR / "LICENSE", "."),
     ]
-    # Room for an optional studiomdl.exe fallback; empty upstream, and git keeps no empty folders.
+    # Include optional studiomdl.exe fallback directory if populated (git skips empty dirs).
     studio = VENDOR / "core" / "quickprecache" / "studio"
     if studio.is_dir() and any(studio.iterdir()):
         data.append((studio, "core/quickprecache/studio"))

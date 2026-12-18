@@ -37,7 +37,7 @@
                     <StackPanel>
                       <Panel Background="{DynamicResource RaisedBrush}" Height="104" ClipToBounds="True">
                         <Image Stretch="UniformToFill" views:RemoteImage.DecodeWidth="420" views:RemoteImage.Url="{Binding Thumbnail}" />
-                        <Border Classes="badge installed" IsVisible="{Binding Installed}" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Border Classes="badge installed" IsVisible="{Binding Installed}" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                           <TextBlock Text="Installed" />
                         </Border>
                       </Panel>

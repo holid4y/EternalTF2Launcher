@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md)
 
-Let players install every map, model and sound of your server **before** they join. Your server gets an orange **Eternal Sync** badge in the Eternal launcher, goes to the top of the server list, and nobody sits through a download screen on every map change.
+Let players install every map, model, and sound of your server **before** they join. Your server gets an orange **Eternal Sync** badge in the Eternal launcher, goes to the top of the server list, and nobody sits through a download screen on every map change.
 
 It works on top of the FastDL you already have. Players without the launcher keep downloading from the game, just like today.
 
@@ -61,7 +61,7 @@ The launcher finds servers through public lists. If yours is behind playit.gg or
 
 ## What the launcher accepts
 
-- Files in `maps`, `materials`, `models`, `particles` and `sound`, with the file types the game uses in each one. No configs, no executables, no plugins.
+- Files in `maps`, `materials`, `models`, `particles`, and `sound`, with the file types the game uses in each one. No configs, no executables, no plugins.
 - https addresses with a host name. No IP addresses, no ports.
 - Up to 50,000 files.
 

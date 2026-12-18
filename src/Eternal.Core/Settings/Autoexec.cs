@@ -13,7 +13,8 @@ public sealed record AutoexecResult(AutoexecStatus Status, string? Path = null, 
 
 public sealed class AutoexecDocument
 {
-    public const string BeginMarker = "// === ETERNAL LAUNCHER MANAGED BLOCK — do not edit between these markers ===";
+    public const string BeginMarker = "// === ETERNAL LAUNCHER MANAGED BLOCK - do not edit between these markers ===";
+    private const string LegacyBeginMarker = "// === ETERNAL LAUNCHER MANAGED BLOCK \u2014 do not edit between these markers ===";
     public const string EndMarker = "// === ETERNAL LAUNCHER MANAGED BLOCK END ===";
 
     private AutoexecDocument(string userContent, IReadOnlyList<string> managedLines, bool hasBlock)
@@ -33,7 +34,7 @@ public sealed class AutoexecDocument
         // The launcher writes its block last, so the last begin marker that is closed is its
         // own. One left open by a hand edit stays the player's text, with the lines under it.
         var lastEnd = Array.FindLastIndex(lines, l => l.Trim() == EndMarker);
-        var begin = lastEnd < 0 ? -1 : Array.FindLastIndex(lines, lastEnd, l => l.Trim() == BeginMarker);
+        var begin = lastEnd < 0 ? -1 : Array.FindLastIndex(lines, lastEnd, l => l.Trim() is BeginMarker or LegacyBeginMarker);
 
         if (begin < 0)
             return new AutoexecDocument(string.Join('\n', lines).TrimEnd(), [], false);
@@ -52,7 +53,7 @@ public sealed class AutoexecDocument
             sb.Append(user.Replace("\n", nl)).Append(nl).Append(nl);
 
         sb.Append(BeginMarker).Append(nl);
-        sb.Append("// Written by Eternal Launcher. Change these in the launcher; everything").Append(nl);
+        sb.Append("// Written by Eternal Launcher. Edit these in the launcher, everything").Append(nl);
         sb.Append("// outside the markers belongs to you and is never modified.").Append(nl);
         foreach (var line in managedLines)
             sb.Append(line).Append(nl);

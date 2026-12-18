@@ -204,7 +204,7 @@ public sealed class UpdateTests : IDisposable
         Assert.Empty(Directory.EnumerateFiles(_dir, "*", SearchOption.AllDirectories));
     }
 
-    /// <summary>A response body whose connection closes before the announced length arrived.</summary>
+    // Simulates a response stream that drops before reaching Content-Length.
     private sealed class Dropped : Stream
     {
         public override bool CanRead => true;

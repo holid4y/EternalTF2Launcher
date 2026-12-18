@@ -18,22 +18,22 @@ For TF2 Casual, mod support is powered by [casual-pre-loader](https://github.com
 - Use your own audio files as hit and kill sounds in Casual. Eternal brings them to TF2's volume, and each one has its own slider.
 - Change settings with plain descriptions next to them, bind keys, pick a crosshair and share your whole setup.
 - Browse community servers by map, players and ping, or press Quickplay and let Eternal pick one for the modes you like.
-- Join servers with the Eternal Sync badge with every map, model and sound already installed. Own a server? [Make it compatible](eternal-sync/README.md).
+- Join servers with the Eternal Sync badge with every map, model, and sound already installed. Own a server? [Make it compatible](eternal-sync/README.md).
 - Look through your backpack with community and Steam Market prices.
 - Crop, blur, draw on and upload your Steam screenshots.
-- Pick one of eight themes, or make your own with an accent, a palette, fonts and rounder or sharper corners, and send it to someone as a theme code. Your screenshots can be the background.
-- Check the game folder for problems and send old downloads, caches and logs to the trash.
+- Pick one of eight themes, or make your own with an accent, a palette, fonts, and rounder or sharper corners, and send it to someone as a theme code. Your screenshots can be the background.
+- Check the game folder for problems and send old downloads, caches, and logs to the trash.
 - Updates download in the background and install when you quit.
 
 ## Supported games
 
-Choose a game from the lower-left menu. Its settings, mods, profiles, servers, screenshots and news stay with it; the games' files are kept separate.
+Choose a game from the lower-left menu. Its settings, mods, profiles, servers, screenshots, and news are kept separate per game.
 
 | Feature | Team Fortress 2 | TF2 Classified | TF2: Gold Rush |
 |---|---|---|---|
 | Mods and GameBanana | Yes | Yes | Yes |
 | Settings | Full TF2 catalog | Options supported by the game | Options supported by the game |
-| Servers, screenshots and news | Yes | Yes | Yes |
+| Servers, screenshots, and news | Yes | Yes | Yes |
 | Backpack prices | Yes | No | No |
 | Hit and kill sounds | Yes | Not available | Not available |
 | See-through weapons | Yes | No | No |
@@ -59,7 +59,7 @@ To uninstall, run `./install.sh --remove`. Your settings and mods stay on your c
 
 Your mod library stays in Eternal's data folder. Before the game starts, Eternal packs enabled mods into VPK files in that game's `custom` folder and prepares them with the preloader. The game starts through Steam; its executable isn't patched. Eternal won't change game files while that game is running. If a build is interrupted, Eternal restores the original files the next time it starts.
 
-Valve's Casual whitelist still applies. Many visual mods can appear in Casual, including particles, skins, war paints, lightwarps, map textures, props and HUDs. Full player-model replacements may be reset by the server.
+Valve's Casual whitelist still applies. Many visual mods can appear in Casual, including particles, skins, war paints, lightwarps, map textures, props, and HUDs. Full player-model replacements may be reset by the server.
 
 A mod that includes particles alongside models, sounds or scripts can appear as two entries. The preloader handles particle files separately, so you can enable those parts independently.
 
@@ -78,7 +78,7 @@ The first time you open a game, Eternal checks its `custom` and `cfg` folders an
 
 Settings you change go into one marked block at the end of `autoexec.cfg`; the rest of the file stays as it is. Eternal saves a backup as `autoexec.cfg.eternal-backup`. If mastercomfig is installed, the block goes in `cfg/overrides/autoexec.cfg`.
 
-Before you import a shared setup, Eternal shows its launch options, binds and autoexec lines. Those lines replace yours only if you agree. When sharing your own setup, you choose whether your autoexec lines are included.
+Before you import a shared setup, Eternal shows its launch options, binds, and autoexec lines. Those lines replace yours only if you agree. When sharing your own setup, you choose whether your autoexec lines are included.
 
 | | Windows | Linux |
 |---|---|---|
@@ -128,8 +128,8 @@ Never edit `engine/vendor` by hand. To update it, run `python scripts/sync-prelo
 
 - [cueki](https://github.com/cueki) and the [casual-pre-loader](https://github.com/cueki/casual-pre-loader) contributors for the preloader.
 - [backpack.tf](https://backpack.tf) and [pricedb.io](https://pricedb.io) for community prices.
-- [GameBanana](https://gamebanana.com) and its creators for mods, sounds and downloads.
-- Valve for TF2 and the Steam APIs used for news, inventories and Market prices.
+- [GameBanana](https://gamebanana.com) and its creators for mods, sounds, and downloads.
+- Valve for TF2 and the Steam APIs used for news, inventories, and Market prices.
 - [Deadlock Mod Manager](https://github.com/deadlock-mod-manager/deadlock-mod-manager) for ideas on recovery and file conflicts.
 - Jeremy Tribby and the Barlow Project Authors for the [Barlow](https://github.com/jpt/barlow) typeface.
 - Built with [Avalonia](https://avaloniaui.net), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [SharpCompress](https://github.com/adamhathcock/sharpcompress), [SoundFlow](https://github.com/LSXPrime/SoundFlow), [FFmpeg](https://ffmpeg.org), [valve-parsers](https://pypi.org/project/valve-parsers/) and [PyInstaller](https://pyinstaller.org).

@@ -177,7 +177,7 @@
                                IsVisible="{Binding HasThumbnail}" />
                         <PathIcon Data="{StaticResource IconSound}" Width="34" Height="34" Foreground="{DynamicResource FaintBrush}"
                                   IsVisible="{Binding !HasThumbnail}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" VerticalAlignment="Top" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                           <Border Classes="badge installed" IsVisible="{Binding Installed}"><TextBlock Text="Installed" /></Border>
                           <Border Classes="badge" IsVisible="{Binding CasualReady}" ToolTip.Tip="Casual-compatible">
                             <TextBlock Text="Casual" />

@@ -55,7 +55,7 @@ def extract_vpk(archive, names: list[str], root: Path, label: str) -> None:
 def _read(archive, name: str, info: dict) -> bytes | None:
     if info["size"]:
         return archive.get_file_data(name)
-    # get_file_data treats an empty archive part as missing; small files can live entirely in the tree.
+    # get_file_data treats 0-byte archive entries as missing, even when small files live inline in the directory tree.
     try:
         entry = archive.directory[info["extension"]][info["directory"]][PurePosixPath(name).stem]
     except KeyError:

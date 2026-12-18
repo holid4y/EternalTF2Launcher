@@ -356,7 +356,7 @@ public sealed class GameBananaTests : IDisposable
         await Assert.ThrowsAsync<GameBananaException>(() => Serving(body).DownloadAsync(flagged, _dir, null));
     }
 
-    /// <summary>Sends gamebanana.com/dl/ on to <paramref name="next"/>, the way GameBanana's download links do.</summary>
+    // Redirects gamebanana.com/dl/ requests to `next` like GameBanana download links do.
     private sealed class Hops(byte[] body, string next) : HttpMessageHandler
     {
         public List<string> Requested { get; } = [];
@@ -375,7 +375,7 @@ public sealed class GameBananaTests : IDisposable
         }
     }
 
-    /// <summary>Answers without a Content-Length, as a chunked response does.</summary>
+    // Responds without Content-Length to simulate a chunked response.
     private sealed class Unsized(byte[] body) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>

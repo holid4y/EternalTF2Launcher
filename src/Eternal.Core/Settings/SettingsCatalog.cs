@@ -150,7 +150,7 @@ public static class SettingsCatalog
             new ToggleSetting
             {
                 Id = "CrosshairVisible", Title = "Show crosshair", Cvar = "crosshair", Default = true,
-                Summary = "Turn off when your HUD draws a crosshair of its own.", Keywords = ["hud", "aim"],
+                Summary = "Disable this if your custom HUD already draws a crosshair.", Keywords = ["hud", "aim"],
             },
             new ChoiceSetting
             {

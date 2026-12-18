@@ -231,4 +231,14 @@ public sealed class AutoexecTests : IDisposable
         Assert.Equal(240, settings.Get(SettingsCatalog.Get<SliderSetting>("FpsMax")));
         Assert.False(settings.IsTouched(SettingsCatalog.Get<SliderSetting>("FpsMax")));
     }
+    [Fact]
+    public void Parses_legacy_em_dash_marker_without_duplicating_block()
+    {
+        var legacy = "// === ETERNAL LAUNCHER MANAGED BLOCK \u2014 do not edit between these markers ===";
+        var doc = AutoexecDocument.Parse($"echo user\n{legacy}\nfov_desired 90\n{AutoexecDocument.EndMarker}\n");
+        Assert.True(doc.HasManagedBlock);
+        Assert.Equal("echo user", doc.UserContent);
+        Assert.Contains("fov_desired 90", doc.ManagedLines);
+    }
+
 }

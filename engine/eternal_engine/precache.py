@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 _OFF_NUMBONES = 156
 _OFF_NUMTEXTURES = 204
 _HEADER = _OFF_NUMTEXTURES + 4
-# Garbage reads as huge or negative counts; real TF2 models stay far below this.
+# Sanity cap to filter out corrupt/garbage counts from malformed MDL headers.
 _MAX_COUNT = 4096
 # The first compile also creates the Wine prefix, which takes a while.
 _COMPILE_TIMEOUT = 300
@@ -81,7 +81,7 @@ def _skip(model: str, where: str) -> None:
 
 
 def _check_folder(folder: Path, models: set[str]) -> set[str]:
-    # Upstream lowercases paths; mods made on Windows rarely match on-disk case.
+    # Upstream lowercases model paths, which often mismatch case on Linux filesystems.
     by_lower = None
     kept = set()
     for model in models:
@@ -133,7 +133,7 @@ def _wine_env() -> dict[str, str]:
         "WINEDEBUG": "-all",
         # No Mono or Gecko install prompt, and no menu entries for what runs in the prefix.
         "WINEDLLOVERRIDES": "mscoree,mshtml=;winemenubuilder.exe=d",
-        # studiomdl is a console tool; with no display Wine opens no windows.
+        # Hide display vars so Wine runs studiomdl headlessly without popping up windows.
         "DISPLAY": "",
         "WAYLAND_DISPLAY": "",
     })

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Vendor cueki/casual-pre-loader into engine/vendor/casual-pre-loader.
 
-Only upstream's engine files are copied (core/, data/, backup/ and the
+Only upstream's engine files are copied (core/, data/, backup/, and the
 license), with the studiomdl submodule QuickPrecache compiles with on Linux,
 where TF2 ships no studiomdl.exe. Nothing under vendor/ is edited by hand:
-launcher-specific behaviour lives in engine/eternal_engine, so updating is just
+launcher-specific behavior lives in engine/eternal_engine, so updating is just
 running this script again.
 
     python scripts/sync-preloader.py                  # latest main
-    python scripts/sync-preloader.py --ref v2.3.1     # a tag, branch or commit
+    python scripts/sync-preloader.py --ref v2.3.1     # a tag, branch, or commit
     python scripts/sync-preloader.py --source ~/src/casual-pre-loader
 """
 

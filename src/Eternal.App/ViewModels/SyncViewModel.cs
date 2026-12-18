@@ -216,7 +216,7 @@ public sealed partial class SyncViewModel(AppServices services, MainViewModel ma
         var update = plan.Missing.Count < plan.Total;
         Message = update
             ? $"This server is compatible with Eternal Sync. {Format.Plural(plan.Missing.Count, "file is", "files are")} new or changed since you last had them."
-            : $"This server is compatible with Eternal Sync, which installs everything you need to play on it: {Format.Plural(plan.Total, "file", "files")} with its maps, models and sounds.";
+            : $"This server supports Eternal Sync and can download all {Format.Plural(plan.Total, "file", "files")} (maps, models, and sounds) before launching.";
         DownloadSize = Format.Size(plan.Bytes);
         DiskSize = $"{Format.Size(plan.Size)} ({Format.Size(free)} free)";
         Problem = fits ? null : $"Free up {Format.Size(plan.Size + SpareSpace - free)} on the game's drive to install them.";

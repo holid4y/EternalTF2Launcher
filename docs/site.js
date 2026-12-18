@@ -1,4 +1,4 @@
-// The site lives at www.redeeternal.com.br; the old GitHub Pages copy sends people there.
+// Redirect the old GitHub Pages URL to www.redeeternal.com.br
 if (location.hostname.endsWith("github.io")) {
   const path = location.pathname.replace(/^\/EternalTF2Launcher/, "") || "/";
   location.replace("https://www.redeeternal.com.br" + path + location.search + location.hash);
@@ -23,8 +23,7 @@ steps.forEach((step) => follow.observe(step));
 steps[0]?.classList.add("is-on");
 
 
-// Server status. The server writes status.js to the download bucket every minute; it's a
-// script and not JSON so the bucket needs no CORS setup.
+// Live server status loaded from status.js in the FastDL bucket (JS instead of JSON to avoid CORS config).
 
 const live = document.querySelector("[data-live]");
 const english = root.lang === "en";
@@ -42,7 +41,7 @@ function field(name, text) {
 }
 
 function showStatus(s) {
-  // The timer runs every minute; three missed runs means the machine itself is down.
+  // Status updates every minute, so 3 missed ticks means the server is down.
   const fresh = s && Date.now() / 1000 - s.at < 180;
   const on = fresh && s.online;
   live.dataset.state = on ? "on" : "off";
@@ -99,7 +98,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
       label.textContent = words.copied;
       setTimeout(() => { label.textContent = before; }, 1600);
     } catch {
-      // No clipboard over plain http or in some embedded browsers; the address is on screen anyway.
+      // Clipboard API is unavailable on plain HTTP or some embedded browsers, and the address stays visible on screen.
     }
   });
 }

@@ -265,7 +265,7 @@ def run(args, progress) -> tuple[bool, dict, list[str], list[str], int]:
         chosen = set(args.parts) if args.parts else None
         results = library.import_items(args.paths, args.extracted, progress, chosen, args.tf_path, args.name)
         errors = [f"{r['source']}: {r['message']}" for r in results if not r["ok"]]
-        # Partial success is still success for the items that worked; callers read per-item results.
+        # Report ok if at least one item succeeded and let callers inspect per-item results.
         return any(r["ok"] for r in results), {"results": results}, [], errors, EXIT_OK if not errors else EXIT_FAILED
 
     if command == "remove":
@@ -316,8 +316,7 @@ def run(args, progress) -> tuple[bool, dict, list[str], list[str], int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # The launcher reads UTF-8; on Windows a pipe would get the ANSI code page,
-    # which can't encode most mod names.
+    # Force UTF-8 on stdout/stderr so Windows pipes don't fall back to the ANSI code page and break non-ASCII mod names.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")

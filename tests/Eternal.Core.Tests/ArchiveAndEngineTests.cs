@@ -52,7 +52,7 @@ public sealed class ArchiveAndEngineTests : IDisposable
     [Fact]
     public void Solid_7z_archives_unpack_with_their_folders()
     {
-        // Solid RAR and 7z archives take the single-pass path; a mod folder inside the archive is kept.
+        // Solid RAR and 7z archives use the single-pass extractor while preserving inner mod folders.
         var archive = Path.Combine(AppContext.BaseDirectory, "Fixtures", "solid-skin.7z");
 
         var folder = ArchiveIngest.Extract(archive, Path.Combine(_dir, "staging"));

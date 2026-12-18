@@ -163,7 +163,7 @@ def normalize_inputs(paths: Iterable[Path]) -> list[Path]:
     for given in paths:
         path = given.resolve()
         base = _vpk_base(path.stem) if path.suffix.lower() == ".vpk" else None
-        # Only a real _dir file makes this a part of a set; pack_100.vpk alone is its own mod.
+        # Only treat numbered VPKs as part of a multi-part set when a matching _dir.vpk exists.
         if base is not None and (dir_file := path.with_name(f"{base}_dir.vpk")).is_file():
             path = dir_file
         seen.setdefault((str(path.parent).lower(), path.name.lower()), path)
